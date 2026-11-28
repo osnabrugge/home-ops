@@ -212,6 +212,14 @@ spec:
                 - key: kubernetes.io/hostname
                   operator: NotIn
                   values: [k8s06]
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          # Native OIDC's Service reply must also stay cross-node.
+          - labelSelector:
+              matchLabels:
+                gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+            namespaces: [network]
+            topologyKey: kubernetes.io/hostname
     resources:
       requests:
         cpu: 50m

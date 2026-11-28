@@ -673,6 +673,10 @@ credential is delivered separately to Authentik and Kritika, and the server's
 new HTTPS egress is limited to Authentik's SNI on the internal gateway.
 Runners receive neither this credential nor new egress.
 
+Required server anti-affinity excludes internal-gateway hostnames, keeping OIDC's
+Service return path cross-node under the unresolved Cilium defect. This adds no
+client-port ingress exception or cluster-wide network change.
+
 The full proxy and original local `admin` recovery login remain. Its password
 is still in Key Vault `keyvault-kube` → `kritika` →
 `KRITIKA_AUTH_ADMIN_PASSWORD`; keeping this login does not bypass an unavailable
