@@ -11,10 +11,9 @@ spec:
       namespace: network
   rules:
     - backendRefs:
-        # Full-proxy Authentik first, then Kritika's native admin login.
-        - name: authentik-server
-          namespace: auth
-          port: 80
+        # Native sessions guard the API; a second proxy session breaks API renewal.
+        - name: kritika-api-direct
+          port: 8080
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

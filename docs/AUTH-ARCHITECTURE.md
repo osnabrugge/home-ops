@@ -11,7 +11,7 @@ HTTP check as a completed human login.
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Grafana                                                         | Native Generic OAuth uses Authentik; human sign-in validation remains pending | Preserve existing user IDs, local roles, dashboard ownership and administrator recovery                   |
 | Bifrost dashboard                                               | Authentik full proxy plus native administrator login                          | Private human access; two login layers remain                                                             |
-| Kritika dashboard                                               | Authentik full proxy plus verified native Authentik OIDC                      | Reuse the existing browser session; preserve local recovery and deny-default owner/Admin mapping          |
+| Kritika dashboard                                               | Verified native Authentik OIDC on a private native-auth route                 | Reuse the existing browser session; preserve local recovery and deny-default owner/Admin mapping          |
 | Omada controller                                                | Authentik SAML                                                                | Controller browser login, not Wi-Fi/RADIUS or OpenAPI machine authentication                              |
 | PrintStash                                                      | Native Authentik OIDC with an app-specific role scope                         | Preserve local recovery and original browser-device ownership; verify real human login and library access |
 | Autobrr                                                         | Native Authentik OIDC with one immutable allowed subject                      | Additive login option; original password login remains enabled and automatic redirect remains off         |
@@ -209,8 +209,13 @@ adoption, use `Retain` plus reviewed `IfMatch`, and stop on mismatches rather th
 using `Force` to make the migration succeed. Test the operator first with a new
 non-production application and both allowed and denied principals.
 
-Kritika keeps the original `kritika` full proxy and adds a distinct
-`kritika-native` confidential OAuth2 client, both owned beside the consumer.
+Kritika uses the `kritika-native` confidential OAuth2 client, owned beside the
+consumer. Its private route reaches the headless native backend directly.
+The original `kritika` proxy objects remain declared for rollback, not as an
+active second authentication hop: proxy-session renewal redirected API fetches
+to the issuer and conflicted with the native dashboard's strict CSP.
+Private account/administration APIs require native sessions and same-origin
+mutation checks; identity headers cannot replace that authentication.
 The native portal entry launches `/auth/login/oidc`, with one strict
 `/auth/callback/oidc` redirect. Standard signed profile username/group claims
 match the existing app-specific owner/administrator access, with no new global
@@ -218,8 +223,9 @@ memberships and `defaultRole: none`. Its identities bind to issuer/subject,
 not email. The managed credential is shared only between the two consumers.
 Actual browser sign-in reused the Authentik session and produced a native
 administrator session without another password; forged callback state was denied.
-The original proxy and local recovery password remain, rather than being
-converted, re-adopted or given a second reconciler.
+The original proxy identities and local recovery password remain, rather than
+being converted, re-adopted or given a second reconciler. The signed public
+webhook route remains separate from the private UI and authentication paths.
 
 LiteLLM administration uses a separate app-owned full-proxy application at
 `litellm-admin.homeops.ca`, restricted to the existing owner/administrator

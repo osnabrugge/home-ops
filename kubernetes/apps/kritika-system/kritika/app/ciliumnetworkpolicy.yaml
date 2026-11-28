@@ -17,6 +17,9 @@ spec:
             app.kubernetes.io/instance: authentik
             app.kubernetes.io/component: server
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+        - matchLabels:
             app.kubernetes.io/name: kritika-policy
       toPorts:
         - ports:

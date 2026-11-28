@@ -39,12 +39,17 @@ jobs:
           [[ "$control" =~ ^(2|3)[0-9][0-9]$ ]]
           echo "PASS: unrelated outside HTTPS positive control ($control)"
           base=https://kritika.homeops.ca
-          for path in / /api/v1/meta /v1/models /hooks/github /hooks/github/; do
+          for path in / /api/v1/meta /api/v1/accounts /auth/providers /auth/login/oidc /mcp /v1/models /hooks/github /hooks/github/; do
             code=$(curl -4 --silent --show-error --output /dev/null --max-time 20 \
               --write-out '%{http_code}' "$base$path")
             [[ "$code" == "404" ]]
             echo "PASS: outside GET $path is not published ($code)"
           done
+          code=$(curl -4 --silent --show-error --output /dev/null --max-time 20 \
+            --write-out '%{http_code}' --header 'Content-Type: application/json' \
+            --data '{"user":"invalid","password":"invalid"}' "$base/auth/local")
+          [[ "$code" == "404" ]]
+          echo "PASS: outside local recovery login is not published ($code)"
           code=$(curl -4 --silent --show-error --output /dev/null --max-time 20 \
             --write-out '%{http_code}' --header 'Content-Type: application/json' \
             --header 'X-GitHub-Event: ping' --data '{}' "$base/hooks/github")

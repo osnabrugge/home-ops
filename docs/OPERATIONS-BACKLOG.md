@@ -48,10 +48,15 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` needs 
       history remains retained, not erased or republished automatically.
 - [x] Deploy native Kritika Authentik OIDC with a separate managed confidential
       client, strict callback, deny-default existing owner/Admin mapping and
-      unchanged proxy/local recovery. A real passwordless OIDC administrator
+      retained proxy identities and unchanged local recovery. A real passwordless OIDC administrator
       session and forged-state denial passed. LiteLLM's restricted local route
       passed native JSON-schema/no-thinking chat and unauthorized-model denials;
       its owner dashboard login is accepted, not an outstanding setup blocker.
+- [x] Remove the redundant proxy transport after native OIDC acceptance:
+      expired proxy sessions redirected API fetches across origins and stalled
+      the strict-CSP dashboard. The private route now uses native session
+      authentication, with old proxy objects retained for rollback; public
+      webhook and authentication-surface denial checks remain required.
 - [ ] Broader identity migration and stronger review-quality qualification
       remain separate. The next supervised gate uses correct-dependency,
       missing-Secret and clean-comment controls; no automatic review, approval,

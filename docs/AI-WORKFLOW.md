@@ -657,9 +657,8 @@ Release 0.0.118 removed `review.replies`; its strict configuration rejects that
 retired key. Validate the actual application parser, native login/index APIs and
 runner isolation after upgrades, not only the chart render or a Ready service.
 
-Open [Kritika](https://kritika.homeops.ca) on the LAN. Authentik's full proxy
-allows the regular owner account and existing administrator group through
-app-specific bindings. Its separate app-owned `kritika-native` confidential
+Open [Kritika](https://kritika.homeops.ca) on the LAN. The private route reaches
+its native session-protected API directly. Its app-owned `kritika-native` confidential
 OAuth2 client now creates a native Kritika session through **Authentik** sign-in.
 The existing Authentik browser session is reused without another password
 prompt. The native portal entry launches `/auth/login/oidc`; its only callback
@@ -677,10 +676,17 @@ Required server anti-affinity excludes internal-gateway hostnames, keeping OIDC'
 Service return path cross-node under the unresolved Cilium defect. This adds no
 client-port ingress exception or cluster-wide network change.
 
-The full proxy and original local `admin` recovery login remain. Its password
+The original proxy objects remain declared for rollback, but are no longer the
+dashboard's transport. Their separate expired-session redirect sent API fetches
+to the issuer, where the dashboard's strict `connect-src 'self'` policy blocked
+them. Do not relax CSP or trust identity headers to hide that failure: native
+session authentication returns 401 for private API requests without a valid
+session, and native same-origin checks protect mutations.
+
+The original local `admin` recovery login remains. Its password
 is still in Key Vault `keyvault-kube` → `kritika` →
-`KRITIKA_AUTH_ADMIN_PASSWORD`; keeping this login does not bypass an unavailable
-front-door identity provider. Real OIDC sign-in created an administrator session,
+`KRITIKA_AUTH_ADMIN_PASSWORD`; it remains an independent recovery path when the
+identity provider is unavailable. Real OIDC sign-in created an administrator session,
 and missing/forged callback state returned HTTP 400. Human MFA was not impersonated.
 
 The local model-policy gateway receives the real OpenRouter key; runners and
