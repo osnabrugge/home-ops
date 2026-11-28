@@ -28,3 +28,44 @@ spec:
           name: authentik Admins
       - user:
           username: sean
+---
+apiVersion: authentik.starry.blue/v1alpha1
+kind: AuthentikApplication
+metadata:
+  name: kritika-native
+spec:
+  slug: kritika-native
+  name: Kritika native login
+  group: AI
+  deletionPolicy: Retain
+  adopt: Never
+  provider:
+    flows:
+      authorization:
+        slug: default-provider-authorization-implicit-consent
+      invalidation:
+        slug: default-provider-invalidation-flow
+    oauth2:
+      clientType: Confidential
+      redirectURIs:
+        - url: https://kritika.homeops.ca/auth/callback/oidc
+          matchingMode: Strict
+      scopes:
+        - scopeName: openid
+        - scopeName: profile
+        - scopeName: email
+      grantTypes:
+        - AuthorizationCode
+      signingKey:
+        name: authentik Self-signed Certificate
+      credentials:
+        clientID: kritika-native
+        secretRef:
+          name: kritika-oidc
+  access:
+    mode: Any
+    rules:
+      - group:
+          name: authentik Admins
+      - user:
+          username: sean

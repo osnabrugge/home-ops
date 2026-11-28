@@ -74,12 +74,24 @@ metadata:
   name: kritika-identity
 spec:
   dependsOn:
+    - name: authentik
+      namespace: auth
     - name: authentik-operator
       namespace: auth
+    - name: azurekv
+      namespace: external-secrets
   healthChecks:
     - apiVersion: authentik.starry.blue/v1alpha1
       kind: AuthentikApplication
       name: kritika
+      namespace: auth
+    - apiVersion: authentik.starry.blue/v1alpha1
+      kind: AuthentikApplication
+      name: kritika-native
+      namespace: auth
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: kritika-oidc
       namespace: auth
   healthCheckExprs:
     - apiVersion: authentik.starry.blue/v1alpha1
@@ -100,6 +112,7 @@ metadata:
   name: kritika
 spec:
   dependsOn:
+    - name: kritika-credentials
     - name: kritika-db
     - name: kritika-identity
     - name: kritika-embedding-model
