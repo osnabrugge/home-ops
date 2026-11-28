@@ -42,17 +42,30 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` needs 
       `EAI_NODATA` for the private name. Four classifier tests pass; the owned
       probe was deleted and its absence verified. Inference is not gated by
       the new identity objects.
-- [?] Native administrator login/human MFA, broader identity migration and
-  stronger review-quality qualification remain separate. Automatic review,
-  approval and fixes were not enabled; green completion is not quality proof.
+- [x] Verify the repaired Kritika runner with real completed native successors:
+      52 incremental chunks at `3a29bfb0c`, then 22 at `2843e2d7b`.
+      Both failed reviews had the same pre-start scheduler failure; their
+      history remains retained, not erased or republished automatically.
+- [x] Deploy native Kritika Authentik OIDC with a separate managed confidential
+      client, strict callback, deny-default existing owner/Admin mapping and
+      unchanged proxy/local recovery. A real passwordless OIDC administrator
+      session and forged-state denial passed. LiteLLM's restricted local route
+      passed native JSON-schema/no-thinking chat and unauthorized-model denials;
+      its owner dashboard login is accepted, not an outstanding setup blocker.
+- [ ] Broader identity migration and stronger review-quality qualification
+      remain separate. The next supervised gate uses correct-dependency,
+      missing-Secret and clean-comment controls; no automatic review, approval,
+      fixes, paid fallback or unsolicited public rerun was enabled.
 - [x] Reverify all nine managed/generated PXE boot rules and both DNS daemons
       read-only. All three routed TFTP loaders match the serving Pod exactly.
       No gateway configuration, service, firmware or disk was changed.
-- [?] Pi04's current SSH identity changed and could not be independently
-  confirmed. Leave its keys, desktop and boot state untouched. Do not repeat
-  the old no-carrier report as current: the November 27 trusted inspection
-  superseded it. No actual client maintenance boot or lab commissioning is
-  certified by the successful server transfers.
+- [x] Confirm Pi04's existing scoped SSH trust against the owner-operated
+      console. Fresh strict SSH verifies the board, wired carrier and bounded
+      network-first boot settings; all four scoped TFTP bundles match.
+      Global trust, EEPROM and the occupied desktop SSD remain unchanged.
+- [?] An actual RAM-only client maintenance boot still needs a scoped Pi04
+  reboot/return-to-USB test. Server transfers and a ready desktop are not
+  boot or lab-commissioning acceptance; no install/bootstrap is authorized.
 - [x] Read-only Proxmox inventory confirms both existing hosts are standalone
       on 9.3.1, with no current guest-ID collision. Preserve guest backups/IDs
       before a future join. The separate ASRock/5700X/ECC platform is a proposed
@@ -63,13 +76,13 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[?]` needs 
       pass; three databases healthy; all 201 scrapes, 17 HPAs and 87 newest
       Gatus results healthy. Ceph has three monitors/six up-in OSDs/265 clean
       PGs. No unhealthy Pods or active actionable alerts remain. Watchdog and
-      two informational inhibitors are active; two existing UPS battery
+      informational inhibition is active; two existing UPS battery
       alerts stay suppressed, not fixed.
-- [?] The current Radar issue count could not be freshly authenticated:
-  direct API-server transport is denied/times out and authorized loopback
-  access returns 401 without an identity. Its 1.22.0 workload, retained
-  timeline claim and normal protected front door are verified. Do not reuse
-  November 27's zero count as a new authenticated result or forge headers.
+- [x] Verify the current Radar count through the owner's legitimate Authentik
+      browser session: `/api/issues` returns HTTP 200, an empty issues list
+      and both total counts zero. The all-namespace UI agrees. This is Radar's
+      configured check scope, not exhaustive coverage; no forged headers,
+      token substitution or widened permissions were used.
 - [x] Remove only the two successful, UID-guarded current-task test Pods and
       three clean qualification worktrees. Preserve original claims, failure
       history, recovery receipts, inactive proposals and the dirty older Pi
@@ -148,6 +161,12 @@ unchanged; neither is a missing generic upgrade approval.
   and 265 clean PGs. The route-only alternative was ineffective and reverted.
   Do not repeat either globally or migrate workload networking without
   representative storage/network qualification. Detailed evidence is in MCP.
+  The new [cilium/cilium#50228](https://github.com/cilium/cilium/pull/50228)
+  remains open and only introduces an ingress-done mark; all new callers
+  leave it disabled. It is not yet the active fix. Related
+  [cilium/cilium#50254](https://github.com/cilium/cilium/pull/50254) adds test
+  permutations, not a deployed repair. A released/backported activated fix
+  still needs same-node Service, ingress, Ceph and downgrade/rollback qualification.
 - [x] Bound Kritika upstream stalls at 60 seconds inside its native 90-second
       provider deadline with one retry, retaining the 20-minute work allowance,
       exact free model and no-fallback/publication gates. Nineteen regressions,

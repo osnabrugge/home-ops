@@ -67,6 +67,8 @@ are separate concerns; see [the authentication strategy](AUTH-ARCHITECTURE.md).
 - Use Kritika for reviewing an existing, explicitly approved PR, not generating
   new fix PRs. Indexing builds retrieval context; it does not create review work.
   Manual publication works; the false automatic-trigger rule remains a separate hold.
+  Select **Authentik** for native sign-in, or use the **Kritika native login**
+  portal entry; the existing Authentik session is reused without another password.
 - Open [LiteLLM administration](https://litellm-admin.homeops.ca/ui/) on the LAN,
   then complete Authentik and the existing native administrator login. Use the
   dashboard to inspect gateway requests, keys and budgets; Copilot and Kritika
@@ -95,6 +97,40 @@ capped API-model evaluation can test that requirement before buying hardware.
 Kritika already has a guarded free-only review path. A better model does not
 replace trigger configuration, publication approval, backend permissions,
 evaluation or identity lifecycle management.
+
+### LiteLLM: first local request
+
+After dashboard login, create a separate local-chat client key restricted to
+`local-triage`, the chat/model-list routes, a short expiry and request/token limits.
+Do not use the master key, copy the reconciler-owned advisory key, or grant MCP
+and management routes to this client. Store the new key through the approved
+secret mechanism, then supply it as `LITELLM_API_KEY` in the client environment.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  https://litellm.homeops.ca/v1/chat/completions \
+  -H "Authorization: Bearer ${LITELLM_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "local-triage",
+    "messages": [{"role": "user", "content": "Reply with a short greeting."}],
+    "max_tokens": 128,
+    "reasoning_effort": "none"
+  }'
+```
+
+Use `reasoning_effort: none` for this small local model, as the existing advisory
+does. A short request without it can spend its whole output budget on reasoning
+and return HTTP 200 with empty answer content. Check the actual reply, not only
+the HTTP status. The native JSON-schema/no-thinking connectivity check returned
+`{"status":"READY"}` using 37 tokens; anonymous requests returned 401 and an
+unapproved model returned 403. This is local gateway acceptance, not general
+model-planning or review-quality certification.
+
+Inspect the dashboard's usage/log views with a time range containing these
+requests. Only clients using this gateway appear there; Copilot and Kritika
+traffic still do not. Dollar budgets on a zero-priced local model do not replace
+request/token limits or authorize adding a paid provider.
 
 ### Observability is also a separate layer
 
@@ -623,11 +659,25 @@ runner isolation after upgrades, not only the chart render or a Ready service.
 
 Open [Kritika](https://kritika.homeops.ca) on the LAN. Authentik's full proxy
 allows the regular owner account and existing administrator group through
-app-specific bindings. Kritika then requires its native login: `admin`, with
-the password in Key Vault `keyvault-kube` → `kritika` →
-`KRITIKA_AUTH_ADMIN_PASSWORD`. These are two login layers, not seamless OIDC.
-Native login/logout and session revocation passed; a human MFA session was not
-impersonated.
+app-specific bindings. Its separate app-owned `kritika-native` confidential
+OAuth2 client now creates a native Kritika session through **Authentik** sign-in.
+The existing Authentik browser session is reused without another password
+prompt. The native portal entry launches `/auth/login/oidc`; its only callback
+is `https://kritika.homeops.ca/auth/callback/oidc`.
+
+The issuer is `https://authentik.homeops.ca/application/o/kritika-native/`.
+Its signed profile username/group claims map only the existing app owner and
+administrator group to native `admin`; `defaultRole: none` denies everyone else.
+Identity is issuer/subject-bound, not linked by email. The managed client
+credential is delivered separately to Authentik and Kritika, and the server's
+new HTTPS egress is limited to Authentik's SNI on the internal gateway.
+Runners receive neither this credential nor new egress.
+
+The full proxy and original local `admin` recovery login remain. Its password
+is still in Key Vault `keyvault-kube` → `kritika` →
+`KRITIKA_AUTH_ADMIN_PASSWORD`; keeping this login does not bypass an unavailable
+front-door identity provider. Real OIDC sign-in created an administrator session,
+and missing/forged callback state returned HTTP 400. Human MFA was not impersonated.
 
 The local model-policy gateway receives the real OpenRouter key; runners and
 Kritika receive only scoped gateway access. It permits exactly
@@ -788,7 +838,10 @@ necessary evidence, not certification of a complete production review or
 authorization for paid models, automatic approval or unattended publication.
 
 Runners use non-root, read-only-root, capability-free, tokenless native user
-namespaces on k8s06, with 1 CPU, 1Gi memory and 1Gi ephemeral-storage bounds.
+namespaces in the k8s04/k8s05/k8s06 worker pool, with required hostname
+anti-affinity against the Kritika server and unchanged 1 CPU, 1Gi memory and
+1Gi ephemeral-storage bounds. Do not restore a fixed-node selector: exhausted
+scheduler reservations prevented both reviews and index Jobs from starting.
 The installed admission policy rejected forged Jobs/arbitrary Secrets, and a
 real synthetic runner could reach its gateway but not the Kubernetes API,
 database, dashboard, provider-credential gateway, direct internet or external DNS.
@@ -810,13 +863,15 @@ configuration-blob redirect. These names are explicitly permitted in both
 layers; adding GHCR alone does not permit Docker Hub images such as Diode.
 
 Internal calls use headless services after an observed same-node service-VIP
-return-path denial; the fixed-node runner gateway hop stays cross-node.
+return-path denial; required anti-server affinity keeps the runner gateway hop
+cross-node without pinning every runner to one worker.
 Native serve/model-gateway DNS uses `ndots: 1` so public GitHub addresses are not
 learned under cluster search-suffix names. These are pilot-local settings, not
 authorization to change cluster-wide Cilium or firewall configuration.
 
-The owner enabled public `osnabrugge/home-ops`; other discovered repositories
-remain dashboard-disabled. Automatic review triggers are still held. PR discovery,
+The owner enabled public `osnabrugge/home-ops` and `osnabrugge/container-images`;
+other discovered repositories remain dashboard-disabled. Automatic review triggers
+are still held. PR discovery,
 an owner-requested review attempt and a completed review are separate acceptance
 checks; a failed attempt can still leave a GitHub status or summary comment.
 The original single-`home-ops` commissioning guard prevented additional

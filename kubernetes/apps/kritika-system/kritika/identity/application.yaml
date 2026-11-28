@@ -37,6 +37,7 @@ spec:
   slug: kritika-native
   name: Kritika native login
   group: AI
+  launchURL: https://kritika.homeops.ca/auth/login/oidc
   deletionPolicy: Retain
   adopt: Never
   provider:
