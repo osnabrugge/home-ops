@@ -163,26 +163,6 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: kritika-isolation-check
-spec:
-  dependsOn:
-    - name: kritika-repository-policy
-  interval: 1h
-  path: ./kubernetes/apps/kritika-system/kritika/validation
-  # Only this stateless check is recreated when its immutable pod template changes.
-  force: true
-  prune: true
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  targetNamespace: kritika-system
-  timeout: 3m
-  wait: true
----
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
   name: kritika-repository-policy
 spec:
   dependsOn:

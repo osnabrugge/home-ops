@@ -908,7 +908,7 @@ indexes; compare every original PVC UID and binding. Retain the backup and
 redacted receipt, then remove only the owned test Restore, Pod and policy.
 
 Do not attach, reinitialize or delete the original held `kritika-postgres-1`
-volume as startup recovery. Verify all eight Kritika Kustomizations, its
+volume as startup recovery. Verify all seven Kritika Kustomizations, its
 HelmRelease and the database are Ready before investigating the application.
 The namespace allows five PVCs within a 25Gi aggregate storage ceiling.
 The held 10Gi database, running 5Gi database, 2Gi embedding cache and 2Gi backup
@@ -954,9 +954,12 @@ Bootstrap is ordered: `kritika-embeddings` waits for the server API, then
 it. Do not combine server startup and its first client Job into a race or make
 the server wait for a model whose bootstrap is waiting for that server.
 
-The isolation-check-only Kustomization recreates its stateless Job when an image
-update changes the immutable pod template. Do not copy its `force: true` setting
-onto database, volume or application Kustomizations.
+The one-time `kritika-isolation-check-v1` commissioning Job completed on
+2026-11-12; its Job and child Kustomization are retired from GitOps. Do not
+recreate that synthetic check on image updates or treat its historical completion
+as certification of current native runners. Revalidate a current native Job
+after runner, chart or network changes; the chart admission policy and the
+runner/network controls remain the enforcement mechanisms.
 
 The private dashboard has both Authentik and native application login.
 Only signed `POST /hooks/github` callbacks are publicly routed; unsigned requests

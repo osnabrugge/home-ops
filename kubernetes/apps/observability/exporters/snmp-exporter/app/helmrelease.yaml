@@ -23,34 +23,22 @@ spec:
           module:
             - cyberpower
           target: 192.168.99.11
-          auth:
-            - public_v2
         - name: ups02
           module:
             - cyberpower
           target: 192.168.99.12
-          auth:
-            - public_v2
         - name: pdu01
           module:
             - cyberpower_pdu
           target: 192.168.99.15
-          auth:
-            - public_v2
         - name: pdu02
           module:
             - cyberpower_pdu
           target: 192.168.99.16
-          auth:
-            - public_v2
         - name: core01
           module:
             - ruckus_icx
           target: 192.168.99.4
-          auth:
-            - public_v2
-      path: /snmp
-      scrapeTimeout: 10s
       relabelings:
         - sourceLabels:
             - __param_target

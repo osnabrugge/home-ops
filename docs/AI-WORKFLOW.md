@@ -852,9 +852,14 @@ namespaces in the k8s04/k8s05/k8s06 worker pool, with required hostname
 anti-affinity against the Kritika server and unchanged 1 CPU, 1Gi memory and
 1Gi ephemeral-storage bounds. Do not restore a fixed-node selector: exhausted
 scheduler reservations prevented both reviews and index Jobs from starting.
-The installed admission policy rejected forged Jobs/arbitrary Secrets, and a
-real synthetic runner could reach its gateway but not the Kubernetes API,
-database, dashboard, provider-credential gateway, direct internet or external DNS.
+Historical commissioning verified admission rejection of forged Jobs/arbitrary
+Secrets separately from the synthetic `kritika-isolation-check-v1` Job. That
+one-time Python check completed on 2026-11-12 on k8s06 and recorded gateway
+reachability but no access to the Kubernetes API, database, dashboard,
+provider-credential gateway, direct internet or external DNS. Its Job and child
+Kustomization are now retired; this historical result does not certify current
+native runners or pool-wide connectivity. After runner, chart or network changes,
+revalidate a current native Job's isolation, admission and allowed/denied paths.
 This is shared-kernel isolation, **not gVisor/Kata**; untrusted fork execution
 is not approved by this pilot. No Talos extension or node reboot was performed.
 

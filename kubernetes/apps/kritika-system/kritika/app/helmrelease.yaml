@@ -28,7 +28,6 @@ spec:
                         - name: ndots
                           value: "1"
   values:
-    replicas: 1
     # The pinned chart supplies matching immutable application and runner-tools digests.
     deploymentAnnotations:
       secret.reloader.stakater.com/auto: "true"
@@ -198,8 +197,6 @@ spec:
             limits:
               cpu: "1"
               memory: 1Gi
-      admissionPolicy:
-        enabled: true
     # The chart permits every peer on the dashboard port; use our narrower policies.
     networkPolicy:
       enabled: false
