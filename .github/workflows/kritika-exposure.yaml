@@ -24,12 +24,12 @@ jobs:
     steps:
       - name: Verify the exact public webhook and reject every dashboard route
         shell: bash
-        env:
-          PING_SIGNATURE: ${{ inputs.ping_signature }}
-          DENIED_SIGNATURE: ${{ inputs.denied_repository_signature }}
-          PRIVATE_SIGNATURE: ${{ inputs.private_repository_signature }}
         run: |
           set -euo pipefail
+          # Step environment values are logged before run-time masks are registered.
+          PING_SIGNATURE=$(jq -er '.inputs.ping_signature' "$GITHUB_EVENT_PATH")
+          DENIED_SIGNATURE=$(jq -er '.inputs.denied_repository_signature' "$GITHUB_EVENT_PATH")
+          PRIVATE_SIGNATURE=$(jq -er '.inputs.private_repository_signature' "$GITHUB_EVENT_PATH")
           for signature in "$PING_SIGNATURE" "$DENIED_SIGNATURE" "$PRIVATE_SIGNATURE"; do
             echo "::add-mask::$signature"
             [[ "$signature" =~ ^sha256=[0-9a-f]{64}$ ]]
@@ -65,10 +65,10 @@ jobs:
             --write-out '%{http_code}' --header 'Content-Type: application/json' \
             --header 'X-GitHub-Event: pull_request' \
             --header "X-Hub-Signature-256: $DENIED_SIGNATURE" \
-            --data '{"repository":{"full_name":"osnabrugge/not-approved","private":false,"owner":{"login":"osnabrugge"}}}' \
+            --data '{"repository":{"full_name":"not-approved-owner/not-approved","private":false,"owner":{"login":"not-approved-owner"}}}' \
             "$base/hooks/github")
           [[ "$code" == "403" ]]
-          echo "PASS: correctly signed unapproved repository denied ($code)"
+          echo "PASS: correctly signed unapproved owner denied ($code)"
           code=$(curl -4 --silent --show-error --output /dev/null --max-time 20 \
             --write-out '%{http_code}' --header 'Content-Type: application/json' \
             --header 'X-GitHub-Event: pull_request' \
