@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: rook-ceph-cluster
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: rook-ceph-cluster
+    spec:
+      url: oci://ghcr.io/rook/rook-ceph-cluster
+      ref:
+        tag: 1.21.3
   interval: 1h
   timeout: 10m
   postRenderers:
@@ -32,49 +35,20 @@ spec:
                   * on(cluster, instance) group_left(nodename) node_uname_info < 0)
                   and on(cluster, instance, device, mountpoint) (node_filesystem_readonly == 0)
   values:
-    # Pin the Ceph image FORWARD at v20.2.2. On 2026-07-08 the rook chart bump
-    # v1.20.1->v1.20.2 started a Ceph 20.2.1->20.2.2 upgrade (mons/mgr/mds reached
-    # 20.2.2); the HR upgrade timed out mid-roll and Flux auto-rolled-back to
-    # v1.20.1, reverting the image to v20.2.1. mon.i (store already 20.2.2) then
-    # crashlooped on 20.2.1 ("unsupported features: incompat 32=nvmeof beacon").
-    # Ceph forbids downgrades, so we pin forward to where the mons already are.
-    #
-    # Chart v1.20.2 MOVED image config out of cephClusterSpec.cephVersion into this
-    # top-level cephImage key (dedicated template block in cephcluster.yaml). Leaving
-    # the old cephClusterSpec.cephVersion in place rendered cephVersion TWICE, so
-    # Flux's post-render YAML parse failed and the HR upgrade got stuck (failing
-    # every 15m since 2026-07-08), cascading "dependency not ready" to ~40 apps.
-    #
-    # cephImage is deliberately NOT overridden: the chart ships a Ceph version
-    # matched to its Rook operator release, so pinning it here made Renovate try
-    # to bump Ceph independently of Rook.
     cephClusterSpec:
-      cleanupPolicy:
-        wipeDevicesFromOtherClusters: true
-      crashCollector:
-        disable: false
-      # Scrub throttling for CONSUMER Samsung 970 EVO Plus NVMe (onedr0p uses enterprise
-      # Micron 7450). At the Ceph defaults (osd_scrub_sleep=0, osd_max_scrubs=3, no
-      # off-peak window) deep scrubs run flat-out and spike read latency on these consumer
-      # drives -> OSD sub-op stalls ("waiting for sub ops") -> heartbeat miss -> OSD flap
-      # -> RBD clients remount READ-ONLY -> app crashloops (qui/HA/zigbee/spoolman etc).
-      # Proven NOT physical: enp1s0f0/f1 have 0 errors/drops, bond 0 link-failures, disks
-      # 4-7ms, OSDs idle (CPU ~20m, client IO <1MiB/s) when it flaps. Throttling scrubs is
-      # the durable, non-physical fix. Applied at runtime 2026-07-05; pinned here.
       cephConfig:
         mon:
-          # Someone set this "true" in the mon config DB by hand (Rook never sets it);
-          # it alone raises AUTH_INSECURE_KEYS_CREATABLE once allowedCiphers is aes256k.
-          mon_auth_allow_insecure_key: "false"
+          mon_cluster_log_level: info
         osd:
           osd_scrub_sleep: "0.1" # sleep between scrub chunks (default 0 = flat-out)
           osd_max_scrubs: "1" # one scrub per OSD at a time (default 3)
           osd_scrub_load_threshold: "5.0" # defer scrub when node load is high
+      cleanupPolicy:
+        wipeDevicesFromOtherClusters: true
       csi:
-        readAffinity:
-          enabled: false # https://github.com/ceph/ceph-csi/issues/5772
+        cephfs:
+          kernelMountOptions: ms_mode=prefer-crc
       dashboard:
-        enabled: true
         urlPrefix: /
         ssl: false
         prometheusEndpoint: http://prometheus-operated.observability.svc.cluster.local:9090
@@ -101,89 +75,22 @@ spec:
             cpu: 100m
             memory: 512Mi
           limits:
-            # mgr working set sits at ~1Gi (prometheus module + pg_autoscaler) and was
-            # pinned at 100% of Rook's 1Gi default, risking OOM -> CephMgr* alerts.
             memory: 2Gi
-      # Ceph 20 (Tentacle) added AUTH_INSECURE_* health checks that flag the legacy
-      # "aes" cephx cipher as insecure. Our keys are generation 1, minted under
-      # keyCephVersion 19.2.3-0 (Squid), so the cluster went HEALTH_ERR after the
-      # Tentacle upgrade -> the rook-ceph-cluster Kustomization health check fails
-      # -> ~37 Kustomizations stall on "dependency not ready". No data is at risk.
-      #
-      # Staged on purpose. Rook documents daemon keys as rotatable "without affecting
-      # client connections", while CSI rotation "can affect existing PV connections".
-      # This is phase 1 (daemons only: mon/mgr/osd/mds/rgw). CSI keys are rotated
-      # separately so a bad rotation cannot remount RBD volumes read-only.
       security:
         cephx:
-          # Clears AUTH_INSECURE_KEYS_ALLOWED/CREATABLE. Set 2026-10-08 only after
-          # `ceph auth dump-keys` showed all 20 entities on aes256k. Rook owns
-          # auth_allowed_ciphers, so a manual `ceph mon set` would be reverted.
-          # If daemons ever fail with "RADOS permission denied", follow Rook's
-          # "Fixing cluster unavailability with allowedCiphers" doc.
-          allowedCiphers:
-            - aes256k
-          # No daemon.keyType: Rook auto-detects the best type and the Rook guide
-          # says to remove the pin once the mons carry --mon-auth-emergency-allowed-ciphers
-          # (they do). Leaving it pinned kept the cluster in the emergency-cipher
-          # state where long-running OSDs stopped being able to decrypt their
-          # rotating service keys ("could not set rotating key: decode_decrypt
-          # failed") roughly an hour after each start, which made them unable to
-          # verify any peer authorizer -> -13 for every krbd client.
-          # ROTATION DISABLED 2026-10-05 after this broke the cluster twice in 24h.
-          # mon/mgr/admin/crashCollector/cephExporter all reached generation 2, but
-          # status.cephx.osd stayed {keyGeneration: 1, keyCephVersion: "19.2.3-0"}:
-          # Rook cannot finish an OSD key rotation under CV_MODE=raw, because the
-          # keyring lives on the device and there is no rook-ceph-osd-N-keyring
-          # secret to rewrite. So every reconcile saw desired 2 != actual 1, ran
-          # `ceph auth rotate` against the mon, failed the OSD half and never
-          # stamped status -- leaving the mon key and the on-disk key permanently
-          # out of sync for osd.0/1/4/5.
-          #
-          # The symptom is NOT obvious: the cluster stays HEALTH_WARN with all PGs
-          # active+clean and running pods keep working (their krbd sessions are
-          # already authenticated), but those OSDs can no longer decrypt rotating
-          # keys and reject every NEW client. `rbd create` hangs forever, which
-          # wedges ceph-csi -> no provision/attach/snapshot cluster-wide.
-          #
-          # keyGeneration stays 2 because the CRD rejects a decrease
-          # ("keyGeneration cannot be decreased"); Disabled is what actually stops
-          # the retry loop, and is Rook's own default. Re-enable only once the
-          # raw-mode OSD rotation bug is fixed upstream, and verify afterwards with
-          # the mon-vs-on-disk key fingerprint check for all six OSDs.
+          allowedCiphers: [aes256k]
           daemon:
-            keyRotationPolicy: Disabled
+            keyRotationPolicy: KeyGeneration
             keyGeneration: 2
-          # Phase 2. Safe here only because the rook-csi-* secrets are owned by
-          # CephCluster/rook-ceph, so Rook rewrites them in step with Ceph even
-          # though the drivers come from the separate ceph-csi-operator chart.
-          # keepPriorKeyCountMax keeps the old key valid so live PV connections
-          # migrate instead of dropping to read-only.
-          #
-          # ROLLED BACK TO aes 2026-10-04, RESTORED TO aes256k 2026-10-05.
-          # The rollback blamed the kernel for the -13 ("libceph: auth protocol
-          # 'cephx' authorization to osd failed"), but the kernel was never the
-          # problem: siderolabs/pkgs@84c1b87 backports CEPH_CRYPTO_AES256KRB5 into
-          # the 6.18 Talos kernel and ships in every v1.14.x. Verified on all six
-          # nodes -- /proc/kallsyms exports ceph_crypto_key_prepare on both
-          # 6.18.51-talos (v1.14.1) and 6.18.54-talos (v1.14.2). The real cause was
-          # the OSDs failing to decrypt their rotating keys, so they rejected every
-          # authorizer regardless of which cipher the client used.
-          # keepPriorKeyCountMax was 1 to keep the generation 3 aes key valid for
-          # mounts made before the rotation. Every node was drained and rebooted
-          # for Talos v1.14.2 on 2026-10-08 and no mon session used a .3 entity
-          # afterwards, so the prior aes keys are dropped (Rook's final CSI step).
           csi:
-            keyType: aes256k
-            keyRotationPolicy: KeyGeneration
-            keyGeneration: 4
-            keepPriorKeyCountMax: 0
-          # Last remaining aes entity. No CephBlockPool has mirroring enabled and
-          # there are no peer clusters, so nothing consumes this key today.
-          rbdMirrorPeer:
-            keyType: aes256k
             keyRotationPolicy: KeyGeneration
             keyGeneration: 2
+            keepPriorKeyCountMax: 0
+            keyType: aes256k # Talos 1.14+ backports the kernel 7.0 aes256k support
+          rbdMirrorPeer:
+            keyRotationPolicy: KeyGeneration
+            keyGeneration: 2
+            keyType: aes256k
       storage:
         devicePathFilter: /dev/disk/by-id/nvme-Samsung_SSD_970_EVO_Plus_1TB_*
         useAllDevices: false
@@ -197,8 +104,6 @@ spec:
       dashboard:
         host:
           name: rook.homeops.ca
-          path: /
-          pathType: PathPrefix
         parentRefs:
           - name: envoy-internal
             namespace: network
@@ -288,11 +193,9 @@ spec:
       deletionPolicy: Delete
       isDefault: false
     cephObjectStores:
-      # S3-compatible object store (RGW). Primary use: CNPG barman backups for
-      # postgres16 (see kubernetes/apps/database/cloudnative-pg). Replicated x3
-      # pools, host failure domain — mirrors the cephFilesystem layout.
       - name: ceph-objectstore
         spec:
+          defaultRealm: true
           metadataPool:
             failureDomain: host
             replicated:
@@ -301,17 +204,21 @@ spec:
             failureDomain: host
             replicated:
               size: 3
+            parameters:
+              bulk: "true"
+            quotas:
+              maxSize: 100Gi
           preservePoolsOnDelete: true
           gateway:
             port: 80
-            instances: 1
-            priorityClassName: system-cluster-critical
             resources:
               requests:
                 cpu: 100m
                 memory: 256Mi
               limits:
                 memory: 2Gi
+            instances: 2
+            priorityClassName: system-cluster-critical
         storageClass:
           enabled: true
           name: ceph-bucket
