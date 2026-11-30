@@ -166,6 +166,12 @@
       groupSlug: "mise-tools",
     },
     {
+      description: "Keep flate CI and mise versions in sync",
+      matchDepNames: ["/^(?:github:)?home-operations\\/flate$/"],
+      groupName: "flate",
+      groupSlug: "flate",
+    },
+    {
       description: "Netbox Diode Group",
       groupName: "netbox-diode",
       matchDatasources: ["docker"],
