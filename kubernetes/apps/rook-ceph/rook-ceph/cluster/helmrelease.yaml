@@ -84,7 +84,7 @@ spec:
             keyGeneration: 2
           csi:
             keyRotationPolicy: KeyGeneration
-            keyGeneration: 2
+            keyGeneration: 4
             keepPriorKeyCountMax: 0
             keyType: aes256k # Talos 1.14+ backports the kernel 7.0 aes256k support
           rbdMirrorPeer:
