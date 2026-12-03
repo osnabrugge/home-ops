@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: docker.io/netboxlabs/orb-agent
-              tag: 2.17.0@sha256:db5284752c2afe755df77e8d8ea447f4eebd429e40a4668ce966581177563c38
+              tag: 2.18.0@sha256:6832b810f44559c9ef5ad3099dfd18cf72e604158ef71cc14ae0317e061c96e2
             command: [/sbin/tini, --, /usr/local/bin/orb-agent, run, -c, /config/agent.yaml]
             env:
               DIODE_CLIENT_ID:
