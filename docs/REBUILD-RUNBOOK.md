@@ -723,6 +723,10 @@ tokenless, network-denied test Pod, then verifying the real 6.3-to-6.4 migration
 authentication, controller identity, health endpoint and 8044 listener.
 Local qualification does not change the vendor's support matrix.
 
+Renovate uses an Omada-only regex versioning rule for `beta-MAJOR.MINOR.PATCH.BUILD`
+tags. Docker's default versioning does not recognize that prefix. Beta updates
+remain manual-merge proposals; detection is not approval for controller migration.
+
 Before upgrading, preserve a fresh logical archive and cold CSI checkpoints of
 both claims while the controller and database are gracefully stopped. Keep
 claim identities and record every temporary reconciler, schedule and replica
@@ -987,6 +991,11 @@ terminal failed Pods, and leave the successful Kritika policy Job and native
 review/index history intact.
 
 ### Dependency rollout compatibility
+
+LiteLLM's Python proxy and Prisma/Node bootstrap share the container memory
+budget. The gateway reserves 1Gi with a 2Gi ceiling after measured startup
+imports alone approached 1Gi. It is stateless and has no node pin; keep database
+and cache placement separate so gateway reservations do not starve their movers.
 
 Authentik's blueprint and Grafana-subject helper images must match the pinned
 server chart version. They import the server's Django models directly; updating

@@ -42,10 +42,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 256Mi
+                memory: 1Gi
               limits:
                 cpu: "1"
-                memory: 1Gi
+                memory: 2Gi
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
@@ -77,8 +77,6 @@ spec:
                   periodSeconds: 5
                   failureThreshold: 60
     defaultPodOptions:
-      nodeSelector:
-        kubernetes.io/hostname: k8s06
       labels:
         ai.homeops.ca/role: gateway
       securityContext:
