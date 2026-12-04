@@ -4,7 +4,7 @@ kind: MCPServer
 metadata:
   name: proxmox-mcp
 spec:
-  # The publisher moved namespaces; retain the verified v0.7.4 image bytes.
+  # The publisher moved namespaces to im-xiangda-li; using verified image from new namespace.
   image: ghcr.io/im-xiangda-li/proxmoxmcp-plus:v0.7.6@sha256:82c8b7f3283c830d6d8ce4067e90cfcb26792dbbd219b3f1cead441dc8b443b9
   transport: streamable-http
   proxyMode: streamable-http
