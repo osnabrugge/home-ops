@@ -17,7 +17,7 @@ spec:
           app:
             image:
               repository: ghcr.io/berriai/litellm
-              tag: 1.111.1@sha256:83ead050a8e93842f3468a6cad3c43a0abb267915cdc84a0db8354cfd42dfd7c
+              tag: 1.112.1@sha256:2a7674629d3fe9307c7906a2d72488de6a875e27228fbe0332756753ec4d24b2
             args: ["--config", "/etc/litellm/config.yaml", "--port", "4000", "--telemetry", "False"]
             env:
               DATABASE_URL:
@@ -42,10 +42,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 256Mi
+                memory: 1Gi
               limits:
                 cpu: "1"
-                memory: 1Gi
+                memory: 2Gi
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
@@ -77,8 +77,6 @@ spec:
                   periodSeconds: 5
                   failureThreshold: 60
     defaultPodOptions:
-      nodeSelector:
-        kubernetes.io/hostname: k8s06
       labels:
         ai.homeops.ca/role: gateway
       securityContext:

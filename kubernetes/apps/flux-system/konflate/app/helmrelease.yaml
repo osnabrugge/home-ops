@@ -17,6 +17,7 @@ spec:
       publicUrl: https://{{ .Release.Name }}.homeops.ca
       mcp: true
       verifyImages: true
+      maxDiffConcurrency: 1
       # Retry unchanged PRs after transient registry misses instead of retaining failures for 6h.
       rerenderInterval: 30m
     secret:
@@ -39,6 +40,6 @@ spec:
         cpu: 50m
         ephemeral-storage: 128Mi
       limits:
-        memory: 1Gi
+        memory: 2Gi
         # 0.7 no longer sweeps source caches; bound the regenerable emptyDir.
         ephemeral-storage: 4Gi

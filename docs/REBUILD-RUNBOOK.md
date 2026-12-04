@@ -737,6 +737,10 @@ tokenless, network-denied test Pod, then verifying the real 6.3-to-6.4 migration
 authentication, controller identity, health endpoint and 8044 listener.
 Local qualification does not change the vendor's support matrix.
 
+Renovate uses an Omada-only regex versioning rule for `beta-MAJOR.MINOR.PATCH.BUILD`
+tags. Docker's default versioning does not recognize that prefix. Beta updates
+remain manual-merge proposals; detection is not approval for controller migration.
+
 Before upgrading, preserve a fresh logical archive and cold CSI checkpoints of
 both claims while the controller and database are gracefully stopped. Keep
 claim identities and record every temporary reconciler, schedule and replica
@@ -983,6 +987,54 @@ quota/capacity errors by enabling paid fallbacks, or silently enable repositorie
 automatic reviews or the owner's webhook. See
 [the verified pilot and first-review gate](AI-WORKFLOW.md#kritika-bounded-free-only-pilot)
 for credentials, local network-path constraints and owner-authorized testing.
+
+### Konflate render recovery
+
+Konflate 0.7 runs one diff at a time with a 2Gi memory ceiling here. The default
+four concurrent in-process renders repeatedly exceeded 1Gi, including during
+startup recovery; this matches
+[home-operations/konflate#727](https://github.com/home-operations/konflate/issues/727).
+Keep the native `config.maxDiffConcurrency` bound rather than repeatedly
+restarting the same overlapping work.
+
+The 4Gi ephemeral-storage ceiling still bounds regenerable source caches and
+clones; it does not restore the removed cache sweep. No PVC stores application
+state. Verify completed renders, memory and restart stability after rollout,
+not just a passing readiness probe. Retain diagnostic logs before deleting
+terminal failed Pods, and leave the successful Kritika policy Job and native
+review/index history intact.
+
+### Dependency rollout compatibility
+
+LiteLLM's Python proxy and Prisma/Node bootstrap share the container memory
+budget. The gateway reserves 1Gi with a 2Gi ceiling after measured startup
+imports alone approached 1Gi. It is stateless and has no node pin; keep database
+and cache placement separate so gateway reservations do not starve their movers.
+
+Authentik's blueprint and Grafana-subject helper images must match the pinned
+server chart version. They import the server's Django models directly; updating
+only the helpers can require tables that the running server has never migrated.
+CI checks this alignment. Do not recover the helpers by migrating the identity
+database ahead of its server.
+
+For NUT digest rebuilds, verify the image's `nut` account and keep the container
+UID/GID and runtime-volume `fsGroup` aligned. A healthy rollback does not mean
+the desired digest deployed successfully.
+
+Orb Agent 2.18 chooses free loopback ports for backends without an explicit
+port. The SNMP discovery backend explicitly uses 8070 here because its readiness
+probe checks that port; do not remove the setting independently of the probe.
+
+### Retiring terminal failure records
+
+Archive failed Job or backup records only after a native successor succeeds.
+Never remove a successful backup to clear an alert; preserve backend snapshot
+IDs, source volumes and their bindings.
+
+For a raw Kubernetes DELETE with a JSON `DeleteOptions` body, put
+`"dryRun": ["All"]` in that body. A URL-only `?dryRun=All` is ignored when the
+body supplies the options in this cluster. Verify that a preview leaves its
+target present, and keep UID preconditions on the real deletion.
 
 ### Container OOM notifications
 
