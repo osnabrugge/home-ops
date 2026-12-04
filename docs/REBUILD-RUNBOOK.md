@@ -970,6 +970,22 @@ automatic reviews or the owner's webhook. See
 [the verified pilot and first-review gate](AI-WORKFLOW.md#kritika-bounded-free-only-pilot)
 for credentials, local network-path constraints and owner-authorized testing.
 
+### Konflate render recovery
+
+Konflate 0.7 runs one diff at a time with a 2Gi memory ceiling here. The default
+four concurrent in-process renders repeatedly exceeded 1Gi, including during
+startup recovery; this matches
+[home-operations/konflate#727](https://github.com/home-operations/konflate/issues/727).
+Keep the native `config.maxDiffConcurrency` bound rather than repeatedly
+restarting the same overlapping work.
+
+The 4Gi ephemeral-storage ceiling still bounds regenerable source caches and
+clones; it does not restore the removed cache sweep. No PVC stores application
+state. Verify completed renders, memory and restart stability after rollout,
+not just a passing readiness probe. Retain diagnostic logs before deleting
+terminal failed Pods, and leave the successful Kritika policy Job and native
+review/index history intact.
+
 ### Container OOM notifications
 
 Correlate the terminated container, node kernel cgroup and Prometheus restart
