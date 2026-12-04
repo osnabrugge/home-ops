@@ -7,7 +7,7 @@ metadata:
 spec:
   # Built from the upstream npm package by osnabrugge/container-images (apps/printer-mcp).
   # container-images publishes 1.2.9 with mcp-3d-printer-server 1.2.81.
-  image: ghcr.io/osnabrugge/printer-mcp:1.2.9@sha256:f0148736dfa7c81e5f6d895457e3b1cb99f75bb9b25edba36efac1d65c8254fd
+  image: ghcr.io/osnabrugge/printer-mcp:1.2.83@sha256:4d17989362251f912a299fe59165b1573321b9b581fe7e7e34be06b3885c360a
   transport: stdio
   proxyMode: streamable-http
   proxyPort: 8080
