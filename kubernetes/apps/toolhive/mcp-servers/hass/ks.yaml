@@ -6,6 +6,8 @@ metadata:
 spec:
   dependsOn:
     - name: toolhive-operator
+    - name: home-assistant
+      namespace: default
   interval: 1h
   path: ./kubernetes/apps/toolhive/mcp-servers/hass/mcp
   prune: true

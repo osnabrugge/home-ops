@@ -199,11 +199,38 @@ jobs:
                   raise SystemExit(f"{name}: expected Authentik {versions}, found {images}")
           PY
 
-      - name: Test triage, migration, power, thermal and dashboard safety guards
+      - name: Test triage, migration, power, thermal, dashboard and compatibility safety guards
         env:
           PYTHONDONTWRITEBYTECODE: "1"
           PYTHONPATH: scripts:kubernetes/apps/ai/litellm/app:kubernetes/apps/ai/triage-worker/app
-        run: python3 -m unittest test_alert_triage test_triage_readonly test_key_policy test_worker test_nas01_migration test_ups_shutdown test_smfc_watchdog test_netbox_image test_grafana_dashboards -v
+        run: python3 -m unittest test_alert_triage test_triage_readonly test_key_policy test_worker test_nas01_migration test_ups_shutdown test_smfc_watchdog test_netbox_image test_grafana_dashboards test_ha_mcp_compatibility -v
+
+  ha-mcp-compatibility:
+    name: Home Assistant MCP compatibility
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      MISE_NO_ENV: "1"
+      MISE_NO_HOOKS: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Mise
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          cache: false
+          install: false
+
+      - name: Check release minimum and image digest
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: mise exec crane yq -- python3 scripts/check_ha_mcp_compatibility.py
 
   talos-versions:
     name: Talos version consistency
@@ -252,6 +279,7 @@ jobs:
       - zizmor
       - ai-guards
       - talos-versions
+      - ha-mcp-compatibility
     runs-on: ubuntu-26.04
     permissions: {}
     steps:
