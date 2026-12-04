@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mega-yfue/ha-eufy-sdk-bridge
-              tag: 0.7.2@sha256:b9bb59b2040960998873926a90763921167b13538eaa015b8ce2fb4fc226f29c
+              tag: 0.8.0@sha256:e0bcbc2136fb66b21322463e6e5a9de3174f180aa00d20281c1755a6002ede37
             env:
               EUFY_COUNTRY: CA
               BRIDGE_PORT: &port 3000
