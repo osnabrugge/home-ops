@@ -1011,6 +1011,17 @@ Orb Agent 2.18 chooses free loopback ports for backends without an explicit
 port. The SNMP discovery backend explicitly uses 8070 here because its readiness
 probe checks that port; do not remove the setting independently of the probe.
 
+### Retiring terminal failure records
+
+Archive failed Job or backup records only after a native successor succeeds.
+Never remove a successful backup to clear an alert; preserve backend snapshot
+IDs, source volumes and their bindings.
+
+For a raw Kubernetes DELETE with a JSON `DeleteOptions` body, put
+`"dryRun": ["All"]` in that body. A URL-only `?dryRun=All` is ignored when the
+body supplies the options in this cluster. Verify that a preview leaves its
+target present, and keep UID preconditions on the real deletion.
+
 ### Container OOM notifications
 
 Correlate the terminated container, node kernel cgroup and Prometheus restart
