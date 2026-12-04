@@ -67,7 +67,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Mise
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           cache: false
           install: false
@@ -108,7 +108,7 @@ jobs:
       fail-fast: false
     steps:
       - name: Setup Mise
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           cache: false
           install: false
@@ -140,7 +140,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Mise
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           cache: false
           install: false
@@ -179,6 +179,25 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Check Authentik helper image alignment
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+
+          release = pathlib.Path("kubernetes/apps/auth/authentik/app/helmrelease.yaml")
+          versions = re.findall(r"(?m)^      version:\s*(\d+\.\d+\.\d+)\s*$", release.read_text())
+          if len(versions) != 1:
+              raise SystemExit(f"{release}: expected one Authentik chart version")
+          for name in (
+              "kubernetes/apps/auth/authentik/app/blueprint-reconcile.yaml",
+              "kubernetes/apps/observability/grafana-operator/identity/subject-mapping-cronjob.yaml",
+          ):
+              images = re.findall(r"(?m)^\s*image:\s*ghcr\.io/goauthentik/server:([^\s@]+)", pathlib.Path(name).read_text())
+              if images != versions:
+                  raise SystemExit(f"{name}: expected Authentik {versions}, found {images}")
+          PY
 
       - name: Test triage, migration, power, thermal and dashboard safety guards
         env:

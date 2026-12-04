@@ -9,6 +9,7 @@ orb:
         client_secret: ${DIODE_CLIENT_SECRET}
         agent_name: homeops-snmp
     snmp_discovery:
+      port: 8070
   policies:
     snmp_discovery:
       power-management:

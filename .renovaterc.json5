@@ -48,6 +48,14 @@
   // still rebase every automerge PR each time main moves
   rebaseWhen: "conflicted",
   packageRules: [
+    {
+      description: "Track Omada's selected four-part beta tags without auto-deploying them",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["docker.io/mbentley/omada-controller", "mbentley/omada-controller"],
+      versioning: "regex:^beta-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
+      ignoreUnstable: false,
+      automerge: false,
+    },
     // ocharted serves manifests by tag only; digest-addressed pulls return 404.
     {
       description: "ocharted serves by tag only - never pin digests on it",
