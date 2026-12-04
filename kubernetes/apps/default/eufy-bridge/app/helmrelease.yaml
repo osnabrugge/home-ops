@@ -21,11 +21,25 @@ spec:
           app:
             image:
               repository: ghcr.io/mega-yfue/ha-eufy-sdk-bridge
-              tag: 0.7.2@sha256:b9bb59b2040960998873926a90763921167b13538eaa015b8ce2fb4fc226f29c
+              tag: 0.8.0@sha256:e0bcbc2136fb66b21322463e6e5a9de3174f180aa00d20281c1755a6002ede37
             env:
               EUFY_COUNTRY: CA
               BRIDGE_PORT: &port 3000
               GO2RTC_RTSP_PORT: &rtsp_port 8554
+              # 0.8.0 defaults; set only when tuning a re-enabled bridge:
+              # STREAM_BATTERY_MAX_MS=600000  # watched battery stream extension cap
+              # STREAM_INSTANT_START=1        # prime streams with the last keyframe
+              # STREAM_PRIMER_MS=500          # keyframe repeat interval
+              # STREAM_PLACEHOLDER=1          # use a stand-in if no keyframe exists
+              # STREAM_OPEN_ATTEMPTS=3        # camera open attempts per request
+              # STREAM_OPEN_BUDGET_MS=90000   # retry budget for primed requests
+              # RECORDINGS_DIR=               # unset: no HomeBase 3 archive; requires a volume
+              # RECORDINGS_POLL_MS=120000     # check stations for new recordings
+              # RECORDINGS_SETTLE_MS=10000   # wait after recording ends before download
+              # RECORDINGS_OLD_DIR=           # unset: no old recording tier
+              # RECORDINGS_OLD_DAYS=30        # age at which recordings move to the old tier
+              # EVENT_IMAGE_SILENT_READS=3    # silent history reads before session recovery
+              # TRANSCODE_H264=               # unset: copy video; list serials to transcode
             envFrom:
               - secretRef:
                   name: eufy-bridge-secret
@@ -98,6 +112,7 @@ spec:
           - name: envoy-internal
             namespace: network
         rules:
+          # /audio/<sn> shares port 3000; this path-unrestricted rule also routes audio.
           - backendRefs:
               - name: "{{ .Release.Name }}"
                 port: *port
