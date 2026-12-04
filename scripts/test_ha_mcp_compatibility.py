@@ -1,6 +1,6 @@
 import io
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from check_ha_mcp_compatibility import check_compatibility, main
 
@@ -10,8 +10,13 @@ IMAGE = "ghcr.io/homeassistant-ai/ha-mcp:9.4.0@" + DIGEST
 
 
 class HomeAssistantMcpCompatibilityTests(unittest.TestCase):
-    def check(self, version, minimum="2026.12.0b0", image=IMAGE, digest=DIGEST):
-        check_compatibility(version + "@" + DIGEST, image, digest, {"homeassistant": minimum})
+    def check(
+        self, version, minimum="2026.12.0b0", image=IMAGE, digest=DIGEST,
+        ha_digest=DIGEST,
+    ):
+        check_compatibility(
+            version + "@" + DIGEST, ha_digest, image, digest, {"homeassistant": minimum}
+        )
 
     def test_incompatible_home_assistant_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "requires Home Assistant"):
@@ -42,6 +47,10 @@ class HomeAssistantMcpCompatibilityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check("2026.12.0b0")
 
+    def test_home_assistant_digest_must_match_release_tag(self):
+        with self.assertRaisesRegex(ValueError, "Home Assistant release tag"):
+            self.check("2026.12.0", ha_digest="sha256:" + "2" * 64)
+
     @patch("check_ha_mcp_compatibility.urlopen")
     @patch("check_ha_mcp_compatibility.subprocess.check_output")
     @patch("check_ha_mcp_compatibility.read_manifest")
@@ -50,17 +59,21 @@ class HomeAssistantMcpCompatibilityTests(unittest.TestCase):
     ):
         read_manifest.side_effect = [
             {"spec": {"values": {"controllers": {"home-assistant": {
-                "containers": {"app": {"image": {"tag": "2026.11.3@" + DIGEST}}}
+                "containers": {"app": {"image": {
+                    "repository": "ghcr.io/home-operations/home-assistant",
+                    "tag": "2026.11.3@" + DIGEST,
+                }}}
             }}}}},
             {"spec": {"image": IMAGE}},
         ]
-        check_output.return_value = DIGEST + "\n"
+        check_output.side_effect = [DIGEST + "\n", DIGEST + "\n"]
         urlopen.return_value = io.BytesIO(b'{"homeassistant":"2026.12.0b0"}')
         with self.assertRaisesRegex(ValueError, "2026.11.3"):
             main()
-        check_output.assert_called_once_with(
-            ["crane", "digest", "ghcr.io/homeassistant-ai/ha-mcp:9.4.0"], text=True
-        )
+        self.assertEqual(check_output.call_args_list, [
+            call(["crane", "digest", "ghcr.io/home-operations/home-assistant:2026.11.3"], text=True),
+            call(["crane", "digest", "ghcr.io/homeassistant-ai/ha-mcp:9.4.0"], text=True),
+        ])
         urlopen.assert_called_once_with(
             "https://raw.githubusercontent.com/homeassistant-ai/ha-mcp/v9.4.0/hacs.json",
             timeout=15,
