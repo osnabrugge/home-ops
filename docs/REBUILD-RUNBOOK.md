@@ -509,6 +509,17 @@ not own this installation. Preserve the existing config entry, device registry
 and PVCs; verify all three camera entities and actual live-stream playback after
 the Home Assistant rollout, not only healthy Frigate producers.
 
+### Home Assistant MCP compatibility
+
+The `Home Assistant MCP compatibility` CI job checks the digest-pinned MCP
+release's upstream `hacs.json` minimum against the Home Assistant image pin.
+Missing metadata, an unrecognized version, or a tag/digest mismatch fails
+closed. Upgrade Home Assistant first when the minimum increases; do not merge
+an incompatible MCP update. The `hass-mcp` Flux Kustomization also waits for
+the Home Assistant Kustomization at the same source revision, including its
+HelmRelease health check, before applying an MCP update. Confirm the live
+Home Assistant rollout is ready; a Git pin alone is not proof of deployment.
+
 For USB Coral troubleshooting, check the loaded `/api/config` detector type,
 `/api/stats` inference time and the detector process's open `/dev/bus/usb` file
 descriptors. CPU utilization reported for that process does not mean inference
