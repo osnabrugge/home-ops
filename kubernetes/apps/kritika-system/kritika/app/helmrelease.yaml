@@ -69,7 +69,7 @@ spec:
           retries: 1
         local:
           type: openai
-          baseUrl: http://kritika-embeddings.kritika-system.svc.cluster.local:11434/v1
+          baseUrl: http://ollama.ai.svc.cluster.local:11434/v1
           apiKey: { env: KRITIKA_EMBEDDING_KEY }
           retries: 0
           concurrency: 1
@@ -218,12 +218,8 @@ spec:
             namespaces: [network]
             topologyKey: kubernetes.io/hostname
     resources:
-      requests:
-        cpu: 50m
-        memory: 128Mi
       limits:
         cpu: "1"
-        memory: 512Mi
     monitoring:
       serviceMonitor:
         enabled: true

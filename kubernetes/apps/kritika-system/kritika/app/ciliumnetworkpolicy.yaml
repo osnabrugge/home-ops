@@ -75,7 +75,8 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: kritika-embeddings
+            k8s:io.kubernetes.pod.namespace: ai
+            ai.homeops.ca/role: local-model
       toPorts:
         - ports:
             - port: "11434"

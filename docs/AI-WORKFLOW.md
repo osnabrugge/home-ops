@@ -1,6 +1,6 @@
 # AI workflow and escalation
 
-Updated 2026-11-28. This is the reusable operating policy, not an incident journal.
+Updated 2026-12-04. This is the reusable operating policy, not an incident journal.
 Current infrastructure facts, handoffs and upstream observations belong in MCP.
 
 ## Start here: what each application actually does
@@ -16,7 +16,7 @@ is not a completed PR review.
 | LiteLLM               | The active local advisory's model/MCP gateway, with scoped keys and request limits                               | Its gateway and optional admin UI do not themselves run an agent loop                             |
 | LiteLLM Operator      | An inactive draft, not a deployed controller                                                                     | It is not required to run the current chart-managed LiteLLM proxy                                 |
 | Bifrost               | A separate local-only gateway evaluation                                                                         | No scheduled production client is routed through it; old test activity is not ongoing agent work  |
-| Ollama                | Local model serving; the advisory uses Qwen, while a separate instance supplies Kritika embeddings               | It is not a PR reviewer, MCP lifecycle controller or task scheduler                               |
+| Ollama                | Shared local model serving for the advisory's Qwen model and Kritika's Granite embeddings                        | It is not a PR reviewer, MCP lifecycle controller or task scheduler                               |
 | memory-service        | The active semantic memory MCP, using local MiniLM embeddings; the legacy graph remains available for comparison | It is used by explicit memory-tool calls, not automatically by the inference gateways             |
 | Memini                | A staged alternative memory application, excluded from the AI namespace Kustomization                            | It is not deployed, does not back the current memory-service connection and has no live dashboard |
 | ToolHive              | MCP server lifecycle, transport proxies and caller/backend authorization boundaries                              | It is not an LLM inference gateway; its operator is not a universal browser dashboard             |
@@ -31,7 +31,7 @@ Owner -> VS Code / Copilot SDK -> authorized MCP endpoints -> backend permission
 Scheduled SMART advisory -> LiteLLM -> private Ollama generation model
                         -> one allowlisted existing Kubesearch MCP
 
-Kritika -> private local embedding service -> its repository index
+Kritika -> shared private Ollama embedding model -> its repository index
         -> isolated per-run Jobs -> approved zero-price review gateway
         -> owner-requested GitHub reviews; automatic triggers remain held
 
@@ -731,12 +731,16 @@ Repository indexing needs an embedder even when reviews use a working model.
 Without one, the native index queue cancels with
 `worker: no embedder is configured, indexing is off`; successful account/repository
 discovery does not prove indexing. `local/granite-embedding:30m` supplies
-384-dimensional embeddings through a separate private Ollama service. Only
-Kritika's server and the model-bootstrap client can reach it; no embedding text
-is sent to an external provider. Its 63 MB English retrieval model has a dedicated
-2Gi retained cache, 1.5 CPU/1Gi memory limits and bounded batches, separate from the existing
-SMART advisory model. Model-weight downloads are allowed; external inference
-and paid fallback are not. Cloud inference is disabled explicitly. At most eight
+384-dimensional embeddings through the existing `ai/ollama` service, alongside
+the SMART advisory's Qwen model. Add local models to that service's bootstrap
+Job and retained model cache rather than provisioning another Ollama deployment.
+Network policy grants the Kritika server access; runner pods still cannot reach
+the model service. Verify matching model digests and embedding vectors before
+moving an existing index between providers. The shared server retains its
+one-loaded-model and one-request limits; validate queued chat and embedding
+requests together rather than increasing concurrency by default.
+Model-weight downloads are allowed; external inference and paid fallback are
+not. Cloud inference is disabled explicitly. At most eight
 inputs and 9,600 characters are sent per request; each embedding input is bounded
 to 1,200 characters. Stored source chunks remain available in full. This small
 retrieval model is not a multilingual or code-review-quality certification.

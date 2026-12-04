@@ -115,7 +115,8 @@ spec:
     - name: kritika-credentials
     - name: kritika-db
     - name: kritika-identity
-    - name: kritika-embedding-model
+    - name: ollama
+      namespace: ai
   interval: 1h
   path: ./kubernetes/apps/kritika-system/kritika/app
   prune: true
