@@ -72,8 +72,8 @@ spec:
               limits:
                 memory: 96Mi
             securityContext:
-              runAsUser: 100
-              runAsGroup: 101
+              runAsUser: 2039
+              runAsGroup: 2039
               runAsNonRoot: true
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -115,7 +115,7 @@ spec:
     defaultPodOptions:
       automountServiceAccountToken: false
       securityContext:
-        fsGroup: 101
+        fsGroup: 2039
         seccompProfile:
           type: RuntimeDefault
     service:

@@ -180,6 +180,25 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check Authentik helper image alignment
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+
+          release = pathlib.Path("kubernetes/apps/auth/authentik/app/helmrelease.yaml")
+          versions = re.findall(r"(?m)^      version:\s*(\d+\.\d+\.\d+)\s*$", release.read_text())
+          if len(versions) != 1:
+              raise SystemExit(f"{release}: expected one Authentik chart version")
+          for name in (
+              "kubernetes/apps/auth/authentik/app/blueprint-reconcile.yaml",
+              "kubernetes/apps/observability/grafana-operator/identity/subject-mapping-cronjob.yaml",
+          ):
+              images = re.findall(r"(?m)^\s*image:\s*ghcr\.io/goauthentik/server:([^\s@]+)", pathlib.Path(name).read_text())
+              if images != versions:
+                  raise SystemExit(f"{name}: expected Authentik {versions}, found {images}")
+          PY
+
       - name: Test triage, migration, power, thermal and dashboard safety guards
         env:
           PYTHONDONTWRITEBYTECODE: "1"

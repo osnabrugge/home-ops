@@ -986,6 +986,22 @@ not just a passing readiness probe. Retain diagnostic logs before deleting
 terminal failed Pods, and leave the successful Kritika policy Job and native
 review/index history intact.
 
+### Dependency rollout compatibility
+
+Authentik's blueprint and Grafana-subject helper images must match the pinned
+server chart version. They import the server's Django models directly; updating
+only the helpers can require tables that the running server has never migrated.
+CI checks this alignment. Do not recover the helpers by migrating the identity
+database ahead of its server.
+
+For NUT digest rebuilds, verify the image's `nut` account and keep the container
+UID/GID and runtime-volume `fsGroup` aligned. A healthy rollback does not mean
+the desired digest deployed successfully.
+
+Orb Agent 2.18 chooses free loopback ports for backends without an explicit
+port. The SNMP discovery backend explicitly uses 8070 here because its readiness
+probe checks that port; do not remove the setting independently of the probe.
+
 ### Container OOM notifications
 
 Correlate the terminated container, node kernel cgroup and Prometheus restart
