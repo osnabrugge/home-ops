@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ollama-qwen3-06b-pull-v2
+  name: ollama-models-pull-v1
   annotations:
     # This bootstrap Job is immutable; rename it only for an intentional rerun.
     kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
@@ -32,7 +32,11 @@ spec:
       containers:
         - name: pull
           image: docker.io/ollama/ollama:0.40.21
-          command: ["/bin/ollama", "pull", "qwen3:0.6b"]
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              /bin/ollama pull qwen3:0.6b
+              exec /bin/ollama pull granite-embedding:30m
           env:
             - name: OLLAMA_HOST
               value: http://ollama.ai.svc.cluster.local:11434
