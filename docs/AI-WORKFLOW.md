@@ -734,6 +734,8 @@ discovery does not prove indexing. `local/granite-embedding:30m` supplies
 384-dimensional embeddings through the existing `ai/ollama` service, alongside
 the SMART advisory's Qwen model. Add local models to that service's bootstrap
 Job and retained model cache rather than provisioning another Ollama deployment.
+The `ollama-models` Kustomization waits for the server before running that Job;
+Kritika waits for the shared model-initialization stage.
 Network policy grants the Kritika server access; runner pods still cannot reach
 the model service. Verify matching model digests and embedding vectors before
 moving an existing index between providers. The shared server retains its

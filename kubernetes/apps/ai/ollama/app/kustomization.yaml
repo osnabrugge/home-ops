@@ -5,5 +5,4 @@ resources:
   - ./ocirepository.yaml
   - ./helmrelease.yaml
   - ./pvc.yaml
-  - ./model-pull.yaml
   - ./ciliumnetworkpolicy.yaml

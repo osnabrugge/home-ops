@@ -891,9 +891,24 @@ not remove that dependency: its major version, extension bundle and library/
 control paths must remain compatible. Do not merge a primary-image-only major
 upgrade while the mounted extension image and paths still target the old major.
 The verified 1.30.2 operator support table lists PostgreSQL 15–18, not 19.
-The checked VectorChord scratch registry has no PG19 bundle. Operator support
-and a matching extension artifact are separate prerequisites; backup, byte/
-claim budgeting and restore preparation can advance without changing production.
+The old TensorChord scratch image is not the only extension source:
+`ghcr.io/home-operations/vchord:1.5.0` includes native PostgreSQL 15–19 libraries,
+as used by the reference deployment's image catalog. That does not qualify
+PostgreSQL 19 on the installed operator. Operator support, extension compatibility
+and real-data recovery remain separate prerequisites.
+
+For an approved extension upgrade, quiesce application work, preserve a
+consistent PostgreSQL 18 restorepoint, install the PG18-native library and
+restart PostgreSQL before updating the database extension. The supplied SQL
+scripts provide the 1.1.1→1.5.0 path; verify existing vector indexes before a
+separate PostgreSQL major upgrade. Some historical halfvec or damaged graph
+indexes require rebuilding. Native binary/SQL tests and a stopped data-directory
+copy are not production backup/WAL recovery qualification and do not recover
+writes made only on the newer major. Do not select PostgreSQL 19 merely because
+its container image exists or the reference cluster uses it.
+
+Backup, byte/claim budgeting and restore preparation can advance without
+changing production.
 An isolated logical-restore rehearsal does not require another application PVC:
 use a tokenless, restricted PostgreSQL Pod with bounded `emptyDir` storage, the
 same major/extension images and loader paths, loopback-only listening and a
@@ -912,14 +927,17 @@ indexes; compare every original PVC UID and binding. Retain the backup and
 redacted receipt, then remove only the owned test Restore, Pod and policy.
 
 Do not attach, reinitialize or delete the original held `kritika-postgres-1`
-volume as startup recovery. Verify all seven Kritika Kustomizations, its
-HelmRelease and the database are Ready before investigating the application.
+volume as startup recovery. Verify Kritika's five Kustomizations, the shared
+`ai/ollama` and `ai/ollama-models` stages, its HelmRelease and the database are
+Ready before investigating the application.
 The namespace allows five PVCs within a 25Gi aggregate storage ceiling.
-The held 10Gi database, running 5Gi database, 2Gi embedding cache and 2Gi backup
+The held 10Gi database, running 5Gi database, retired 2Gi embedding cache and 2Gi backup
 cache use four claims and 19Gi, leaving one claim slot and 6Gi of requested-byte
 headroom. Budget a parallel database and its recovery/cache needs together,
 preserving the held original volume rather than freeing it to make a plan fit.
 This does not authorize creating or replacing a production volume.
+The retired `kritika-embeddings` cache remains prune-fenced until its separate
+deletion is approved; removing its server does not free those storage bytes.
 The owner permits maintenance downtime for the singleton `kritika-db` and
 `litellm-db` pilots: both declare `enablePDB: false` through CNPG rather than
 patching operator-owned budgets. Eviction can take their applications offline
@@ -946,17 +964,17 @@ Changing only the UI or webhook cannot override the database's `turned_on`
 guard; verify both layers when a repository switch silently resets.
 
 An index job cancelled with `no embedder is configured` is a real configuration
-gap, not a GitHub App permission failure. Check `kritika-embeddings`, its
-`granite-embedding:30m` model-bootstrap Job and the configured local 384-dimension
+gap, not a GitHub App permission failure. Check the shared `ai/ollama` service,
+its `ollama-models` initialization stage and the configured local 384-dimension
 embedder. Require a completed native `index_runs` generation with nonzero chunks,
 not merely a Ready server or a discovered repository. The monthly token ceiling
 includes local indexing; the per-review bound is separate. Automatic PRs skipped
 with reason `filter` are deliberately held until an approved manual test.
 
-Bootstrap is ordered: `kritika-embeddings` waits for the server API, then
-`kritika-embedding-model` pulls the model, and only then can Kritika start using
-it. Do not combine server startup and its first client Job into a race or make
-the server wait for a model whose bootstrap is waiting for that server.
+Bootstrap is ordered: `ollama` waits for the server API, then `ollama-models`
+pulls the shared chat and embedding models, and only then can Kritika start
+using them. Do not make the server wait for a model whose bootstrap is waiting
+for that server.
 
 The one-time `kritika-isolation-check-v1` commissioning Job completed on
 2026-11-12; its Job and child Kustomization are retired from GitOps. Do not

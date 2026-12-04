@@ -115,7 +115,7 @@ spec:
     - name: kritika-credentials
     - name: kritika-db
     - name: kritika-identity
-    - name: ollama
+    - name: ollama-models
       namespace: ai
   interval: 1h
   path: ./kubernetes/apps/kritika-system/kritika/app
@@ -125,40 +125,6 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: kritika-system
-  wait: true
----
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: kritika-embeddings
-spec:
-  interval: 1h
-  path: ./kubernetes/apps/kritika-system/kritika/embeddings
-  prune: true
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  targetNamespace: kritika-system
-  timeout: 10m
-  wait: true
----
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: kritika-embedding-model
-spec:
-  dependsOn:
-    - name: kritika-embeddings
-  interval: 1h
-  path: ./kubernetes/apps/kritika-system/kritika/embeddings/model
-  prune: true
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  targetNamespace: kritika-system
-  timeout: 10m
   wait: true
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
