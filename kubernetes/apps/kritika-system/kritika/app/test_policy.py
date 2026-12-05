@@ -326,6 +326,21 @@ class HTTPPolicyTests(unittest.TestCase):
                     "pull_request",
                 )[0], 202)
 
+    def test_signed_public_thread_resolution_is_forwarded(self):
+        repo = {
+            "full_name": "osnabrugge/home-ops", "private": False,
+            "visibility": "public", "owner": {"login": "osnabrugge"},
+        }
+        event = "pull_request_review_thread"
+        self.assertEqual(self.hook({"repository": repo}, event, valid=False)[0], 401)
+        self.assertEqual(self.hook({"repository": {**repo, "private": True}}, event)[0], 403)
+        self.assertEqual(self.calls, [])
+        status, response = self.hook({"repository": repo}, event)
+        self.assertEqual(status, 202)
+        self.assertTrue(response["accepted"])
+        self.assertEqual(self.calls[0][0], "http://kritika-api-direct:8080/hooks/github")
+        self.assertEqual(self.calls[0][1]["headers"]["X-GitHub-Event"], event)
+
     def test_foreign_private_or_invalid_repositories_never_reach_native_server(self):
         repo = {
             "full_name": "osnabrugge/home-ops", "private": False,

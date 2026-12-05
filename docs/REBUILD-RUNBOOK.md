@@ -944,6 +944,19 @@ patching operator-owned budgets. Eviction can take their applications offline
 until the database returns; LiteLLM's node pinning also keeps it pending while
 its selected node is cordoned. Reassess protection before adding replicas.
 
+Before a manual review, compare Kritika's stored pull-request head with the
+forge's current head. The rerun action queues the stored head; an automatic
+review filter can leave it stale. A record-only pull-request metadata update
+refreshes it without enabling automatic reviews. Verify the queued job's
+`head_sha`, not only the dashboard's green status. Do not rewrite review
+history or enable automatic reviews merely to refresh metadata.
+
+The signed webhook guard must forward `pull_request_review_thread` so native
+finding dismissals follow owner-resolved threads. After a blocked event is
+fixed, replay the state transition through GitHub and verify the native
+dismissal; resolving a GitHub thread alone does not prove synchronization.
+Missing source visibility is a review limitation, not proof of a code defect.
+
 The repository-policy Job reruns its transactional, idempotent SQL when its
 image or template changes. Its resource-scoped Flux `force: enabled` annotation
 allows replacement of that stateless Job; do not extend forced replacement to

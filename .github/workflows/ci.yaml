@@ -199,11 +199,11 @@ jobs:
                   raise SystemExit(f"{name}: expected Authentik {versions}, found {images}")
           PY
 
-      - name: Test triage, migration, power, thermal and dashboard safety guards
+      - name: Test triage, migration, power, thermal, dashboard and webhook safety guards
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-          PYTHONPATH: scripts:kubernetes/apps/ai/litellm/app:kubernetes/apps/ai/triage-worker/app
-        run: python3 -m unittest test_alert_triage test_triage_readonly test_key_policy test_worker test_nas01_migration test_ups_shutdown test_smfc_watchdog test_netbox_image test_grafana_dashboards -v
+          PYTHONPATH: scripts:kubernetes/apps/ai/litellm/app:kubernetes/apps/ai/triage-worker/app:kubernetes/apps/kritika-system/kritika/app
+        run: python3 -m unittest test_alert_triage test_triage_readonly test_key_policy test_worker test_nas01_migration test_ups_shutdown test_smfc_watchdog test_netbox_image test_grafana_dashboards test_policy -v
 
   talos-versions:
     name: Talos version consistency
