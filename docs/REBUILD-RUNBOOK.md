@@ -1285,15 +1285,26 @@ it does not prove the paired browser's upload/finalize workflow. The native
 backup directory is on that same PVC, not independent disaster recovery.
 Changing to Garage/S3 is a separate migration and is not required for capture.
 
-The API currently extends upstream v0.15.1 with the
+The API extends its pinned upstream release with the
 [reusable capture fixes](https://github.com/osnabrugge/containers/tree/main/apps/printstash-api).
 Kubernetes `fsGroup` can give private quarantine and native-import scratch
 directories mode `2700`. The patch accepts the inherited setgid bit while still
 requiring owner-only access and preserving inode, marker, lock and
-atomic-quarantine checks. It also
-keeps slot-backed captures out of URL resolution until explicit finalization,
-including stale queued resolver jobs. No schema migration or PVC replacement is
-part of this fix. Do not clear ownership receipts or recursively remove staging
+atomic-quarantine checks. Upstream v0.16.0 already keeps slot-backed captures
+out of URL resolution until explicit finalization, including stale queued
+resolver jobs; do not reapply that retired patch.
+
+Upgrade the API and frontend together. The image factory pins the reusable
+recipe's Git commit independently of this repository's image pin: pushing the
+recipe is not publication, and publishing an image does not change a PR's
+manifest. Verify the new registry tag and digest before updating both images.
+Version 0.16.0 migrates the application database and DBOS engine. Stop all old
+API/worker processes and verify a consistent database/files backup before
+deployment; rollback requires restoring that backup, not just the old image.
+The API command uses the native `app.db.migrate` module while preserving the
+existing root-owned data and receipts; invoking the stock entrypoint would
+change its runtime identity. No PVC replacement or ownership rewrite is part
+of the upgrade. Do not clear ownership receipts or recursively remove staging
 files to bypass a cleanup conflict.
 
 The upstream local provider's deletion receipts include the Unix device number.
