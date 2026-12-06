@@ -1028,6 +1028,13 @@ budget. The gateway reserves 1Gi with a 2Gi ceiling after measured startup
 imports alone approached 1Gi. It is stateless and has no node pin; keep database
 and cache placement separate so gateway reservations do not starve their movers.
 
+Radarr and Sonarr explicitly request 1Gi each while retaining their 4Gi ceilings.
+Without a memory request, Pod defaulting reserves the entire limit; this starved
+the hostpath-pinned LiteLLM and PDM backup movers on `k8s06`, which need 128Mi each.
+Check allocated requests on the cache node and require a fresh native
+`Succeeded` Snapshot with a Kopia ID after recovery, not merely a Ready policy.
+Recover scheduling rather than deleting failed backup history to clear alerts.
+
 Authentik's blueprint and Grafana-subject helper images must match the pinned
 server chart version. They import the server's Django models directly; updating
 only the helpers can require tables that the running server has never migrated.
@@ -1668,6 +1675,12 @@ The owner-approved `radar-read-secrets` binding also grants the group
 filter Secret lists by Helm's type or labels: this includes other Secrets
 cluster-wide, not just release records. Keep application admission restricted;
 this grant does not include Secret writes, RBAC changes or PVC deletion.
+
+The separate `radar-read-kopiur` role grants only `get/list/watch` on Kopiur
+Snapshots, SnapshotPolicies and SnapshotSchedules to both the `radar` group and
+the backend `observability/radar` ServiceAccount. Check both identities when
+diagnosing a forbidden read; chart values alone do not prove installed access.
+This grant does not permit backup mutations or volume operations.
 
 Grant application access in that application's `AuthentikApplication`
 `spec.access.rules`, referencing an existing user or a dedicated non-superuser
