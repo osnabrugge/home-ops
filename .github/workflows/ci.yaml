@@ -18,7 +18,7 @@ permissions:
 
 env:
   # renovate: datasource=github-releases depName=home-operations/flate
-  FLATE_VERSION: "0.8.1"
+  FLATE_VERSION: "0.8.2"
   # renovate: datasource=custom.talos-factory depName=siderolabs/talos
   TALOS_VERSION: v1.14.7
 
@@ -67,7 +67,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           cache: false
           install: false
@@ -108,7 +108,7 @@ jobs:
       fail-fast: false
     steps:
       - name: Setup Mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           cache: false
           install: false
@@ -140,7 +140,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           cache: false
           install: false
@@ -199,11 +199,11 @@ jobs:
                   raise SystemExit(f"{name}: expected Authentik {versions}, found {images}")
           PY
 
-      - name: Test triage, migration, power, thermal, dashboard and compatibility safety guards
+      - name: Test triage, migration, power, thermal, dashboard, webhook and compatibility safety guards
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-          PYTHONPATH: scripts:kubernetes/apps/ai/litellm/app:kubernetes/apps/ai/triage-worker/app
-        run: python3 -m unittest test_alert_triage test_triage_readonly test_key_policy test_worker test_nas01_migration test_ups_shutdown test_smfc_watchdog test_netbox_image test_grafana_dashboards test_ha_mcp_compatibility -v
+          PYTHONPATH: scripts:kubernetes/apps/ai/litellm/app:kubernetes/apps/ai/triage-worker/app:kubernetes/apps/kritika-system/kritika/app
+        run: python3 -m unittest test_alert_triage test_triage_readonly test_key_policy test_worker test_nas01_migration test_ups_shutdown test_smfc_watchdog test_netbox_image test_grafana_dashboards test_policy test_ha_mcp_compatibility -v
 
   ha-mcp-compatibility:
     name: Home Assistant MCP compatibility

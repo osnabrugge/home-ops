@@ -15,6 +15,11 @@ spec:
             ai.homeops.ca/role: bifrost
         - matchLabels:
             ai.homeops.ca/role: model-loader
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kritika-system
+            app.kubernetes.io/name: kritika
+            app.kubernetes.io/instance: kritika
+            app.kubernetes.io/component: server
       toPorts:
         - ports:
             - port: "11434"

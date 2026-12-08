@@ -69,7 +69,7 @@ spec:
           retries: 1
         local:
           type: openai
-          baseUrl: http://kritika-embeddings.kritika-system.svc.cluster.local:11434/v1
+          baseUrl: http://ollama.ai.svc.cluster.local:11434/v1
           apiKey: { env: KRITIKA_EMBEDDING_KEY }
           retries: 0
           concurrency: 1
@@ -117,10 +117,11 @@ spec:
       comments:
         dashboard: false
       trigger:
-        # Manual owner requests bypass the admin's include list; automatic runs do not.
+        # Review owner-enabled repositories automatically; avoid draft/fork work.
         include:
-          - { name: owner-manual-pilot, expr: "false" }
-        limit: 1
+          - { name: owner-main-automatic, expr: 'pr.baseRef == "main" && !pr.draft' }
+        # New heads must not require a dashboard resume after the first review.
+        limit: 0
         settle: 90s
         exclude:
           - { name: forks, expr: pr.fork }
@@ -218,12 +219,8 @@ spec:
             namespaces: [network]
             topologyKey: kubernetes.io/hostname
     resources:
-      requests:
-        cpu: 50m
-        memory: 128Mi
       limits:
         cpu: "1"
-        memory: 512Mi
     monitoring:
       serviceMonitor:
         enabled: true

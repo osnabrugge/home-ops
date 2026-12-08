@@ -905,9 +905,24 @@ not remove that dependency: its major version, extension bundle and library/
 control paths must remain compatible. Do not merge a primary-image-only major
 upgrade while the mounted extension image and paths still target the old major.
 The verified 1.30.2 operator support table lists PostgreSQL 15–18, not 19.
-The checked VectorChord scratch registry has no PG19 bundle. Operator support
-and a matching extension artifact are separate prerequisites; backup, byte/
-claim budgeting and restore preparation can advance without changing production.
+The old TensorChord scratch image is not the only extension source:
+`ghcr.io/home-operations/vchord:1.5.0` includes native PostgreSQL 15–19 libraries,
+as used by the reference deployment's image catalog. That does not qualify
+PostgreSQL 19 on the installed operator. Operator support, extension compatibility
+and real-data recovery remain separate prerequisites.
+
+For an approved extension upgrade, quiesce application work, preserve a
+consistent PostgreSQL 18 restorepoint, install the PG18-native library and
+restart PostgreSQL before updating the database extension. The supplied SQL
+scripts provide the 1.1.1→1.5.0 path; verify existing vector indexes before a
+separate PostgreSQL major upgrade. Some historical halfvec or damaged graph
+indexes require rebuilding. Native binary/SQL tests and a stopped data-directory
+copy are not production backup/WAL recovery qualification and do not recover
+writes made only on the newer major. Do not select PostgreSQL 19 merely because
+its container image exists or the reference cluster uses it.
+
+Backup, byte/claim budgeting and restore preparation can advance without
+changing production.
 An isolated logical-restore rehearsal does not require another application PVC:
 use a tokenless, restricted PostgreSQL Pod with bounded `emptyDir` storage, the
 same major/extension images and loader paths, loopback-only listening and a
@@ -926,19 +941,35 @@ indexes; compare every original PVC UID and binding. Retain the backup and
 redacted receipt, then remove only the owned test Restore, Pod and policy.
 
 Do not attach, reinitialize or delete the original held `kritika-postgres-1`
-volume as startup recovery. Verify all seven Kritika Kustomizations, its
-HelmRelease and the database are Ready before investigating the application.
+volume as startup recovery. Verify Kritika's five Kustomizations, the shared
+`ai/ollama` and `ai/ollama-models` stages, its HelmRelease and the database are
+Ready before investigating the application.
 The namespace allows five PVCs within a 25Gi aggregate storage ceiling.
-The held 10Gi database, running 5Gi database, 2Gi embedding cache and 2Gi backup
+The held 10Gi database, running 5Gi database, retired 2Gi embedding cache and 2Gi backup
 cache use four claims and 19Gi, leaving one claim slot and 6Gi of requested-byte
 headroom. Budget a parallel database and its recovery/cache needs together,
 preserving the held original volume rather than freeing it to make a plan fit.
 This does not authorize creating or replacing a production volume.
+The retired `kritika-embeddings` cache remains prune-fenced until its separate
+deletion is approved; removing its server does not free those storage bytes.
 The owner permits maintenance downtime for the singleton `kritika-db` and
 `litellm-db` pilots: both declare `enablePDB: false` through CNPG rather than
 patching operator-owned budgets. Eviction can take their applications offline
 until the database returns; LiteLLM's node pinning also keeps it pending while
 its selected node is cordoned. Reassess protection before adding replicas.
+
+Before a manual review, compare Kritika's stored pull-request head with the
+forge's current head. The rerun action queues the stored head; an automatic
+review filter can leave it stale. A record-only pull-request metadata update
+refreshes it without enabling automatic reviews. Verify the queued job's
+`head_sha`, not only the dashboard's green status. Do not rewrite review
+history or enable automatic reviews merely to refresh metadata.
+
+The signed webhook guard must forward `pull_request_review_thread` so native
+finding dismissals follow owner-resolved threads. After a blocked event is
+fixed, replay the state transition through GitHub and verify the native
+dismissal; resolving a GitHub thread alone does not prove synchronization.
+Missing source visibility is a review limitation, not proof of a code defect.
 
 The repository-policy Job reruns its transactional, idempotent SQL when its
 image or template changes. Its resource-scoped Flux `force: enabled` annotation
@@ -960,17 +991,17 @@ Changing only the UI or webhook cannot override the database's `turned_on`
 guard; verify both layers when a repository switch silently resets.
 
 An index job cancelled with `no embedder is configured` is a real configuration
-gap, not a GitHub App permission failure. Check `kritika-embeddings`, its
-`granite-embedding:30m` model-bootstrap Job and the configured local 384-dimension
+gap, not a GitHub App permission failure. Check the shared `ai/ollama` service,
+its `ollama-models` initialization stage and the configured local 384-dimension
 embedder. Require a completed native `index_runs` generation with nonzero chunks,
 not merely a Ready server or a discovered repository. The monthly token ceiling
 includes local indexing; the per-review bound is separate. Automatic PRs skipped
 with reason `filter` are deliberately held until an approved manual test.
 
-Bootstrap is ordered: `kritika-embeddings` waits for the server API, then
-`kritika-embedding-model` pulls the model, and only then can Kritika start using
-it. Do not combine server startup and its first client Job into a race or make
-the server wait for a model whose bootstrap is waiting for that server.
+Bootstrap is ordered: `ollama` waits for the server API, then `ollama-models`
+pulls the shared chat and embedding models, and only then can Kritika start
+using them. Do not make the server wait for a model whose bootstrap is waiting
+for that server.
 
 The one-time `kritika-isolation-check-v1` commissioning Job completed on
 2026-11-12; its Job and child Kustomization are retired from GitOps. Do not
@@ -1010,6 +1041,13 @@ LiteLLM's Python proxy and Prisma/Node bootstrap share the container memory
 budget. The gateway reserves 1Gi with a 2Gi ceiling after measured startup
 imports alone approached 1Gi. It is stateless and has no node pin; keep database
 and cache placement separate so gateway reservations do not starve their movers.
+
+Radarr and Sonarr explicitly request 1Gi each while retaining their 4Gi ceilings.
+Without a memory request, Pod defaulting reserves the entire limit; this starved
+the hostpath-pinned LiteLLM and PDM backup movers on `k8s06`, which need 128Mi each.
+Check allocated requests on the cache node and require a fresh native
+`Succeeded` Snapshot with a Kopia ID after recovery, not merely a Ready policy.
+Recover scheduling rather than deleting failed backup history to clear alerts.
 
 Authentik's blueprint and Grafana-subject helper images must match the pinned
 server chart version. They import the server's Django models directly; updating
@@ -1299,15 +1337,26 @@ it does not prove the paired browser's upload/finalize workflow. The native
 backup directory is on that same PVC, not independent disaster recovery.
 Changing to Garage/S3 is a separate migration and is not required for capture.
 
-The API currently extends upstream v0.15.1 with the
+The API extends its pinned upstream release with the
 [reusable capture fixes](https://github.com/osnabrugge/containers/tree/main/apps/printstash-api).
 Kubernetes `fsGroup` can give private quarantine and native-import scratch
 directories mode `2700`. The patch accepts the inherited setgid bit while still
 requiring owner-only access and preserving inode, marker, lock and
-atomic-quarantine checks. It also
-keeps slot-backed captures out of URL resolution until explicit finalization,
-including stale queued resolver jobs. No schema migration or PVC replacement is
-part of this fix. Do not clear ownership receipts or recursively remove staging
+atomic-quarantine checks. Upstream v0.16.0 already keeps slot-backed captures
+out of URL resolution until explicit finalization, including stale queued
+resolver jobs; do not reapply that retired patch.
+
+Upgrade the API and frontend together. The image factory pins the reusable
+recipe's Git commit independently of this repository's image pin: pushing the
+recipe is not publication, and publishing an image does not change a PR's
+manifest. Verify the new registry tag and digest before updating both images.
+Version 0.16.0 migrates the application database and DBOS engine. Stop all old
+API/worker processes and verify a consistent database/files backup before
+deployment; rollback requires restoring that backup, not just the old image.
+The API command uses the native `app.db.migrate` module while preserving the
+existing root-owned data and receipts; invoking the stock entrypoint would
+change its runtime identity. No PVC replacement or ownership rewrite is part
+of the upgrade. Do not clear ownership receipts or recursively remove staging
 files to bypass a cleanup conflict.
 
 The upstream local provider's deletion receipts include the Unix device number.
@@ -1640,6 +1689,12 @@ The owner-approved `radar-read-secrets` binding also grants the group
 filter Secret lists by Helm's type or labels: this includes other Secrets
 cluster-wide, not just release records. Keep application admission restricted;
 this grant does not include Secret writes, RBAC changes or PVC deletion.
+
+The separate `radar-read-kopiur` role grants only `get/list/watch` on Kopiur
+Snapshots, SnapshotPolicies and SnapshotSchedules to both the `radar` group and
+the backend `observability/radar` ServiceAccount. Check both identities when
+diagnosing a forbidden read; chart values alone do not prove installed access.
+This grant does not permit backup mutations or volume operations.
 
 Grant application access in that application's `AuthentikApplication`
 `spec.access.rules`, referencing an existing user or a dedicated non-superuser

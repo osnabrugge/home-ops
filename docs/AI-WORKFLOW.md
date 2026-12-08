@@ -1,6 +1,6 @@
 # AI workflow and escalation
 
-Updated 2026-11-28. This is the reusable operating policy, not an incident journal.
+Updated 2026-12-06. This is the reusable operating policy, not an incident journal.
 Current infrastructure facts, handoffs and upstream observations belong in MCP.
 
 ## Start here: what each application actually does
@@ -12,11 +12,11 @@ is not a completed PR review.
 | Component             | Current role                                                                                                     | What it does not do                                                                               |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | VS Code / Copilot SDK | Interactive engineering through the selected Copilot model and authorized MCP tools                              | It is not automatically routed through either cluster model gateway                               |
-| Kritika               | Repository indexing and working manual PR reviews; automatic reviews remain owner-gated                          | It does not autonomously create fix PRs for the owner to approve                                  |
+| Kritika               | Repository indexing and automatic main-branch PR reviews for owner-enabled public repositories                   | It does not autonomously create fix PRs; approvals and merges still require completion safeguards |
 | LiteLLM               | The active local advisory's model/MCP gateway, with scoped keys and request limits                               | Its gateway and optional admin UI do not themselves run an agent loop                             |
 | LiteLLM Operator      | An inactive draft, not a deployed controller                                                                     | It is not required to run the current chart-managed LiteLLM proxy                                 |
 | Bifrost               | A separate local-only gateway evaluation                                                                         | No scheduled production client is routed through it; old test activity is not ongoing agent work  |
-| Ollama                | Local model serving; the advisory uses Qwen, while a separate instance supplies Kritika embeddings               | It is not a PR reviewer, MCP lifecycle controller or task scheduler                               |
+| Ollama                | Shared local model serving for the advisory's Qwen model and Kritika's Granite embeddings                        | It is not a PR reviewer, MCP lifecycle controller or task scheduler                               |
 | memory-service        | The active semantic memory MCP, using local MiniLM embeddings; the legacy graph remains available for comparison | It is used by explicit memory-tool calls, not automatically by the inference gateways             |
 | Memini                | A staged alternative memory application, excluded from the AI namespace Kustomization                            | It is not deployed, does not back the current memory-service connection and has no live dashboard |
 | ToolHive              | MCP server lifecycle, transport proxies and caller/backend authorization boundaries                              | It is not an LLM inference gateway; its operator is not a universal browser dashboard             |
@@ -31,9 +31,9 @@ Owner -> VS Code / Copilot SDK -> authorized MCP endpoints -> backend permission
 Scheduled SMART advisory -> LiteLLM -> private Ollama generation model
                         -> one allowlisted existing Kubesearch MCP
 
-Kritika -> private local embedding service -> its repository index
+Kritika -> shared private Ollama embedding model -> its repository index
         -> isolated per-run Jobs -> approved zero-price review gateway
-        -> owner-requested GitHub reviews; automatic triggers remain held
+        -> automatic current-head GitHub reviews; owner-requested reruns remain available
 
 Bifrost -> local Ollama evaluation only; not in the paths above
 ```
@@ -66,7 +66,8 @@ are separate concerns; see [the authentication strategy](AUTH-ARCHITECTURE.md).
   Job logs for the two measured checks and its explanation, not a repair queue.
 - Use Kritika for reviewing an existing, explicitly approved PR, not generating
   new fix PRs. Indexing builds retrieval context; it does not create review work.
-  Manual publication works; the false automatic-trigger rule remains a separate hold.
+  Automatic main-branch reviews are enabled for owner-selected public repositories.
+  Manual reruns remain available; automatic approval is not enabled by this change.
   Select **Authentik** for native sign-in, or use the **Kritika native login**
   portal entry; the existing Authentik session is reused without another password.
 - Open [LiteLLM administration](https://litellm-admin.homeops.ca/ui/) on the LAN,
@@ -731,12 +732,18 @@ Repository indexing needs an embedder even when reviews use a working model.
 Without one, the native index queue cancels with
 `worker: no embedder is configured, indexing is off`; successful account/repository
 discovery does not prove indexing. `local/granite-embedding:30m` supplies
-384-dimensional embeddings through a separate private Ollama service. Only
-Kritika's server and the model-bootstrap client can reach it; no embedding text
-is sent to an external provider. Its 63 MB English retrieval model has a dedicated
-2Gi retained cache, 1.5 CPU/1Gi memory limits and bounded batches, separate from the existing
-SMART advisory model. Model-weight downloads are allowed; external inference
-and paid fallback are not. Cloud inference is disabled explicitly. At most eight
+384-dimensional embeddings through the existing `ai/ollama` service, alongside
+the SMART advisory's Qwen model. Add local models to that service's bootstrap
+Job and retained model cache rather than provisioning another Ollama deployment.
+The `ollama-models` Kustomization waits for the server before running that Job;
+Kritika waits for the shared model-initialization stage.
+Network policy grants the Kritika server access; runner pods still cannot reach
+the model service. Verify matching model digests and embedding vectors before
+moving an existing index between providers. The shared server retains its
+one-loaded-model and one-request limits; validate queued chat and embedding
+requests together rather than increasing concurrency by default.
+Model-weight downloads are allowed; external inference and paid fallback are
+not. Cloud inference is disabled explicitly. At most eight
 inputs and 9,600 characters are sent per request; each embedding input is bounded
 to 1,200 characters. Stored source chunks remain available in full. This small
 retrieval model is not a multilingual or code-review-quality certification.
@@ -744,8 +751,9 @@ retrieval model is not a multilingual or code-review-quality certification.
 The root `enabled` default is true so the index worker does not inherit a false
 effective configuration after the owner enables a repository. New discoveries
 still wait for a dashboard choice, and database policy permits only the selected
-public repository. Keep the automatic-trigger include expression false; that
-is the automatic-review hold, not the root indexing default or a block on manual publication.
+public repository. The owner-approved automatic trigger includes non-draft PRs
+targeting `main`, retaining the fork exclusion. Repository enablement remains
+separate from trigger filtering and the root indexing default.
 
 Index staging also needs admission under the namespace's twelve-Job quota.
 Finished runner Jobs consume that quota until garbage collection; near-full
@@ -772,7 +780,7 @@ models and provider fallbacks remain rejected.
 The local five-review daily and 5,000,000-token monthly overrides are removed;
 native usage records are preserved, not reset. One concurrent call per provider
 and one review worker remain operational queue controls, not abbreviated-review
-budgets. Automatic reviews remain held, approval/fixes remain disabled, and only
+budgets. Automatic reviews are enabled, approval/fixes remain disabled, and only
 the exact zero-priced model is permitted. Provider quotas can still stop a run;
 funding alone neither changes the model nor proves review quality. A full real
 review must be checked for actual source coverage and native stop reason.
@@ -790,7 +798,8 @@ an automatic router or enable paid inference without monetary authorization.
 The replacement is the explicit zero-priced Nemotron 3 Ultra route. Its live
 catalogue entry passed the existing exact-ID, all-price-fields-zero and required
 tool checks with a 1,000,000-token context window. The old Cohere ID is rejected,
-not used as a fallback. Paid routes and automatic reviews remain disabled.
+not used as a fallback. Paid routes remain disabled; automatic reviews use the
+owner-approved trigger controls below.
 This availability change does not certify review quality: the native
 nonpublishing controls below still need acceptable, inspected results before
 the saved complex PRs are used as a public evaluation.
@@ -900,13 +909,14 @@ the dashboard switch is `turned_on`.
 
 Successful owner-requested public reviews have verified manual publication.
 There is no remaining first-publication setup step for this installation.
-Enable only the intended public repository and manually request the intended
-PR through the dashboard. The manual rerun API addresses a PR, not a pre-existing review:
+Enable only the intended public repositories. Non-draft PRs targeting `main`
+are reviewed automatically through GitHub delivery and polling; dashboard
+interaction is not the normal trigger. For an intentional rerun, the manual
+API addresses a PR, not a pre-existing review:
 `POST /api/v1/accounts/github/osnabrugge/pulls/osnabrugge/home-ops/<number>/rerun`.
 Webhook activation and automatic-review enablement are separate owner decisions.
-The `owner-manual-pilot` include expression `false` intentionally skips automatic
-PR reviews with reason `filter`; it does not prevent an explicit manual rerun.
-Do not remove that hold merely to make a queue counter nonzero.
+The owner approved automatic review operation on December 6. The former
+`owner-manual-pilot` false include and one-review limit are no longer active.
 The rerun endpoint still needs a pull request and head already known to Kritika.
 On a fresh, fully filtered installation the PR list can be empty, so an unknown
 PR cannot be queued with that endpoint. After owner approval, an include rule
@@ -916,14 +926,23 @@ review was tested from a successful index.
 Do not treat repository discovery, a healthy pod or the synthetic model fixture
 as evidence that a real review has been published successfully.
 
-For automatic, review-only operation, change the instance's deliberately false
-`trigger.include` rule to the approved PR cohort, for example
-`pr.baseRef == "main" && !pr.draft`, while retaining the fork exclusion.
-`trigger.limit: 1` separately limits automatic reviews per PR; later pushes
-require an explicitly chosen higher limit if automatic re-reviews are wanted.
+Automatic, review-only operation uses the approved cohort
+`pr.baseRef == "main" && !pr.draft`, retaining the fork exclusion and 90-second
+push settle. `trigger.limit: 0` prevents automatic re-reviews from pausing after
+the first completed review; it does not enlarge any per-review work budget.
 Keep the free-only policy gateway, empty fallback, `review.approve: false`,
 `review.fixes: false`, monthly token cap and single-worker bounds. Funding
 OpenRouter does not change any of these controls or require a paid model.
+
+Automatic merging needs a separate completion gate. In 0.0.131 a forced
+`submitted` part can still be recorded with `partial=false`, because native
+publication counts only parts that did not submit as unfinished. Such a review
+can bypass the ordinary evidence check and must not authorize a merge.
+Keep `review.approve: false` until native forced-completion handling is corrected
+and tested. A clean-merge rollout must require a complete, unforced current-head
+review, no open findings, passing CI/render checks and existing stateful or
+maintenance approval gates. GitHub's `CLEAN` mergeability label is not that proof;
+verify actual protection/check requirements before relying on platform auto-merge.
 
 ### Reusing the existing GitHub App
 
@@ -958,8 +977,8 @@ Do not grant Contents write or administration merely to make startup pass.
 No new App, permission, installation or webhook was created by this inspection.
 A GitHub OAuth sign-in alone is not the App's server credential.
 
-Polling is configured at `10m` for the owner-enabled repository, but automatic
-reviews remain held as described above. Enable and test GitHub App webhook
+Polling is configured at `10m` for owner-enabled repositories, with automatic
+main-branch review filtering as described above. Enable and test GitHub App webhook
 delivery separately; a working public hook route does not enable it in GitHub.
 **Bot mentions/follow-up commands do not work without webhooks.**
 

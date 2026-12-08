@@ -33,7 +33,7 @@ FIELDS = {
 }
 EVENTS = {
     "pull_request", "pull_request_review", "pull_request_review_comment",
-    "issue_comment", "push", "repository",
+    "pull_request_review_thread", "issue_comment", "push", "repository",
 }
 
 
