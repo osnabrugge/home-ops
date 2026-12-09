@@ -23,7 +23,7 @@ resources:
   - ./home-assistant/ks.yaml
   - ./lidarr/ks.yaml
   - ./matter-server/ks.yaml
-  # - ./miru/ks.yaml
+  - ./miru/ks.yaml
   - ./mosquitto/ks.yaml
   - ./otbr/ks.yaml
   - ./plex/ks.yaml
