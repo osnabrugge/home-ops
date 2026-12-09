@@ -65,7 +65,7 @@ My cluster runs [Talos Linux](https://talos.dev) on 6 Lenovo ThinkCentre M920q n
 
 ### GitOps
 
-[Flux](https://github.com/fluxcd/flux2) reconciles `kubernetes/apps` directly through the `flux-system` Kustomization. Namespace builds define app Kustomizations, which own their application resources. The [Flux Instance](kubernetes/apps/flux-system/flux-instance/app/helmrelease.yaml) preserves SOPS decryption and shared Helm remediation defaults; the former `cluster-apps` owner has been retired. [Renovate](https://github.com/renovatebot/renovate) creates PRs for dependency updates automatically.
+[Flux](https://github.com/fluxcd/flux2) reconciles `kubernetes/apps` through the `flux-system` Kustomization. Namespace builds define app Kustomizations, which own their application resources. The [Flux Instance](kubernetes/apps/flux-system/flux-operator/instance/helmrelease.yaml) lives beside its operator and preserves SOPS decryption and shared Helm remediation defaults. Source-watcher publishes app-scoped artifacts; the former `cluster-apps` owner has been retired. [Renovate](https://github.com/renovatebot/renovate) creates PRs for dependency updates automatically.
 
 ### Keeping aligned with upstream
 

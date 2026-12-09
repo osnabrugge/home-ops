@@ -1058,21 +1058,25 @@ automatic reviews or the owner's webhook. See
 [the verified pilot and first-review gate](AI-WORKFLOW.md#kritika-bounded-free-only-pilot)
 for credentials, local network-path constraints and owner-authorized testing.
 
-### Konflate render recovery
+### Flux artifact bootstrap and recovery
 
-Konflate 0.7 runs one diff at a time with a 2Gi memory ceiling here. The default
-four concurrent in-process renders repeatedly exceeded 1Gi, including during
-startup recovery; this matches
-[home-operations/konflate#727](https://github.com/home-operations/konflate/issues/727).
-Keep the native `config.maxDiffConcurrency` bound rather than repeatedly
-restarting the same overlapping work.
+The Flux operator and instance share `kubernetes/apps/flux-system/flux-operator`,
+with their resources under `app/` and `instance/`. Bootstrap Helmfile reads
+inline chart sources and uses the `path: flux-operator/instance` release label;
+the remaining standalone bootstrap sources are supported too.
 
-The 4Gi ephemeral-storage ceiling still bounds regenerable source caches and
-clones; it does not restore the removed cache sweep. No PVC stores application
-state. Verify completed renders, memory and restart stability after rollout,
-not just a passing readiness probe. Retain diagnostic logs before deleting
-terminal failed Pods, and leave the successful Kritika policy Job and native
-review/index history intact.
+On an existing cluster, first reconcile both Flux Kustomizations from the
+`flux-system` GitRepository with source-watcher enabled. Flux 2.10.1 also needs
+the kustomize-controller `ExternalArtifact` feature gate. Wait for source-watcher
+and its ArtifactGenerator CRD before enrolling `artifactgenerator.yaml`. Verify
+`flux-system/flux-operator` ExternalArtifact is Ready, then switch the operator
+and instance Kustomizations to that artifact. Other applications can continue
+using GitRepository until migrated individually.
+
+If source-watcher is unavailable, temporarily point both Flux Kustomizations
+back at `GitRepository/flux-system` to deliver the repair. Preserve SOPS
+decryption and the distribution pin. Konflate has been retired; use Flate for
+deterministic rendering and Kritika for reviews, not as interchangeable checks.
 
 ### Dependency rollout compatibility
 
