@@ -4,9 +4,16 @@ kind: HelmRelease
 metadata:
   name: pdm
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: pdm
+    spec:
+      interval: 1h
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+      ref:
+        tag: 5.3.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   values:
     controllers:

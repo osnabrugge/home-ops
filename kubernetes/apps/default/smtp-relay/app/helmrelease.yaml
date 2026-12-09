@@ -5,9 +5,16 @@ kind: HelmRelease
 metadata:
   name: smtp-relay
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: smtp-relay
+    spec:
+      interval: 15m
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+      ref:
+        tag: 5.3.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   driftDetection:
     mode: enabled

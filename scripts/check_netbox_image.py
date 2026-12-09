@@ -56,10 +56,16 @@ def read_manifest(path: Path) -> dict[str, Any]:
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
     app = root / "kubernetes/apps/observability/netbox/app"
-    source = read_manifest(app / "ocirepository.yaml")["spec"]
-    values = read_manifest(app / "helmrelease.yaml")["spec"]["values"]["image"]
+    spec = read_manifest(app / "helmrelease.yaml")["spec"]
+    chart_template = spec["chart"]
+    if chart_template["kind"] != "OCIRepository":
+        raise ValueError("NetBox chart must use an inline OCIRepository")
+    source = chart_template["spec"]
+    values = spec["values"]["image"]
+    ref = source["ref"]
+    selector = "@" + ref["digest"] if ref.get("digest") else ":" + ref["tag"]
     chart = json.loads(subprocess.check_output(
-        ["crane", "config", source["url"].removeprefix("oci://") + ":" + source["ref"]["tag"]],
+        ["crane", "config", source["url"].removeprefix("oci://") + selector],
         text=True,
     ))
     digest = values["digest"]

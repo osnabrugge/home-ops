@@ -7,4 +7,3 @@ resources:
   - ./httproute.yaml
   - ./helmrelease.yaml
   - ./networkpolicy.yaml
-  - ./ocirepository.yaml

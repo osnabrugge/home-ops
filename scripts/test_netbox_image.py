@@ -1,7 +1,12 @@
 import copy
+from contextlib import redirect_stdout
+import io
+import json
+from pathlib import Path
 import unittest
+from unittest.mock import patch
 
-from check_netbox_image import verify_netbox_image
+from check_netbox_image import main, verify_netbox_image
 
 
 CHART = {"version": "8.3.116", "appVersion": "v4.7.6"}
@@ -15,6 +20,48 @@ IMAGE = {"config": {"Labels": {
 
 
 class NetBoxImageTests(unittest.TestCase):
+    @patch("check_netbox_image.subprocess.check_output")
+    @patch("check_netbox_image.read_manifest")
+    def test_main_reads_inline_chart_and_honors_digest_over_tag(
+        self, read_manifest, check_output
+    ):
+        for ref, selector in (
+            ({"tag": "8.3.116"}, ":8.3.116"),
+            ({"tag": "8.3.116", "digest": BASE_DIGEST}, "@" + BASE_DIGEST),
+        ):
+            with self.subTest(ref=ref):
+                read_manifest.reset_mock()
+                check_output.reset_mock()
+                read_manifest.return_value = {"spec": {
+                    "chart": {"kind": "OCIRepository", "spec": {
+                        "url": "oci://ghcr.io/netbox-community/netbox-chart/netbox",
+                        "ref": ref,
+                    }},
+                    "values": {"image": {
+                        "registry": "ghcr.io",
+                        "repository": "osnabrugge/netbox-diode",
+                        "tag": "4.7.6",
+                        "digest": BASE_DIGEST,
+                    }},
+                }}
+                check_output.side_effect = [json.dumps(CHART), json.dumps(IMAGE)]
+                with redirect_stdout(io.StringIO()):
+                    main()
+                read_manifest.assert_called_once_with(
+                    Path(__file__).resolve().parents[1]
+                    / "kubernetes/apps/observability/netbox/app/helmrelease.yaml"
+                )
+                self.assertEqual(check_output.call_args_list[0].args[0], [
+                    "crane", "config",
+                    "ghcr.io/netbox-community/netbox-chart/netbox" + selector,
+                ])
+
+    @patch("check_netbox_image.read_manifest")
+    def test_main_rejects_non_oci_inline_chart(self, read_manifest):
+        read_manifest.return_value = {"spec": {"chart": {"kind": "HelmChart"}}}
+        with self.assertRaisesRegex(ValueError, "inline OCIRepository"):
+            main()
+
     def test_matching_chart_configured_image_and_base_are_accepted(self):
         self.assertEqual(verify_netbox_image(CHART, "4.7.6", IMAGE), "4.7.6")
 

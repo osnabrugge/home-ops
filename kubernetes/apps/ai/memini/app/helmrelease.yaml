@@ -5,9 +5,16 @@ kind: HelmRelease
 metadata:
   name: memini
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: memini
+    spec:
+      interval: 15m
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+      ref:
+        tag: v0.7.42
+      url: oci://ghcr.io/eleboucher/charts/memini
   interval: 1h
   values:
     controllers:
