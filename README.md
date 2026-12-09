@@ -67,7 +67,23 @@ My cluster runs [Talos Linux](https://talos.dev) on 6 Lenovo ThinkCentre M920q n
 
 [Flux](https://github.com/fluxcd/flux2) reconciles `kubernetes/apps` directly through the `flux-system` Kustomization. Namespace builds define app Kustomizations, which own their application resources. The [Flux Instance](kubernetes/apps/flux-system/flux-instance/app/helmrelease.yaml) preserves SOPS decryption and shared Helm remediation defaults; the former `cluster-apps` owner has been retired. [Renovate](https://github.com/renovatebot/renovate) creates PRs for dependency updates automatically.
 
-Ownership changes require a verified prune fence and inventory handoff before removing the old owner. Unapproved applications must stay off main or explicitly suspended. The [bounded free-only Kritika pilot](docs/AI-WORKFLOW.md#kritika-bounded-free-only-pilot) now runs with restricted native user-namespace runners and a separate local embedder, not the held gVisor proposal. Its original database PVC remains preserved and unmounted. Only explicitly owner-enabled public repositories under the approved GitHub owner are eligible; private repositories stay blocked and automatic reviews remain owner-gated. A manual review has published successfully, which proves publication rather than review quality or approval for unattended decisions. No gVisor extension rollout or node reboot is authorized by this pilot.
+### Keeping aligned with upstream
+
+[onedr0p/home-ops](https://github.com/onedr0p/home-ops) is the reference for
+directory layout, manifest style and reusable component usage. Compare the
+corresponding application and components in the local reference checkout before
+adding another pattern. Single-consumer OCI chart declarations belong inline in
+the HelmRelease, following upstream, rather than in a separate source file.
+
+Keep local differences limited to actual requirements: `homeops.ca`, Azure Key
+Vault, this cluster's networking, identities, resource sizing and existing data.
+Sharing a CNPG component does not mean sharing a PostgreSQL server. Namespace
+moves, database upgrades and Deployment-to-StatefulSet/PVC changes are migrations,
+not formatting changes; preserve resource identities and verify the rendered
+configuration before rolling them out. Do not copy upstream recovery/bootstrap
+settings or overwrite manually staged drafts just to make the trees match.
+
+Ownership changes require a verified prune fence and inventory handoff before removing the old owner. Unapproved applications must stay off main or explicitly suspended. The [bounded free-only Kritika pilot](docs/AI-WORKFLOW.md#kritika-bounded-free-only-pilot) now runs with restricted native user-namespace runners and shared private Ollama embeddings, not the held gVisor proposal. Its original database PVC remains preserved and unmounted. Only explicitly owner-enabled public repositories under the approved GitHub owner are eligible; private repositories stay blocked. Automatic main-branch PR reviews are enabled for those repositories; automatic approvals and merges are not. Successful review publication does not prove review quality or authorize unattended decisions. No gVisor extension rollout or node reboot is authorized by this pilot.
 
 [AI Operations in Grafana](https://grafana.homeops.ca/d/homeops-ai-operations)
 shows workload health, resources and scheduled-advisory freshness. The

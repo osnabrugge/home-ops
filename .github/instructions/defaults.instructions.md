@@ -9,6 +9,24 @@ description: >-
 
 # Default Agent Instructions — home-ops
 
+## Upstream Alignment
+
+- Use `onedr0p/home-ops` as the reference for layout, naming, formatting and
+  component usage. Read the corresponding upstream files before introducing a
+  different pattern; do not invent a parallel abstraction when his pattern fits.
+- Prefer native chart/operator defaults and upstream reusable components over
+  app-local boilerplate. Keep chart sources inline in their HelmRelease using
+  `spec.chart.kind: OCIRepository` when the source has a single consumer.
+- Preserve this environment's identities, domains, credentials, network policies,
+  resource requests and storage. Upstream values are examples, not migration
+  instructions. Do not copy upstream bootstrap/recovery configuration onto an
+  existing database or convert a Deployment/PVC into a StatefulSet implicitly.
+- Prove structural refactors preserve rendered resource identities and effective
+  configuration. Namespace moves, source ownership transfers and storage changes
+  require their own migration checks; a matching directory tree is not sufficient.
+- Preserve manual drafts. Keep necessary local exceptions small and explicit
+  rather than replacing upstream conventions throughout the repository.
+
 ## 1. Mandatory Completion Protocol
 
 **You are NOT done until you have completed ALL of the following steps.** Do not signal task completion, summarize, or stop executing until every item is checked off.

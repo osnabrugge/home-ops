@@ -46,6 +46,31 @@ activity. Do not add another operator, model provider or gateway to resolve this
 confusion. Consolidation or retiring the evaluation is a separately reviewed
 change, not something to do by silently rerouting working clients.
 
+### Upstream alignment and consolidation
+
+Use `onedr0p/home-ops` for manifest layout and component conventions, with other
+operators' repositories as implementation references rather than additional
+stacks to deploy. [bjw-s replaced LiteLLM with Agent Gateway](https://github.com/bjw-s-labs/home-ops/commit/ddb28fdee340bea79cd1a94f7a6c6e0fab3b55b8);
+his current deployment uses the standalone Agent Gateway chart for keyed LLM
+and MCP routing. This is a migration candidate, not an already-commissioned
+replacement here.
+
+- Consolidate to one production inference gateway. Retire the unused Bifrost
+  evaluation before adding another permanent gateway; preserve its SQLite PVC
+  and configuration until an explicit data-retention decision.
+- Keep LiteLLM until its actual scheduled client passes the same contract against
+  a replacement: the restricted key, one allowlisted MCP tool, bounded local
+  generation, strict evidence-derived JSON, and explicit failures. Both the
+  `/mcp` transport and `/v1/chat/completions` path must work; an OpenAI-compatible
+  model response alone is not equivalence. Keep Kritika's free-only review
+  policy separate rather than silently routing it through the replacement.
+- Do not promote Memini just to match upstream. First verify backup/restore and
+  memory read/write round trips, then explicitly migrate the active memory
+  connection. The working MiniLM service remains authoritative until then.
+- Kritika's automatic review trigger is already enabled. Unattended merge is a
+  separate production gate: verify current-head coverage and completion truth,
+  resolve review findings, and enforce required checks before enabling it.
+
 LiteLLM's machine endpoint publishes only keyed `/v1` and `/mcp` paths plus
 liveness, not `/ui` or its management APIs. The separate LAN-only
 `litellm-admin.homeops.ca` front door uses Authentik's full proxy for the
