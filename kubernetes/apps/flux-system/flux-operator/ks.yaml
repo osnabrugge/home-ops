@@ -9,8 +9,8 @@ spec:
   path: ./kubernetes/apps/flux-system/flux-operator/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
+    kind: ExternalArtifact
+    name: flux-operator
   targetNamespace: flux-system
   wait: true
 ---
@@ -27,6 +27,6 @@ spec:
   prune: true
   # If source-watcher is down, point this and flux-operator at the flux-system GitRepository to apply a fix from Git
   sourceRef:
-    kind: GitRepository
-    name: flux-system
+    kind: ExternalArtifact
+    name: flux-operator
   targetNamespace: flux-system
