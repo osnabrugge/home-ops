@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: docker.io/maximhq/bifrost
-              tag: v2.8.0@sha256:0aabbad1f76822d03071470fc1fdd05957392f5568080b74410f5a852123afc5
+              tag: v2.9.0@sha256:39bd5dd8eb9c827e23521d8814b7b620e68b6a85e5ba6c6f49f59180893870f5
             env:
               TZ: America/Toronto
               HOME: /tmp
