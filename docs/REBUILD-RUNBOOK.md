@@ -1066,8 +1066,8 @@ inline chart sources and uses the `path: flux-operator/instance` release label;
 the remaining standalone bootstrap sources are supported too.
 
 On an existing cluster, first reconcile both Flux Kustomizations from the
-`flux-system` GitRepository with source-watcher enabled. Flux 2.10.1 also needs
-the kustomize-controller `ExternalArtifact` feature gate. Wait for source-watcher
+`flux-system` GitRepository with source-watcher enabled. Flux Operator enables
+the controllers' `ExternalArtifact` feature gate automatically. Wait for source-watcher
 and its ArtifactGenerator CRD before enrolling `artifactgenerator.yaml`. Verify
 `flux-system/flux-operator` ExternalArtifact is Ready, then switch the operator
 and instance Kustomizations to that artifact. Other applications can continue

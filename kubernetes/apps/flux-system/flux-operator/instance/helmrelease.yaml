@@ -134,7 +134,7 @@ spec:
             patch: |-
               - op: add
                 path: /spec/template/spec/containers/0/args/-
-                value: --feature-gates=CancelHealthCheckOnNewRevision=true,ExternalArtifact=true
+                value: --feature-gates=CancelHealthCheckOnNewRevision=true
             target:
               kind: Deployment
               name: kustomize-controller
