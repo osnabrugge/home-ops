@@ -538,6 +538,20 @@ silently produce a supposedly complete snapshot.
 Verify `filesFailed: 0` and the protected file's presence after an isolated
 restore before declaring the backup repaired.
 
+### Home Assistant MCP compatibility
+
+The `Home Assistant MCP compatibility` CI job checks the digest-pinned MCP
+release's upstream `hacs.json` minimum against the Home Assistant image pin.
+Missing metadata, an unrecognized version, or a tag/digest mismatch fails
+closed. Upgrade Home Assistant first when the minimum increases; do not merge
+an incompatible MCP update. The `hass-mcp` Flux Kustomization also waits for
+the Home Assistant Kustomization at the same source revision, including its
+HelmRelease health check, before applying an MCP update. Confirm the live
+Home Assistant rollout is ready; a Git pin alone is not proof of deployment.
+For a downgrade, first deploy and verify the older compatible MCP release in
+a separate change, then downgrade Home Assistant; a simultaneous rollback
+would otherwise apply Home Assistant first.
+
 ### OTBR network RCP recovery
 
 For the network-connected SLZB-06M, verify its native **Connection mode**, not
