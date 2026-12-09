@@ -5,5 +5,4 @@ kind: Kustomization
 resources:
   - ./networkpolicy.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
   - ./syslog-service.yaml

@@ -9,7 +9,6 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./hydra-networkpolicy.yaml
-  - ./ocirepository.yaml
   - ./snmp-secret.sops.yaml
 configMapGenerator:
   - name: netbox-diode-discovery

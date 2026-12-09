@@ -6,4 +6,3 @@ resources:
   - ./dashboard
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml

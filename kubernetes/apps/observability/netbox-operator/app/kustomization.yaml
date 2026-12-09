@@ -10,6 +10,5 @@ resources:
   - ./helmrelease.yaml
   - ./l2vpn-crds.yaml
   - ./l2vpn-rbac.yaml
-  - ./ocirepository.yaml
   - ./vlan-crds.yaml
   - ./vlan-rbac.yaml

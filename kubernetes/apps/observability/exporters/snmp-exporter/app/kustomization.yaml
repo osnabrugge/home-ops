@@ -8,5 +8,4 @@ resources:
   - ./grafanadashboard-pdu.yaml
   - ./grafanadashboard-core01.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
   - ./prometheusrule.yaml

@@ -8,4 +8,3 @@ resources:
   - ./diode-externalsecret.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
