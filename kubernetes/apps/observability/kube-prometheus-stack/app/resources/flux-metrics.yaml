@@ -1,5 +1,33 @@
 ---
 kube-state-metrics:
+  prometheus:
+    monitor:
+      http:
+        metricRelabelings:
+          # Native chart templates record their generated OCI source in status.helmChart.
+          # Keep the existing source-label names without retaining the helper labels.
+          - action: replace
+            sourceLabels:
+              - __name__
+              - customresource_kind
+              - chart_template_kind
+              - chart_ref_name
+              - chart_template_ref
+            regex: gotk_resource_info;HelmRelease;OCIRepository;;OCIRepository/[^/]+/(.+)
+            targetLabel: chart_ref_name
+            replacement: $1
+          - action: replace
+            sourceLabels:
+              - __name__
+              - customresource_kind
+              - chart_template_kind
+              - chart_source_name
+              - chart_template_ref
+            regex: gotk_resource_info;HelmRelease;OCIRepository;;OCIRepository/[^/]+/(.+)
+            targetLabel: chart_source_name
+            replacement: $1
+          - action: labeldrop
+            regex: chart_template_(kind|ref)
   rbac:
     extraRules:
       - apiGroups:
@@ -112,6 +140,13 @@ kube-state-metrics:
                     - spec
                     - sourceRef
                     - name
+                  chart_template_kind:
+                    - spec
+                    - chart
+                    - kind
+                  chart_template_ref:
+                    - status
+                    - helmChart
           - groupVersionKind:
               group: source.toolkit.fluxcd.io
               version: v1
