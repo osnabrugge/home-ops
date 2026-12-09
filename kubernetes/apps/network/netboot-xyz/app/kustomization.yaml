@@ -8,4 +8,3 @@ resources:
   - ./configmap-tftp.yaml
   - ./pvc.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml

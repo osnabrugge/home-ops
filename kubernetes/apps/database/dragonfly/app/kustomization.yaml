@@ -6,5 +6,4 @@ namespace: database
 resources:
   - ./crd.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
   - ./rbac.yaml

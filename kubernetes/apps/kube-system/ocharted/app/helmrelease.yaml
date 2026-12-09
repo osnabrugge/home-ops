@@ -5,9 +5,16 @@ kind: HelmRelease
 metadata:
   name: ocharted
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: ocharted
+    spec:
+      interval: 15m
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+      ref:
+        tag: 0.1.8
+      url: oci://ghcr.io/home-operations/charts/ocharted
   interval: 1h
   values:
     replicaCount: 2

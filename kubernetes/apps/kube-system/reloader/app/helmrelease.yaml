@@ -5,9 +5,16 @@ kind: HelmRelease
 metadata:
   name: reloader
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: reloader
+    spec:
+      interval: 15m
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+      ref:
+        tag: 2.2.21
+      url: oci://ghcr.io/stakater/charts/reloader
   interval: 1h
   values:
     fullnameOverride: reloader

@@ -7,9 +7,16 @@ kind: HelmRelease
 metadata:
   name: omada-db
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: omada-db
+    spec:
+      interval: 15m
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+      ref:
+        tag: "20.0.25"
+      url: oci://registry-1.docker.io/bitnamicharts/mongodb
   interval: 1h
   values:
     # The chart defaults to bitnami/mongodb:latest, which is NOT stable: the same

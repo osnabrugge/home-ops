@@ -5,9 +5,16 @@ kind: HelmRelease
 metadata:
   name: metrics-server
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: metrics-server
+    spec:
+      interval: 15m
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+      ref:
+        tag: 3.14.0
+      url: oci://ghcr.io/home-operations/charts-mirror/metrics-server
   interval: 1h
   values:
     args:
