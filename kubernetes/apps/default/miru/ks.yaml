@@ -14,7 +14,3 @@ spec:
       APP: miru
       KOPIUR_CLAIM: data
   prune: true
-  sourceRef:
-    kind: ExternalArtifact
-    name: miru
-  targetNamespace: default
