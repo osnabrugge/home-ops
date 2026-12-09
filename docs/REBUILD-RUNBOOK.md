@@ -26,6 +26,45 @@ just talos verify       # Health checks
 
 ## Detailed runbook
 
+### Upstream-aligned manifest maintenance
+
+Use the corresponding `onedr0p/home-ops` application and component as the starting
+point for changes. Preserve local chart pins, credentials, resource sizing and
+storage identities rather than copying upstream environment values.
+
+Single-consumer chart sources use a native HelmRelease OCI template:
+
+```yaml
+spec:
+    chart:
+        kind: OCIRepository
+        spec:
+            url: oci://registry.example/charts/example
+            ref:
+                tag: "1.2.3"
+```
+
+When folding an existing source into its HelmRelease, retain its digest,
+authentication, layer selector and polling settings. Check all consumers before
+removing the standalone source and its Kustomize resource entry. The generated
+source becomes helm-controller-owned; this is a source ownership transition,
+not a chart upgrade. Keep shared or bootstrap sources separate until their
+ownership and bootstrap dependencies have been verified.
+
+Compare effective chart/source configuration and rendered resource identities
+before applying. Do not mix this cleanup with a Kubernetes upgrade, namespace
+move, database migration or controller/PVC conversion. A successful local render
+does not prove the generated source reconciles: verify the HelmRelease and its
+generated OCIRepository after the eventual rollout.
+
+An application with an already-populated legacy PVC can retain a Kopiur
+`Restore` in `AwaitingPvcDataSourceRef`: it is a dormant populator, not a failed
+application restore. Home Assistant's original bound PVC still references its
+VolSync destination. Its Kustomization therefore checks the actual HelmRelease
+with `wait: false` and an explicit health check instead of waiting for every
+resource, including that unused populator. Do not recreate the PVC or remove
+restore protection to clear this dependency gate.
+
 ### Prerequisites
 
 | Tool            | Required version |
