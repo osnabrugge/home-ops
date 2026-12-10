@@ -3,13 +3,13 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: ipmi-exporter
+  name: blackbox-exporter-lan
 spec:
   interval: 1h
-  path: ./kubernetes/apps/observability/exporters/ipmi-exporter/app
+  path: ./kubernetes/apps/observability/blackbox-exporter/lan
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: exporters
+    name: blackbox-exporter
   targetNamespace: observability
   wait: false

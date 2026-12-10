@@ -3,13 +3,13 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: pve-exporter
+  name: mikrotik-exporter
 spec:
   interval: 1h
-  path: ./kubernetes/apps/observability/exporters/pve-exporter/app
+  path: ./kubernetes/apps/observability/mikrotik-exporter/app
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: exporters
+    name: mikrotik-exporter
   targetNamespace: observability
   wait: false

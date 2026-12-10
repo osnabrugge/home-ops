@@ -6,10 +6,10 @@ metadata:
   name: smartctl-exporter
 spec:
   interval: 1h
-  path: ./kubernetes/apps/observability/exporters/smartctl-exporter/app
+  path: ./kubernetes/apps/observability/smartctl-exporter/app
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: exporters
+    name: smartctl-exporter
   targetNamespace: observability
   wait: false

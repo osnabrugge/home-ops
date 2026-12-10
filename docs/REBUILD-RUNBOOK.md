@@ -1964,7 +1964,7 @@ Prometheus. From the repository root, with `yq` and `promtool` available:
 
 ```bash
 workdir="$(mktemp -d -t homeops-smartctl.XXXXXX)"
-yq '.spec' kubernetes/apps/observability/exporters/smartctl-exporter/app/prometheusrule.yaml > "$workdir/smartctl-rules.yaml"
+yq '.spec' kubernetes/apps/observability/smartctl-exporter/app/prometheusrule.yaml > "$workdir/smartctl-rules.yaml"
 cp .github/tests/smartctl-pending-sectors.test.yaml "$workdir/"
 promtool test rules "$workdir/smartctl-pending-sectors.test.yaml"
 rm -- "$workdir/smartctl-rules.yaml" "$workdir/smartctl-pending-sectors.test.yaml"

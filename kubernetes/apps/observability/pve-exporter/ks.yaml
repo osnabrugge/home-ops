@@ -3,13 +3,13 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: speedtest-exporter
+  name: pve-exporter
 spec:
   interval: 1h
-  path: ./kubernetes/apps/observability/exporters/speedtest-exporter/app
+  path: ./kubernetes/apps/observability/pve-exporter/app
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: exporters
+    name: pve-exporter
   targetNamespace: observability
   wait: false

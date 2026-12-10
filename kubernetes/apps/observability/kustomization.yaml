@@ -11,7 +11,16 @@ components:
 resources:
   - ./namespace.yaml
   - ./alert-triage/ks.yaml
-  - ./exporters
+  - ./blackbox-exporter/ks.yaml
+  - ./ipmi-exporter/ks.yaml
+  - ./mikrotik-exporter/ks.yaml
+  - ./mqtt-exporter/ks.yaml
+  - ./omada-exporter/ks.yaml
+  - ./opnsense-exporter/ks.yaml
+  - ./pve-exporter/ks.yaml
+  - ./smartctl-exporter/ks.yaml
+  - ./snmp-exporter/ks.yaml
+  - ./speedtest-exporter/ks.yaml
   - ./gatus-sidecar/ks.yaml
   - ./grafana-operator/ks.yaml
   - ./kromgo/ks.yaml

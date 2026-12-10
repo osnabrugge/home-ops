@@ -3,13 +3,13 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: snmp-exporter
+  name: speedtest-exporter
 spec:
   interval: 1h
-  path: ./kubernetes/apps/observability/exporters/snmp-exporter/app
+  path: ./kubernetes/apps/observability/speedtest-exporter/app
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: exporters
+    name: speedtest-exporter
   targetNamespace: observability
   wait: false
