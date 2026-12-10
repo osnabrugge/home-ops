@@ -101,9 +101,6 @@ for ref in "${refs[@]}"; do
   if [[ -n "$json_key" ]]; then
     if ! printf '%s' "$value" | jq -e . >/dev/null 2>&1; then
       echo "akv-inject: secret '$vault/$name' is not valid JSON but '#$json_key' was requested" >&2
-      echo -n "akv-inject: first 200 chars: " >&2
-      printf '%s' "$value" | head -c 200 >&2
-      echo >&2
       exit 1
     fi
 

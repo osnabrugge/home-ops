@@ -314,7 +314,37 @@ machineconfig.yaml.j2
       └─ Uses bash ${//} literal replacement (safe with newlines, /, &, $, etc.)
 ```
 
-### Two supported modes
+### Mise native-bundle tasks
+
+The Mise tasks use a separate `keyvault-kube/talos-secrets` object containing
+the native Talos YAML secrets bundle, not the legacy flat `talos` JSON object.
+`bootstrap:gen-secrets` generates and replaces that native bundle after an
+explicit confirmation. It writes through stdin and suppresses Azure's response
+so the secret is not printed or passed as a command-line value.
+
+**Do not run this task to migrate a running cluster.** Import its original
+native bundle unchanged instead; generating a new one changes cluster identity.
+`talos:secrets` reads this same object. NUT's `UPSMON_PASSWORD` remains in
+`network-ups-tools` and is merged separately into the render context.
+
+The fourteen legacy JSON properties can be reshaped into the native `cluster`,
+`secrets`, `trustdinfo` and `certs` fields without generating replacement values.
+Validate the resulting bundle with `talosctl gen config --with-secrets`, verify
+the generated client's CA is the original machine CA, and compare every stored
+value after import. Keep the legacy object unchanged until all consumers migrate.
+
+The root Mise `template` task runs `scripts/akv-inject.sh` after successful Jinja
+rendering. The base stage buffers the rendered personal manifests and CRDs
+before applying either stream, so a failed producer does not apply partial output.
+Both the External Secrets
+Azure credentials and Cloudflare tunnel ID retain their existing `azkv://`
+placeholders; do not apply those placeholders as literal Secret values.
+
+Bootstrap, Talos and infrastructure Just recipes now forward to their Mise
+implementations, including native confirmation prompts. Publishing Talos
+templates does not apply machine configuration or install new extensions.
+
+### Two supported legacy injection modes
 
 #### Mode A: AKV (default)
 

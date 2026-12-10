@@ -2,19 +2,30 @@
 version: v1alpha1
 machine:
   ca:
-    crt: azkv://keyvault-kube/talos#MACHINE_CA_CRT
+    crt: {{ certs.os.crt }}
   features:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
     rbac: true
-  token: azkv://keyvault-kube/talos#MACHINE_TOKEN
+  # talos-logs-relay listens here on the host network.
+  logging:
+    destinations:
+      - endpoint: tcp://127.0.0.1:6050/
+        format: json_lines
+        extraTags:
+          node: {{ node }}
+  token: {{ trustdinfo.token }}
 cluster:
-  ca:
-    crt: azkv://keyvault-kube/talos#CLUSTER_CA_CRT
-  clusterName: main
-  controlPlane:
-    endpoint: https://k8s.in.homeops.ca:6443
-  token: azkv://keyvault-kube/talos#CLUSTER_TOKEN
+  token: {{ secrets.bootstraptoken }}
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+acceptedCAs:
+  - !!binary {{ certs.k8s.crt }}
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: {{ node }}
 ---
 apiVersion: v1alpha1
 kind: BondConfig
@@ -106,8 +117,8 @@ endpoint: https://discovery.talos.dev/
 ---
 apiVersion: v1alpha1
 kind: DiscoveryIdentityConfig
-clusterID: azkv://keyvault-kube/talos#CLUSTER_ID
-clusterSecret: azkv://keyvault-kube/talos#CLUSTER_SECRET
+clusterID: {{ cluster.id }}
+clusterSecret: {{ cluster.secret }}
 ---
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
@@ -132,12 +143,27 @@ device: /dev/watchdog0
 timeout: 5m
 ---
 apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: talos-logs-relay
+url: tcp://127.0.0.1:6050/
+---
+apiVersion: v1alpha1
 kind: KernelModuleConfig
 name: dm_thin_pool
 ---
 apiVersion: v1alpha1
 kind: KernelModuleConfig
-name: nbd
+name: drbd
+parameters:
+  - usermode_helper=disabled
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: drbd_transport_tcp
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nbd # Stops rook-ceph log spam
 ---
 apiVersion: v1alpha1
 kind: SysctlConfig
@@ -190,6 +216,16 @@ contents: |
   wsize=1048576
 ---
 apiVersion: v1alpha1
+kind: ExtensionServiceConfig
+name: nut-client
+configFiles:
+  - content: |-
+      MONITOR ups01@192.168.42.45 1 talos {{ nut.password }} secondary
+      SHUTDOWNCMD "/sbin/poweroff"
+      SHUTDOWNEXIT no
+    mountPath: /usr/local/etc/nut/upsmon.conf
+---
+apiVersion: v1alpha1
 kind: CRICustomizationConfig
 name: containerd
 content: |
@@ -197,6 +233,11 @@ content: |
     discard_unpacked_layers = false
   [plugins."io.containerd.cri.v1.runtime"]
     device_ownership_from_security_context = true
+---
+apiVersion: v1alpha1
+kind: KubeClusterConfig
+clusterName: main
+endpoint: https://k8s.in.homeops.ca:6443
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
@@ -212,12 +253,6 @@ kind: KubeletConfig
 config:
   crashLoopBackOff:
     maxContainerRestartPeriod: 60s
-  # Image GC must free space BEFORE the Ceph mon complains. A mon warns at
-  # <30% avail (i.e. 70% used); kubelet's default high threshold of 85% meant
-  # images grew past the mon warning and never got collected. Age-based GC is
-  # off by default (0s), so stale images accumulated
-  imageGCHighThresholdPercent: 70
-  imageGCLowThresholdPercent: 55
   imageMaximumGCAge: 168h
   maxParallelImagePulls: 3
   serializeImagePulls: false

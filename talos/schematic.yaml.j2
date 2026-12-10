@@ -1,16 +1,24 @@
 ---
 customization:
   extraKernelArgs:
+    - -selinux # Disable SELinux (removes the default selinux=1)
+    - audit=0 # Disable kernel audit
+
     - i915.enable_guc=2                   # Coffee Lake CPU & Intel iGPU
     - intel_iommu=on                      # PCI Passthrough
     - iommu=pt                            # PCI Passthrough
     - pcie_aspm=off                       # Disable PCIe ASPM
     - pcie_port_pm=off                    # Disable PCIe Port PM
+    - selinux=0 # Disable SELinux
     - sysctl.kernel.kexec_load_disabled=1 # Disable kexec load
+    - talos.auditd.disabled=1 # Disable Talos auditd (pair with audit=0)
   systemExtensions:
     officialExtensions:
+      - siderolabs/drbd # Miroir DRBD9 Replication
+      - siderolabs/gvisor # Sandboxed Containers
       - siderolabs/i915                   # Intel iGPU
       - siderolabs/intel-ucode            # Intel CPU Microcode
       - siderolabs/lldpd                  # LLDP Discovery
       - siderolabs/mei                    # Intel iGPU
       - siderolabs/nfsrahead              # NFS Readahead
+      - siderolabs/nut-client             # UPS Shutdown

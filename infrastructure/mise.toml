@@ -1,0 +1,136 @@
+[tasks.default]
+hide = true
+run = "mise tasks ls"
+
+[tasks.kvm-switch]
+description = "Switch KVM to a node"
+usage = 'arg "<node>" help="Node connected to the KVM"'
+run = '"{{config_root}}/../scripts/infra-pikvm.sh" switch "$usage_node"'
+
+[tasks.wol]
+description = "Send Wake-on-LAN to a node via PiKVM"
+usage = 'arg "<node>" help="Node to wake"'
+run = '"{{config_root}}/../scripts/infra-pikvm.sh" wol "$usage_node"'
+
+[tasks.kvm-active]
+description = "Show which KVM port is active"
+run = '"{{config_root}}/../scripts/infra-pikvm.sh" active'
+
+[tasks.kvm-screenshot]
+description = "Take a KVM screenshot, optionally specifying an output file"
+run = '"{{config_root}}/../scripts/infra-pikvm.sh" snapshot'
+
+[tasks.kvm-ocr]
+description = "OCR the current KVM screen"
+run = '"{{config_root}}/../scripts/infra-pikvm.sh" ocr'
+
+[tasks.kvm-info]
+description = "Show PiKVM system info"
+run = '"{{config_root}}/../scripts/infra-pikvm.sh" info'
+
+[tasks.kvm-gpio]
+description = "Show PiKVM GPIO state"
+run = '"{{config_root}}/../scripts/infra-pikvm.sh" gpio'
+
+[tasks.pdu-on]
+description = "Power on a node via PDU"
+usage = 'arg "<node>" help="Node to power on"'
+run = '"{{config_root}}/../scripts/infra-pdu.sh" on "$usage_node"'
+
+[tasks.pdu-off]
+description = "Power off a node via PDU"
+usage = 'arg "<node>" help="Node to power off"'
+confirm = { message = "Power off {{ usage.node }} via PDU?", default = "no" }
+run = '"{{config_root}}/../scripts/infra-pdu.sh" off "$usage_node"'
+
+[tasks.pdu-reboot]
+description = "Power cycle a node via PDU"
+usage = 'arg "<node>" help="Node to power cycle"'
+confirm = { message = "Power cycle {{ usage.node }} via PDU?", default = "no" }
+run = '"{{config_root}}/../scripts/infra-pdu.sh" reboot "$usage_node"'
+
+[tasks.pdu-status]
+description = "Show PDU outlet status, optionally for a specific node"
+run = '"{{config_root}}/../scripts/infra-pdu.sh" status'
+
+[tasks.hard-reboot]
+description = "PDU power cycle a Kubernetes node and wait for its Talos API port"
+usage = '''
+arg "<node>" help="Kubernetes node to power cycle" {
+    choices "k8s01" "k8s02" "k8s03" "k8s04" "k8s05" "k8s06"
+}
+'''
+confirm = { message = "Hard reboot {{ usage.node }} via PDU?", default = "no" }
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+declare -A node_ips=(
+    [k8s01]=192.168.42.51 [k8s02]=192.168.42.52 [k8s03]=192.168.42.53
+    [k8s04]=192.168.42.54 [k8s05]=192.168.42.55 [k8s06]=192.168.42.56
+)
+ip="${node_ips[$usage_node]:-}"
+if [[ -z "$ip" ]]; then
+    printf 'Unknown Kubernetes node: %s\n' "$usage_node" >&2
+    exit 2
+fi
+
+"{{config_root}}/../scripts/infra-pdu.sh" reboot "$usage_node"
+
+wait_port() {
+    local expected="$1" attempts="$2" attempt state
+    for ((attempt = 1; attempt <= attempts; attempt++)); do
+        state=closed
+        if timeout 3 bash -c 'exec 3<>/dev/tcp/"$1"/50000' _ "$ip" 2>/dev/null; then
+            state=open
+        fi
+        if [[ "$state" == "$expected" ]]; then
+            return 0
+        fi
+        if ((attempt < attempts)); then
+            sleep 5
+        fi
+    done
+    printf 'Talos port 50000 on %s (%s) did not become %s after %s attempts\n' \
+        "$usage_node" "$ip" "$expected" "$attempts" >&2
+    return 1
+}
+
+echo "Waiting for $usage_node to stop accepting Talos API connections..."
+wait_port closed 12
+echo "Waiting for $usage_node to accept Talos API connections again..."
+wait_port open 60
+echo "Observed Talos port close and reopen; verify node and cluster health separately."
+'''
+
+[tasks.console]
+description = "Switch KVM to a node and save a screenshot"
+usage = 'arg "<node>" help="Node whose console to view"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+echo "Switching KVM to $usage_node..."
+"{{config_root}}/../scripts/infra-pikvm.sh" switch "$usage_node"
+sleep 2
+outfile="{{config_root}}/../.private/screenshots/${usage_node}-$(date +%Y%m%d-%H%M%S).jpg"
+mkdir -p "$(dirname "$outfile")"
+"{{config_root}}/../scripts/infra-pikvm.sh" snapshot "$outfile"
+echo "Screenshot saved: $outfile"
+'''
+
+[tasks.azure-synthetic-deploy]
+description = "Deploy the Azure synthetic monitoring stack"
+confirm = { message = "Deploy synthetic monitoring in rg-homeops-prod?", default = "no" }
+run = 'az deployment group create -g rg-homeops-prod -f "{{config_root}}/azure/synthetic-monitoring/main.bicep"'
+
+[tasks.azure-cost]
+description = "Show Azure month-to-date spend by meter"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+sub="$(az account show --query id -o tsv)"
+az rest --method post \
+    --url "https://management.azure.com/subscriptions/${sub}/providers/Microsoft.CostManagement/query?api-version=2023-11-01" \
+    --body '{"type":"ActualCost","timeframe":"MonthToDate","dataset":{"granularity":"None","aggregation":{"totalCost":{"name":"Cost","function":"Sum"}},"grouping":[{"type":"Dimension","name":"MeterCategory"},{"type":"Dimension","name":"Meter"}]}}' \
+    -o json \
+| python3 -c 'import json,sys; p=json.load(sys.stdin)["properties"]; rows=sorted(p["rows"],key=lambda r:-float(r[0])); [print(f"  ${float(r[0]):9.2f}  {r[1]} :: {r[2]}") for r in rows[:15]]; print(f"  ---------\n  ${sum(float(r[0]) for r in rows):9.2f}  TOTAL month-to-date")'
+'''

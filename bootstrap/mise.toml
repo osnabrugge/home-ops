@@ -1,0 +1,141 @@
+[tasks.cluster]
+description = "Bootstrap a Talos & Kubernetes cluster end-to-end"
+confirm = { message = "Bootstrap cluster?", default = "no" }
+run = [
+  { task = ":nodes" },
+  { task = ":k8s" },
+  { task = ":kubeconfig", args = ["--direct"] },
+  { task = ":base" },
+  { task = ":apps" },
+  { task = ":kubeconfig" },
+]
+
+[tasks.gen-secrets]
+description = "Replace the Talos secrets bundle in Azure Key Vault with a new one"
+confirm = { message = "Replace keyvault-kube/talos-secrets? It no longer matches the running cluster afterwards.", default = "no" }
+run = '''
+set -e
+secrets="$(talosctl gen secrets -o -)"
+az keyvault secret set \
+    --vault-name keyvault-kube \
+    --name talos-secrets \
+    --file /dev/stdin \
+    --encoding utf-8 \
+    --content-type application/yaml \
+    --output none \
+    --only-show-errors <<<"$secrets"
+'''
+
+[tasks.nodes]
+hide = true
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+for node in "$MISE_MONOREPO_ROOT"/talos/nodes/*/*.yaml.j2; do
+    n="$(basename "$node" .yaml.j2)"
+    if ! output=$(mise --yes run //talos:apply-node "$n" --insecure 2>&1); then
+        if [[ "$output" == *"certificate required"* ]]; then
+            mise run //:log info "Talos already configured, skipping apply of config" stage "$MISE_TASK_NAME" node "$n"
+            continue
+        fi
+        mise run //:log fatal "Failed to apply Talos configuration" stage "$MISE_TASK_NAME" node "$n" output "$output"
+        exit 1
+    fi
+done
+'''
+
+[tasks.k8s]
+hide = true
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+controller="$(talosctl config info -o yaml | yq -r -e '.endpoints[0]')"
+if output=$(talosctl -n "$controller" bootstrap 2>&1); then
+    mise run //:log info "Kubernetes bootstrap completed" stage "$MISE_TASK_NAME"
+elif [[ "$output" == *"AlreadyExists"* ]]; then
+    mise run //:log info "Kubernetes already bootstrapped" stage "$MISE_TASK_NAME"
+else
+    mise run //:log fatal "Failed to bootstrap Kubernetes" stage "$MISE_TASK_NAME" output "$output"
+    exit 1
+fi
+'''
+
+[tasks.kubeconfig]
+hide = true
+usage = 'flag "--direct" help="Point the kubeconfig at a single controller instead of the Cilium VIP"'
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+controller="$(talosctl config info -o yaml | yq -r -e '.endpoints[0]')"
+if ! talosctl kubeconfig -n "$controller" -f --force-context-name main "$MISE_MONOREPO_ROOT"; then
+    mise run //:log fatal "Failed to fetch kubeconfig" stage "$MISE_TASK_NAME"
+fi
+if [[ "${usage_direct:-}" == "true" ]]; then
+    if ! kubectl config set-cluster main --server "https://${controller}:6443"; then
+        mise run //:log fatal "Failed to set kubectl cluster server address" stage "$MISE_TASK_NAME"
+    fi
+fi
+'''
+
+[tasks.base]
+hide = true
+depends = [":nodes-ready"]
+run = '''
+set -euo pipefail
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+if ! manifests="$(kustomize build kustomize/personal | mise run //:template -)"; then
+    mise run //:log fatal "Failed to render personal manifests" stage "$MISE_TASK_NAME"
+    exit 1
+fi
+if ! printf '%s\n' "$manifests" | kubectl apply --server-side --force-conflicts -f -; then
+    mise run //:log fatal "Failed to apply personal manifests" stage "$MISE_TASK_NAME"
+    exit 1
+fi
+if ! crds="$(helmfile -f helmfile/crds.yaml template -q | yq ea -r -e 'select(.kind == "CustomResourceDefinition")')"; then
+    mise run //:log fatal "Failed to render base crds" stage "$MISE_TASK_NAME"
+    exit 1
+fi
+if ! printf '%s\n' "$crds" | kubectl apply --server-side --force-conflicts -f -; then
+    mise run //:log fatal "Failed to apply base crds" stage "$MISE_TASK_NAME"
+    exit 1
+fi
+'''
+
+[tasks.apps]
+hide = true
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+if ! helmfile -f helmfile/apps.yaml sync --hide-notes; then
+    mise run //:log fatal "Failed to sync helmfile" stage "$MISE_TASK_NAME"
+fi
+'''
+
+# Wait until every apiserver answers /readyz. Helm and kubectl calls after this stage are not retried.
+[tasks.api-ready]
+hide = true
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+controllers="$(talosctl config info -o yaml | yq -r -e '.endpoints | select(length > 0) | join (" ")')"
+for n in $controllers; do
+    for ((attempt = 1; attempt <= 60; attempt++)); do
+        if [[ "$(curl -ks -o /dev/null -w '%{http_code}' --connect-timeout 2 --max-time 5 "https://${n}:6443/readyz")" == "200" ]]; then
+            break
+        fi
+        if ((attempt == 60)); then
+            mise run //:log fatal "Timed out waiting for kube-apiserver" stage "$MISE_TASK_NAME" node "$n"
+            exit 1
+        fi
+        mise run //:log info "Waiting for kube-apiserver. Retrying in 5 seconds..." stage "$MISE_TASK_NAME" node "$n"
+        sleep 5
+    done
+done
+'''
+
+# Node registration does not require CNI readiness.
+[tasks.nodes-ready]
+hide = true
+depends = [":api-ready"]
+run = '''
+mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
+for node in "$MISE_MONOREPO_ROOT"/talos/nodes/*/*.yaml.j2; do
+    n="$(basename "$node" .yaml.j2)"
+    kubectl wait --for=create "node/$n" --timeout=5m
+done
+'''
