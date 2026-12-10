@@ -53,6 +53,17 @@ spec:
               - -l
               - stdout
             probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - /bin/sh
+                      - /etc/freeradius/readiness.sh
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
               liveness:
                 enabled: true
                 custom: true
@@ -110,6 +121,13 @@ spec:
             port: 1813
             protocol: UDP
     persistence:
+      readiness:
+        type: configMap
+        name: freeradius-readiness
+        globalMounts:
+          - path: /etc/freeradius/readiness.sh
+            subPath: readiness.sh
+            readOnly: true
       config-clients:
         type: configMap
         name: freeradius-config

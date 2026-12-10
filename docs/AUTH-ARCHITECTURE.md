@@ -326,6 +326,83 @@ also be configured and tested separately; publishing port 1813 is insufficient.
 The existing controller-only client entries and image-default EAP configuration
 are not a completed Authentik-backed Wi-Fi deployment.
 
+### Readiness checkpoint before collaborator access
+
+The 2026-12-10 read-only check found all 16 operator-managed applications Ready
+and all enabled native blueprints successful. Discovery, PKCE S256 and RSA
+signing-key retrieval passed for Grafana, the private canary, Kritika native,
+Autobrr, PrintStash and PDM. LiteLLM administration is a proxy consumer, not a
+native OIDC consumer to validate by that same test.
+
+The native policy engine rejected the existing nonmember, non-superuser operator
+service principal for every policy-bound application. This is a technical
+negative test, not a human login or proof of a future user's effective grants.
+The legacy `ldap` and `omada` applications have no application-policy bindings;
+the same principal passed their application-level policy check. Backend
+permissions still apply, but these are not deny-default application boundaries.
+Review existing bind users and controller role mapping before restricting those
+applications; do not break their current consumers by guessing a group.
+
+FreeRADIUS's live configuration validation and a signed localhost Access-Reject
+for a nonce nonexistent identity passed. Its readiness probe now performs that
+protocol check instead of assuming a running process is ready. The shared
+secret travels on a private file descriptor, not in command arguments or a
+written credential file. Liveness remains process-based to avoid restart loops
+during dependency trouble. A negative probe does not establish a successful
+directory login, EAP method, over-the-air access, role mapping or accounting.
+
+Do not activate new service identities yet: the default MFA stage still skips
+unenrolled users, and the unbound legacy applications need explicit authorization
+review. Preserve existing identities, local recovery and network-device settings.
+Enrollment/recovery and selected service access must pass positive and negative
+human acceptance checks before enabling collaborator accounts.
+
+### Isolated security-testing lab: proposed access boundary
+
+This is a commissioning design, not a deployed sandbox, account grant or
+authorization to scan any environment.
+
+- Use separate disposable VMs for each collaborator and separate target VMs.
+  Keep the lab off the production Kubernetes cluster and its storage/network
+  trust. A namespace, ordinary container or the pending gVisor RuntimeClass is
+  not the security boundary for potentially hostile test code.
+- Prefer a dedicated lab host. If an existing Proxmox host is selected, first
+  approve capacity, exact VM/storage IDs, an isolated bridge/VLAN and rollback.
+  Sharing a hypervisor remains a residual risk; do not present it as equivalent
+  to dedicated hardware. No host configuration or VM creation is approved by
+  this document.
+  The read-only capacity check reported four CPU cores and about 15.5GB RAM on
+  `pve02`, with about 103GB free in its local ZFS pool at that instant. That is a
+  small-lab candidate, not an unrestricted local-LLM or multi-tenant load budget;
+  capacity and existing guest obligations must be checked again before allocation.
+- Put VPN/bastion access on the trusted side. Deny lab-originated access to
+  production, management, storage, household/IoT networks and cloud metadata by
+  default for both IPv4 and IPv6. Do not provide production VLAN trunks, shared
+  host mounts, cluster credentials, appliance keys or production-capable MCP
+  connections to a guest. Outbound access needs an explicit target/package
+  allowlist, not unrestricted Internet scanning.
+- Keep lab-only principals in a separate lab identity boundary. A trusted
+  Authentik-protected entry broker can authorize access without passing its
+  production credentials into a guest. Compromise of the test directory or a
+  lab guest must not grant access to the production IdP.
+- A separate services identity can use production Authentik, with MFA and
+  recovery enrollment, but stays inactive with no groups, applications, RADIUS,
+  VPN, SSH, appliance or administrator grants until an explicit per-service
+  allowlist exists. Do not infer access from friendship or a shared email, or
+  link the two identities by email.
+- Give each person separate credentials and sessions; do not share accounts.
+  Administrative access inside an approved disposable VM does not imply
+  hypervisor, network-device or production access. Keep names, email addresses,
+  enrollment secrets and passwords out of public plaintext manifests.
+- Before enabling access, verify denied routes to production, cross-guest
+  isolation, allowed entry/target paths, resource limits, log retention,
+  snapshot/reset and revocation. Test disabling both identities and their
+  issued sessions/keys, not just hiding a portal tile.
+- Before each authorized exercise, record the owners' explicit target scope,
+  permitted methods, time window, stop contact and cleanup/retention rules.
+  Use synthetic data and separate lab-only agent/tool credentials. Account
+  access is not permission to test unrelated or production targets.
+
 ### Next controlled migration stages
 
 1. Keep the verified operator/canary and inventory actual consumers, recovery,

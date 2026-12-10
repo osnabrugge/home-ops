@@ -1,6 +1,6 @@
 # Identity & Auth Integration Matrix
 
-## Current migration status (2026-11-27)
+## Current migration status (2026-12-10)
 
 The approved target is **Authentik CE + authentik-operator for supported
 OAuth2/proxy application resources + native blueprints for the remaining
@@ -13,6 +13,14 @@ identity. Its private OIDC canary passed normal authentication/consent, PKCE,
 signed-token validation, userinfo, denied-principal policy evaluation and real
 periodic drift repair. No existing human identity or grant was migrated by those
 tests.
+
+The latest [readiness and lab-access checkpoint](./AUTH-ARCHITECTURE.md#readiness-checkpoint-before-collaborator-access)
+adds actual policy-engine denial checks and a functional localhost RADIUS
+readiness probe. It does not activate collaborator accounts or migrate the
+LLDAP/RADIUS backend. The legacy LDAP/Omada application bindings, human MFA and
+recovery checks, and explicit service allowlists remain commissioning gates.
+Sandbox-only identities must be isolated from production service identities;
+the proposed VM/network design is not yet a deployed lab.
 
 Unpackerr v1 is a new operator-managed proxy integration with a group-gated,
 internal-only, read-only insights UI. Existing human consumer cutovers still
