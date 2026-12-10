@@ -125,6 +125,22 @@ Before deploying any consumer:
   a separately verified migration is ready. Merely adding the catalog and plugin
   does not upgrade existing databases or migrate their backup format.
 
+## Repository credential ownership
+
+The shared credential definition lives with Kopiur in
+`kubernetes/apps/kopiur-system/kopiur/credentials`. Namespace roots opt into
+that component while movers run in their workload namespace. The canonical
+`kopiur` password and `truenas-s3` credentials were verified against the existing
+Secret values before consolidating the definition; this is not a key rotation.
+
+Do not enable `ClusterRepository.spec.execution.mode: Central` merely because
+the CRD accepts it. The live API currently drops `dataSourceRef` when it contains
+a namespace, even though the RBD external-provisioner enables the corresponding
+feature. The pending Talos configuration requires a separately approved rollout.
+Before removing namespace-local credentials, prove that a server-side dry run
+preserves the cross-namespace reference, verify the CSI feature gate, and complete
+a real central snapshot and restore. Keep the existing local mode until then.
+
 ## Parallel metrics validation
 
 VictoriaMetrics initially runs beside kube-prometheus-stack. Prometheus still

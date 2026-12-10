@@ -23,6 +23,8 @@ spec:
       name: kopiur-repository-secret
       namespace: kopiur-system
       key: KOPIA_PASSWORD
+  # Central execution stays gated on a separately approved control-plane rollout.
+  # Until dataSourceRef.namespace survives an API round trip, use local movers.
   maintenance:
     schedule:
       quick:

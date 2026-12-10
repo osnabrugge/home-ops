@@ -6,7 +6,7 @@ namespace: toolhive
 components:
   - ../../components/alerts
   # kopiur mover Jobs load repo creds via envFrom, which is namespace-local
-  - ../../components/kopiur/secret
+  - ../kopiur-system/kopiur/credentials
 resources:
   - ./namespace.yaml
   # Namespace root owns SOPS decryption; child namespaces have no age key.

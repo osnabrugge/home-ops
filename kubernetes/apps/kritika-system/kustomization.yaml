@@ -6,7 +6,7 @@ namespace: kritika-system
 
 components:
   - ../../components/alerts
-  - ../../components/kopiur/secret
+  - ../kopiur-system/kopiur/credentials
 
 resources:
   - ./namespace.yaml
