@@ -5,7 +5,6 @@ kind: GrafanaDashboard
 metadata:
   name: ai-operations
   annotations:
-    kustomize.toolkit.fluxcd.io/prune: disabled
     kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
   instanceSelector:

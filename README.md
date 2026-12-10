@@ -109,6 +109,11 @@ and ownership unless a migration is intentional. Cross-namespace MCP/identity
 moves, PVC ownership changes, database upgrades and Deployment-to-StatefulSet
 conversions are not mechanical refactors.
 
+For a live Grafana resource, guard pruning before transferring Flux ownership,
+then verify the original CR/dashboard UIDs, folder and content before removing
+the guard. Deleting and recreating a dashboard CR can invoke its finalizer and
+remove the shared dashboard.
+
 The existing shared database has its own `database/postgres16` app folder.
 Its historical cluster and Kustomization names stay unchanged to preserve
 consumers, storage, credentials and recovery destinations; this is not a
