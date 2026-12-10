@@ -5,9 +5,6 @@ kind: HelmRelease
 metadata:
   name: radar
 spec:
-  chartRef:
-    kind: OCIRepository
-    name: radar
   interval: 1h
   values:
     replicaCount: 1
@@ -65,3 +62,18 @@ spec:
         # it indexes the whole cluster, so it is bursty rather than steady-state.
         cpu: "1"
         memory: 2Gi
+  chart:
+    kind: OCIRepository
+    metadata:
+      annotations:
+        helm-chart-version: 1.23.1
+    spec:
+      interval: 15m
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+      ref:
+        tag: 1.23.1
+      url: oci://ocharted.homeops.ca/skyhook-io.github.io/helm-charts/radar
+      secretRef:
+        name: ocharted-pull

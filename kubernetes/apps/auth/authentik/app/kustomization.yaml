@@ -6,6 +6,5 @@ resources:
   - ../blueprints
   - ./blueprint-reconcile.yaml
   - ./externalsecret.yaml
-  - ./helmrepository.yaml
   - ./helmrelease.yaml
   - ./httproute.yaml

@@ -125,6 +125,10 @@ bootstrap-only exceptions. An inline OCI conversion must preserve the source
 contract and keep bootstrap working. CRD installation does not replace
 controller readiness dependencies.
 
+Single-consumer chart sources are inline. Authentik Operator retains its native
+HTTP Helm repository because its vendor publishes the chart there, not to OCI;
+do not add a mirror or build pipeline just to remove this small exception.
+
 Merging to `main` can roll out changes within minutes. Use coherent, validated
 commits with an inventory and rollback for ownership/storage transitions.
 Do not publish an unfinished observability replacement simply because its files

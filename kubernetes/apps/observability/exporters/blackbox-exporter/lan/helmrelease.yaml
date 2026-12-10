@@ -5,9 +5,6 @@ kind: HelmRelease
 metadata:
   name: blackbox-exporter-lan
 spec:
-  chartRef:
-    kind: OCIRepository
-    name: blackbox-exporter-lan
   interval: 1h
   values:
     fullnameOverride: blackbox-exporter-lan
@@ -61,3 +58,13 @@ spec:
           annotations:
             summary: |-
               The probe targeting {{ $labels.instance }} is currently having connectivity issues
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+      url: oci://ghcr.io/prometheus-community/charts/prometheus-blackbox-exporter
+      ref:
+        tag: 12.1.1
