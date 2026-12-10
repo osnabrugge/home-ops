@@ -95,6 +95,34 @@ spec:
         fallback: ""
         approve: false
         fixes: false
+      confidence:
+        model: free/nvidia/nemotron-3-ultra-550b-a55b:free
+        fallback: ""
+        threshold: 5
+        gate: true
+        when:
+          - name: renovate-patch-or-digest
+            expr: >-
+              pr.bot && pr.baseRef == "main" &&
+              pr.labels.exists(l, l.name in ["type/patch", "type/digest"])
+        floors:
+          high:
+            - ".github/**"
+            - ".renovaterc.json5"
+            - ".mise/**"
+            - "bootstrap/**"
+            - "infrastructure/**"
+            - "scripts/**"
+            - "talos/**"
+            - "kubernetes/components/**"
+            - "kubernetes/apps/auth/**"
+            - "kubernetes/apps/cert-manager/**"
+            - "kubernetes/apps/database/**"
+            - "kubernetes/apps/kopiur-system/**"
+            - "kubernetes/apps/kritika-system/**"
+            - "kubernetes/apps/kube-system/**"
+            - "kubernetes/apps/rook-ceph/**"
+            - "kubernetes/apps/system-upgrade/**"
       # Instance rules also cover PRs whose merge base predates repository rules.
       rules:
         - id: reviewed-head-evidence
@@ -121,7 +149,7 @@ spec:
             failure. Do not claim data loss without an evidenced mechanism. Keep
             severity and suggested fixes proportional to the verified consequence;
             an unverified replacement tag is not a ready-to-apply fix.
-      # Only embeddings run locally; confidence and paid fallbacks remain off.
+      # Only embeddings run locally; reviews and scoring stay free-only.
       comments:
         dashboard: false
       trigger:
