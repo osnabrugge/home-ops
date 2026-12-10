@@ -20,3 +20,8 @@ spec:
       value: 0.0.0.0
     - name: PROMETHEUS_MCP_STATELESS_HTTP
       value: "true"
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: prometheus-mcp
+  audit:
+    enabled: true

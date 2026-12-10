@@ -551,6 +551,49 @@ An alert queue, model gateway and resident worker are distinct deliverables.
 
 ## Infrastructure MCP access
 
+### Checking MCP operation
+
+The client-side **Running** indicator is not an end-to-end health check. Verify
+the MCP handshake, a nonempty `tools/list` catalogue, then a harmless read tool
+against the intended backend. A responding `/health` endpoint or successful tool
+discovery does not prove that the backend credentials or permissions work.
+
+The [ToolHive dashboard](https://grafana.homeops.ca/d/toolhive-mcp-gateways)
+shows per-server/gateway requests, errors, active connections, latency and tool
+calls. Select a server in **Server / Gateway**; the discovered-backend count
+applies only to virtual gateways. A quiet server can have no request series until
+it is used; check `up{namespace="toolhive"}` for scrape health instead. Most
+current client entries connect directly to individual proxies, so their calls
+do not traverse the shared virtual gateway.
+The old unmatched dashboard CR is retained suspended because its instance
+selector is immutable; `mcp-observability` owns the working dashboard. Do not
+activate both writers or add broad Grafana instance labels to revive stale CRs.
+
+Native `telemetryConfigRef` attaches the shared Prometheus configuration to each
+proxy. The PodMonitors select the actual ToolHive proxy/gateway pods and their
+named `http` port. `metricsOnTransportPort: true` retains that verified scrape
+path explicitly; no metrics route is added to the LAN/public gateway.
+Audit logging uses the deployed proxy's default metadata-only configuration:
+request and response payload logging are disabled.
+
+For example:
+
+```bash
+# Request/tool/outcome audit records and transport errors:
+kubectl -n toolhive logs deploy/grafana-mcp -c toolhive --since=15m
+# The backend server's own diagnostics:
+kubectl -n toolhive logs statefulset/grafana-mcp -c mcp --since=15m
+```
+
+These are different log streams from VS Code's connection lifecycle output.
+The existing VictoriaLogs collector retains pod logs; filter namespace `toolhive`
+and the proxy/backend pod name. Do not enable raw argument/result dumps globally:
+MCP traffic can contain API keys, private files and personal data. Protocol success
+can also carry an application error; inspect the tool result and audit outcome,
+not just HTTP status.
+
+### Appliance authentication
+
 ProxmoxMCP-Plus and TrueNAS MCP are separate, internal-only ToolHive workloads.
 They are not added to the shared virtual-MCP group until delegated backend
 authentication is configured; a private route alone is not authentication.
@@ -571,6 +614,15 @@ authentication is configured; a private route alone is not authentication.
   strict backend TLS and no host socket or Kubernetes API token. HTTP clients
   supply their own read-only TrueNAS API key. Liveness does not certify backend
   authentication; verify actual pool/share reads with the approved identity.
+  The client entry needs `Authorization: Bearer <read-only-TrueNAS-API-key>`.
+  Without it the endpoint returns `401` with `Bearer realm="truenas-mcp"`; this
+  is an API-key challenge, not a configured browser OAuth login. Store the key
+  through the client's secure credential mechanism, never in this repository.
+  Copilot's portable user configuration accepts
+  `"Authorization": "Bearer ${TRUENAS_TOKEN}"`, but the variable must exist in the
+  agent host's environment before it starts. Exporting it in a separate terminal
+  does not update a running host. This format does not support VS Code input
+  prompts or `SecretStorage`; do not substitute `${input:...}` syntax here.
 - The vendor's `truenas/truenas-mcp` now also supports read-only mode, tool
   filtering and redaction. Its research-preview stdio/binary distribution is a
   valid alternative, not inherently unsafe. The community implementation was

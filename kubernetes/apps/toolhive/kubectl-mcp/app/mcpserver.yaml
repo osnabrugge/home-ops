@@ -49,3 +49,8 @@ spec:
               value: "true"
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: kubectl-mcp
+  audit:
+    enabled: true

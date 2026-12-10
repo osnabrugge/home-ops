@@ -43,3 +43,8 @@ spec:
       memory: 384Mi
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: netbox-mcp
+  audit:
+    enabled: true

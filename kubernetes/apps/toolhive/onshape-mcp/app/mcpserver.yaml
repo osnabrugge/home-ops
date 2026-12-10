@@ -32,3 +32,8 @@ spec:
       memory: 384Mi
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: onshape-mcp
+  audit:
+    enabled: true

@@ -37,3 +37,8 @@ spec:
             - --port=8000
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: github-mcp
+  audit:
+    enabled: true

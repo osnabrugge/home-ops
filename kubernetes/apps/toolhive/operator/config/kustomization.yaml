@@ -6,6 +6,7 @@ resources:
   - ./external-auth.yaml
   - ./externalsecret.yaml
   - ./grafanadashboard.yaml
+  - ./grafanadashboard-legacy.yaml
   - ./httproutes.yaml
   - ./mcpgroup.yaml
   - ./mcptelemetry.yaml

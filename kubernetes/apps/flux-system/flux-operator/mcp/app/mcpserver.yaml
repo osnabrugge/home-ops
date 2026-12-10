@@ -34,3 +34,8 @@ spec:
                   fieldPath: metadata.namespace
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: flux-mcp
+  audit:
+    enabled: true

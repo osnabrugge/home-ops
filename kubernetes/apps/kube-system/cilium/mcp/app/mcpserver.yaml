@@ -29,3 +29,8 @@ spec:
             - --port=8000
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: cilium-mcp
+  audit:
+    enabled: true

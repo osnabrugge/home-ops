@@ -31,3 +31,8 @@ spec:
           secret:
             secretName: talos-mcp-talosconfig
             defaultMode: 0400
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: talos-mcp
+  audit:
+    enabled: true

@@ -19,3 +19,8 @@ spec:
       memory: 64Mi
     limits:
       memory: 256Mi
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: printguard-mcp
+  audit:
+    enabled: true

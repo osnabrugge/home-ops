@@ -41,3 +41,8 @@ spec:
           emptyDir: {}
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: hass-mcp
+  audit:
+    enabled: true

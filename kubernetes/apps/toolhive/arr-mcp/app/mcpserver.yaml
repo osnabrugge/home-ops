@@ -55,3 +55,8 @@ spec:
           emptyDir: {}
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: arr-mcp
+  audit:
+    enabled: true

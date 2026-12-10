@@ -37,3 +37,8 @@ spec:
       memory: 256Mi
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: brocade-mcp
+  audit:
+    enabled: true

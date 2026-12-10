@@ -45,3 +45,8 @@ spec:
             periodSeconds: 30
             timeoutSeconds: 5
             failureThreshold: 2
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: memory-mcp
+  audit:
+    enabled: true

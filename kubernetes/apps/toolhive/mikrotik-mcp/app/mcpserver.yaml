@@ -38,3 +38,8 @@ spec:
       memory: 256Mi
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: mikrotik-mcp
+  audit:
+    enabled: true

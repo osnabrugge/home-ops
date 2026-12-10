@@ -31,3 +31,8 @@ spec:
       memory: 1Gi
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: victorialogs-mcp
+  audit:
+    enabled: true

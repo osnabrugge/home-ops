@@ -7,3 +7,5 @@ metadata:
 spec:
   prometheus:
     enabled: true
+    # PodMonitors use the existing named HTTP port; no extra listener is routed.
+    metricsOnTransportPort: true

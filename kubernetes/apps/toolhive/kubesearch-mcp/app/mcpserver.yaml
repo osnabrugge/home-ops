@@ -49,3 +49,8 @@ spec:
             claimName: kubesearch
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: kubesearch-mcp
+  audit:
+    enabled: true

@@ -71,3 +71,8 @@ spec:
             secretName: proxmox-mcp-config
         - name: tmp
           emptyDir: {}
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: proxmox-mcp
+  audit:
+    enabled: true

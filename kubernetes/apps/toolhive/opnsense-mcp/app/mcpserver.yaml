@@ -36,3 +36,8 @@ spec:
       memory: 256Mi
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: opnsense-mcp
+  audit:
+    enabled: true

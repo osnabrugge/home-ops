@@ -133,3 +133,8 @@ spec:
               # ONNX embedding generation is bursty; too low a limit here is
               # what starved radar (CPUThrottlingHigh at 88%).
               memory: 2Gi
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: memory-service
+  audit:
+    enabled: true

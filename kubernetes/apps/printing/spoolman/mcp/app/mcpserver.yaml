@@ -26,3 +26,8 @@ spec:
       memory: 128Mi
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: spoolman-mcp
+  audit:
+    enabled: true

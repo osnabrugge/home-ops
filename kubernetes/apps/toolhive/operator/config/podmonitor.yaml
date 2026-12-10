@@ -29,7 +29,6 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: mcpserver
-      app.kubernetes.io/instance: grafana-mcp
   namespaceSelector:
     matchNames:
       - toolhive

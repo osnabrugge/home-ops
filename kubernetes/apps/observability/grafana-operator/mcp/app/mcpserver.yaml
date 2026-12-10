@@ -42,3 +42,5 @@ spec:
       memory: 384Mi
   groupRef:
     name: mcp-tools
+  audit:
+    enabled: true

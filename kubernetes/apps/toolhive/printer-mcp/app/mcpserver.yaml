@@ -45,3 +45,8 @@ spec:
       memory: 2Gi
   groupRef:
     name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: printer-mcp
+  audit:
+    enabled: true
