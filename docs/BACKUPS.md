@@ -113,6 +113,10 @@ Before deploying any consumer:
 - Provision the separate `cloudnative-pg` bucket on Garage and grant the
   existing `truenas-s3` key read/write access. That application key cannot
   create buckets; bucket administration needs separately authorized access.
+  This prerequisite was completed on 2026-12-10: the unchanged application
+  credentials passed an isolated PUT/GET/LIST/DELETE round trip. Garage uses
+  `us-east-1`; existing bucket grants were preserved, with no new owner or
+  bucket-creation permission. This object test is not a database recovery test.
 - Confirm the archive destination `s3://cloudnative-pg/<APP>/` and per-major
   server name `pg<CNPG_MAJOR>` belong to this cluster. Never redirect an existing
   cluster into another database's archive.
@@ -120,6 +124,20 @@ Before deploying any consumer:
 - Keep existing database names, PVCs, credentials and archive destinations until
   a separately verified migration is ready. Merely adding the catalog and plugin
   does not upgrade existing databases or migrate their backup format.
+
+## Parallel metrics validation
+
+VictoriaMetrics initially runs beside kube-prometheus-stack. Prometheus still
+owns alert delivery, exporters and Grafana dashboards; the VM converter does
+not add owner references to its converted monitoring resources. The VM release
+does not replace Alertmanager or VictoriaLogs, and creates no HTTPRoutes.
+It uses the community images without the copied enterprise downsampling option.
+
+The new `vmsingle-victoria-metrics` claim is independent of Prometheus storage.
+Its `vmsingle` Kopiur policy permits an empty first boot when no snapshot exists;
+this is not a migration or historical metrics import. The existing Prometheus
+and VictoriaLogs volumes remain the rollback sources. Compare collection,
+queries, alerts and dashboards before any cutover or decommissioning.
 
 ## History
 

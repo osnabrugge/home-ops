@@ -25,3 +25,4 @@ resources:
   - ./netbox/ks.yaml
   - ./netbox-diode/ks.yaml
   - ./victoria-logs/ks.yaml
+  - ./victoria-metrics/ks.yaml
