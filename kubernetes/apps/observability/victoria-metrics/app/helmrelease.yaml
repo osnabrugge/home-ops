@@ -174,9 +174,19 @@ spec:
                 requests:
                   storage: 1Gi
     vmalert:
-      enabled: false
+      enabled: true
+      spec:
+        extraArgs:
+          # Evaluate parity and recording rules without sending any notifications.
+          notifier.blackhole: "true"
+        ruleSelector:
+          matchExpressions:
+            - key: app.kubernetes.io/instance
+              operator: NotIn
+              values: [victoria-metrics]
     vmagent:
       spec:
+        vmAgentExternalLabelName: ""
         # On another node, vmagent keeps scraping into its queue while the vmsingle node restarts
         affinity:
           podAntiAffinity:

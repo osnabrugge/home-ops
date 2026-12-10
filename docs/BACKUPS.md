@@ -132,6 +132,10 @@ owns alert delivery, exporters and Grafana dashboards; the VM converter does
 not add owner references to its converted monitoring resources. The VM release
 does not replace Alertmanager or VictoriaLogs, and creates no HTTPRoutes.
 It uses the community images without the copied enterprise downsampling option.
+VMAlert evaluates the converted Prometheus rule set in shadow mode: its notifier
+is a black hole, not Alertmanager. Recording-rule results are written to the
+parallel metrics store for query comparison. Grafana's additional `VictoriaMetrics`
+data source is not the default and does not replace the existing data source UID.
 
 The new `vmsingle-victoria-metrics` claim is independent of Prometheus storage.
 Its `vmsingle` Kopiur policy permits an empty first boot when no snapshot exists;
