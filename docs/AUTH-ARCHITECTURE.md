@@ -187,6 +187,11 @@ is pinned to 2026.11.0, matching the Authentik 2026.11 minor. Its dedicated
 reconciliation credential is a non-superuser with no group memberships; do not
 replace it with a bootstrap or interactive-agent credential.
 
+CI checks the inline OCI chart's exact `spec.chart.spec.ref.tag` against both
+native helper CronJob images. Run `mise exec yq -- python3 scripts/check_authentik_images.py`
+after changing that pin; changing the chart delivery format must not disable the
+image-compatibility check.
+
 The operator's [editor schema](../kubernetes/apps/auth/authentik-operator/schemas/authentikapplication_v1alpha1.json)
 is derived from the installed `authentikapplications.authentik.starry.blue`
 CRD's `v1alpha1` OpenAPI schema. Refresh it when updating that API; consumer
