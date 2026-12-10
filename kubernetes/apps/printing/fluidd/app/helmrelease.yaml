@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: ghcr.io/fluidd-core/fluidd
-              tag: v1.38.1
+              tag: v1.38.2
             probes:
               liveness:
                 enabled: true
