@@ -12,9 +12,8 @@ spec:
   path: ./kubernetes/apps/ai/ollama/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: ollama
   targetNamespace: ai
   wait: true
 ---
@@ -30,9 +29,8 @@ spec:
   path: ./kubernetes/apps/ai/ollama/models
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: ollama
   targetNamespace: ai
   timeout: 15m
   wait: true

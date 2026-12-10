@@ -12,8 +12,7 @@ spec:
   path: ./kubernetes/apps/toolhive/mcp-servers/hass/mcp
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: mcp-servers
   targetNamespace: toolhive
 ---

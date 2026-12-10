@@ -23,9 +23,8 @@ spec:
       KOPIUR_PGID: "1001"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: omada-db
   targetNamespace: database
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2

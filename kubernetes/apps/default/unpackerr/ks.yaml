@@ -17,9 +17,8 @@ spec:
   path: ./kubernetes/apps/default/unpackerr/identity
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: unpackerr
   targetNamespace: auth
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -42,8 +41,7 @@ spec:
       KOPIUR_CAPACITY: 1Gi
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: unpackerr
   targetNamespace: default
   wait: false

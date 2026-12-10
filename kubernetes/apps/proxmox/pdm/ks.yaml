@@ -22,9 +22,8 @@ spec:
   path: ./kubernetes/apps/proxmox/pdm/identity
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: pdm
   targetNamespace: auth
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -40,9 +39,8 @@ spec:
   path: ./kubernetes/apps/proxmox/pdm/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: pdm
   targetNamespace: proxmox
   timeout: 10m
   wait: true

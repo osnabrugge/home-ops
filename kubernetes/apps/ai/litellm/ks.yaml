@@ -19,9 +19,8 @@ spec:
       CNPG_DATABASE: litellm
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: litellm
   targetNamespace: ai
   wait: true
 ---
@@ -47,9 +46,8 @@ spec:
   path: ./kubernetes/apps/ai/litellm/admin-identity
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: litellm
   targetNamespace: auth
   wait: true
 ---
@@ -66,9 +64,8 @@ spec:
   path: ./kubernetes/apps/ai/litellm/admin
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: litellm
   targetNamespace: ai
   wait: true
 ---
@@ -85,8 +82,7 @@ spec:
   path: ./kubernetes/apps/ai/litellm/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: litellm
   targetNamespace: ai
   wait: true

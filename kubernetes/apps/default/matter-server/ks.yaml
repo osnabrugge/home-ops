@@ -22,8 +22,7 @@ spec:
       APP: matter-server
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: matter-server
   targetNamespace: default
   wait: false

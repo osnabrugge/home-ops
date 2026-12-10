@@ -18,8 +18,7 @@ spec:
       APP: sabnzbd
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: sabnzbd
   targetNamespace: default
   wait: false

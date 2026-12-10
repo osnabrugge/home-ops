@@ -17,8 +17,7 @@ spec:
       APP: thelounge
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: thelounge
   targetNamespace: default
   wait: false

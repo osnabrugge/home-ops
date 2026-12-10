@@ -9,8 +9,7 @@ spec:
   path: ./kubernetes/apps/printing/mobileraker/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: mobileraker
   targetNamespace: printing
   wait: false

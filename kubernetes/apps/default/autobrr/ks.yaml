@@ -19,9 +19,8 @@ spec:
       APP: autobrr
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: autobrr
   targetNamespace: default
   wait: false
 ---
@@ -37,9 +36,8 @@ spec:
   path: ./kubernetes/apps/default/autobrr/identity/secrets
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: autobrr
   targetNamespace: auth
   wait: true
 ---
@@ -65,7 +63,6 @@ spec:
   path: ./kubernetes/apps/default/autobrr/identity
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: autobrr
   targetNamespace: auth

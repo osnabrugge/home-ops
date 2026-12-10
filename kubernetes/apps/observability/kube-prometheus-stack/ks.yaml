@@ -12,9 +12,8 @@ spec:
   path: ./kubernetes/apps/observability/kube-prometheus-stack/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: kube-prometheus-stack
   targetNamespace: observability
   wait: false
 ---
@@ -47,9 +46,8 @@ spec:
       AUTHENTIK_BACKEND_PORT: "9090"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: kube-prometheus-stack
   targetNamespace: auth
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -81,7 +79,6 @@ spec:
       AUTHENTIK_BACKEND_PORT: "9093"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: kube-prometheus-stack
   targetNamespace: auth

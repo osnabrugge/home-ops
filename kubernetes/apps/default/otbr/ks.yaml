@@ -15,8 +15,7 @@ spec:
       APP: otbr
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: otbr
   targetNamespace: default
   wait: false

@@ -17,8 +17,7 @@ spec:
       APP: atuin
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: atuin
   targetNamespace: default
   wait: false

@@ -23,8 +23,7 @@ spec:
       KOPIUR_PUID: "0"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: printguard
   targetNamespace: printing
   wait: false

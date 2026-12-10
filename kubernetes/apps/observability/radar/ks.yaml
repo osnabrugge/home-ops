@@ -9,9 +9,8 @@ spec:
   path: ./kubernetes/apps/observability/radar/principal
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: radar
   targetNamespace: auth
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -33,9 +32,8 @@ spec:
   path: ./kubernetes/apps/observability/radar/identity
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: radar
   targetNamespace: auth
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -50,8 +48,7 @@ spec:
   path: ./kubernetes/apps/observability/radar/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: radar
   targetNamespace: observability
   wait: true

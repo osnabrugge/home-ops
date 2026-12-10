@@ -9,8 +9,7 @@ spec:
   path: ./kubernetes/apps/printing/moonraker-fdm02/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: moonraker-fdm02
   targetNamespace: printing
   wait: false

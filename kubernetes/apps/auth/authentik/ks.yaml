@@ -17,9 +17,8 @@ spec:
   path: ./kubernetes/apps/auth/authentik/database/credentials
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: authentik
   targetNamespace: database
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -47,9 +46,8 @@ spec:
       CNPG_DATABASE: authentik
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: authentik
   targetNamespace: database
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -72,9 +70,8 @@ spec:
   path: ./kubernetes/apps/auth/authentik/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: authentik
   targetNamespace: auth
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2

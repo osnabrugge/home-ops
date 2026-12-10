@@ -9,9 +9,8 @@ spec:
   path: ./kubernetes/apps/network/netboot-xyz/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: netboot-xyz
   targetNamespace: network
   wait: true
 ---
@@ -44,7 +43,6 @@ spec:
       AUTHENTIK_BACKEND_PORT: "3000"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: netboot-xyz
   targetNamespace: auth

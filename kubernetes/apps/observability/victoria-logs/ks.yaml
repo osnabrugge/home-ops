@@ -12,9 +12,8 @@ spec:
   path: ./kubernetes/apps/observability/victoria-logs/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: victoria-logs
   targetNamespace: observability
   wait: false
 ---
@@ -30,9 +29,8 @@ spec:
   path: ./kubernetes/apps/observability/victoria-logs/collector
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: victoria-logs
   targetNamespace: observability
   wait: false
 ---
@@ -65,7 +63,6 @@ spec:
       AUTHENTIK_BACKEND_PORT: "9428"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: victoria-logs
   targetNamespace: auth

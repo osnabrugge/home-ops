@@ -15,9 +15,8 @@ spec:
   path: ./kubernetes/apps/network/omada-controller/identity
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: omada-controller
   targetNamespace: auth
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -42,7 +41,6 @@ spec:
       APP: omada-controller
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: omada-controller
   targetNamespace: network

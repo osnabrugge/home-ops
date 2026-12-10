@@ -11,8 +11,7 @@ spec:
   path: ./kubernetes/apps/ai/triage-worker/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: triage-worker
   targetNamespace: ai
   wait: true

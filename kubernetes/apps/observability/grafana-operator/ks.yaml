@@ -9,9 +9,8 @@ spec:
   path: ./kubernetes/apps/observability/grafana-operator/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: grafana-operator
   targetNamespace: observability
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
@@ -39,9 +38,8 @@ spec:
   path: ./kubernetes/apps/observability/grafana-operator/identity/secrets
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: grafana-operator
   targetNamespace: auth
   wait: true
 ---
@@ -67,9 +65,8 @@ spec:
   path: ./kubernetes/apps/observability/grafana-operator/identity
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: grafana-operator
   targetNamespace: auth
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -84,9 +81,8 @@ spec:
   # Retain paused legacy CRs: their finalizers could delete canonical dashboards.
   prune: false
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: grafana-operator
   targetNamespace: default
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -105,8 +101,7 @@ spec:
   path: ./kubernetes/apps/observability/grafana-operator/instance
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: grafana-operator
   targetNamespace: observability
   wait: false

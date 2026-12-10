@@ -18,9 +18,8 @@ spec:
   path: ./kubernetes/apps/printing/spoolman/database/credentials
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: spoolman
   targetNamespace: database
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -48,9 +47,8 @@ spec:
       CNPG_DATABASE: spoolman
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: spoolman
   targetNamespace: database
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -73,8 +71,7 @@ spec:
       APP: spoolman
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: spoolman
   targetNamespace: printing
   wait: false

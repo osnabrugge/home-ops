@@ -9,8 +9,7 @@ spec:
   path: ./kubernetes/apps/printing/pgcode/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: pgcode
   targetNamespace: printing
   wait: false

@@ -11,9 +11,8 @@ spec:
   path: ./kubernetes/apps/kritika-system/kritika/credentials
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: kritika
   targetNamespace: kritika-system
   wait: true
 ---
@@ -62,9 +61,8 @@ spec:
       KOPIUR_CAPACITY: 2Gi
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: kritika
   targetNamespace: kritika-system
   timeout: 5m
 ---
@@ -101,9 +99,8 @@ spec:
   path: ./kubernetes/apps/kritika-system/kritika/identity
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: kritika
   targetNamespace: auth
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -121,9 +118,8 @@ spec:
   path: ./kubernetes/apps/kritika-system/kritika/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: kritika
   targetNamespace: kritika-system
   wait: true
 ---
@@ -138,8 +134,7 @@ spec:
   path: ./kubernetes/apps/kritika-system/kritika/repository-policy
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: kritika
   targetNamespace: kritika-system
   wait: true

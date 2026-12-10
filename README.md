@@ -19,10 +19,11 @@ infrastructure. Three nodes are control planes and three are workers. Workloads
 and Rook-Ceph storage share the Kubernetes hardware; NAS02 provides NFS and
 NAS01 hosts the Garage S3 backup endpoint.
 
-Git is the desired configuration, not proof of the running state. In particular,
-the new Mise/Talos bootstrap and VictoriaMetrics configuration are migration
-work, not evidence that a rebuild or monitoring cutover has been completed.
-Badges show the running cluster when their endpoint is available.
+Git is the desired configuration, not proof of the running state. Bootstrap
+tooling has been validated without rebuilding the cluster. VictoriaMetrics
+collects alongside Prometheus; Alertmanager and the existing Grafana data source
+remain authoritative until migration checks pass. Badges show the running
+cluster when their endpoint is available.
 
 ## Start here
 
@@ -41,20 +42,20 @@ their own approval and tested rollback.
 
 ## Platform
 
-| Area                 | Components                                                                    |
-| -------------------- | ----------------------------------------------------------------------------- |
-| Operating system     | Talos Linux                                                                   |
-| Networking           | Cilium, BGP to the Brocade core, Envoy Gateway                                |
-| DNS and certificates | CoreDNS, OPNsense/LAN DNS, Unbound, cert-manager                              |
-| Secrets              | Azure Key Vault through External Secrets; SOPS for Flux bootstrap             |
-| Storage              | Rook-Ceph, OpenEBS local hostpath and NAS02 NFS                               |
-| Application backups  | Kopiur/Kopia to Garage S3 on NAS01                                            |
-| Databases            | CloudNativePG with database-specific backup/recovery configuration            |
-| GitOps               | Flux Operator, source-watcher and application ExternalArtifacts               |
-| Image distribution   | Spegel                                                                        |
-| External access      | Cloudflare Tunnel and explicitly published Gateway routes                     |
-| Observability        | Prometheus/Alertmanager and Grafana; VictoriaMetrics migration being prepared |
-| Dependency updates   | Renovate and GitHub Actions                                                   |
+| Area                 | Components                                                                  |
+| -------------------- | --------------------------------------------------------------------------- |
+| Operating system     | Talos Linux                                                                 |
+| Networking           | Cilium, BGP to the Brocade core, Envoy Gateway                              |
+| DNS and certificates | CoreDNS, OPNsense/LAN DNS, Unbound, cert-manager                            |
+| Secrets              | Azure Key Vault through External Secrets; SOPS for Flux bootstrap           |
+| Storage              | Rook-Ceph, OpenEBS local hostpath and NAS02 NFS                             |
+| Application backups  | Kopiur/Kopia to Garage S3 on NAS01                                          |
+| Databases            | CloudNativePG with database-specific backup/recovery configuration          |
+| GitOps               | Flux Operator, source-watcher and application ExternalArtifacts             |
+| Image distribution   | Spegel                                                                      |
+| External access      | Cloudflare Tunnel and explicitly published Gateway routes                   |
+| Observability        | Prometheus/Alertmanager and Grafana; VictoriaMetrics collecting in parallel |
+| Dependency updates   | Renovate and GitHub Actions                                                 |
 
 Container images are **not built here**. Personal image recipes belong in
 [container-images](https://github.com/osnabrugge/container-images); reusable
@@ -107,7 +108,9 @@ conversions are not mechanical refactors.
 The `flux-system/flux-system` Kustomization reconciles the application tree.
 The [Flux instance](kubernetes/apps/flux-system/flux-operator/instance/helmrelease.yaml)
 lives beside its operator. Source-watcher publishes app-scoped artifacts; the
-operator and instance consume the verified `flux-operator` ExternalArtifact.
+application Kustomizations consume their owning app's ExternalArtifact, including
+the shared components it needs. Only the root sync follows the GitRepository
+directly. The operator and instance consume the `flux-operator` ExternalArtifact.
 The former `cluster-apps` owner and Konflate deployment have been retired.
 
 Bootstrap installs the critical path:

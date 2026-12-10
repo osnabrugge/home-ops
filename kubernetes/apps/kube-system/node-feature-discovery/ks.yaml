@@ -14,9 +14,8 @@ spec:
   path: ./kubernetes/apps/kube-system/node-feature-discovery/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: node-feature-discovery
   targetNamespace: kube-system
   wait: true
 ---
@@ -32,7 +31,6 @@ spec:
   path: ./kubernetes/apps/kube-system/node-feature-discovery/rules
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: node-feature-discovery
   targetNamespace: kube-system
