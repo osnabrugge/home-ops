@@ -13,7 +13,7 @@ spec:
     ignoreFileErrors: ${KOPIUR_IGNORE_FILE_ERRORS:=false}
   mover:
     cache:
-      capacity: ${KOPIUR_CAPACITY:=5Gi}
+      capacity: ${KOPIUR_CACHE_CAPACITY:=${KOPIUR_CAPACITY:=5Gi}}
       mode: Persistent
       storageClassName: openebs-hostpath
     securityContext:

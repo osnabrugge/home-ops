@@ -141,6 +141,13 @@ Before removing namespace-local credentials, prove that a server-side dry run
 preserves the cross-namespace reference, verify the CSI feature gate, and complete
 a real central snapshot and restore. Keep the existing local mode until then.
 
+The Deployment-claim `kopiur/backup` component composes `kopiur/policy` instead of
+duplicating its policy and schedule. `KOPIUR_CACHE_CAPACITY` can separate cache
+size from the data claim's `KOPIUR_CAPACITY`; without that override, existing
+consumer settings retain their previous meaning. Repository cache budgets fit
+the smallest retained 1Gi cache: 128MiB content plus two 256MiB metadata budgets.
+This changes eviction budgets, not PVC sizes, repository retention or backup data.
+
 ## Parallel metrics validation
 
 VictoriaMetrics initially runs beside kube-prometheus-stack. Prometheus still
