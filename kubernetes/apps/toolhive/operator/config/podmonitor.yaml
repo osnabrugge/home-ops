@@ -27,8 +27,10 @@ metadata:
 spec:
   jobLabel: toolhive-name
   selector:
-    matchLabels:
-      app.kubernetes.io/name: mcpserver
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [mcpserver, mcpremoteproxy]
   namespaceSelector:
     matchNames:
       - toolhive
