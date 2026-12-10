@@ -619,7 +619,8 @@ spec:
       "version": 1
     }
   datasources:
-    - datasourceName: prometheus
+    # Bind the existing datasource UID without renaming or replacing it.
+    - datasourceName: f54c9da5-32fd-4f84-8ecc-e22e09894af7
       inputName: DS_PROMETHEUS
   folder: Operators
   instanceSelector:
