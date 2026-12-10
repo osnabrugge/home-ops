@@ -270,6 +270,8 @@ spec:
         - matchLabels:
             app.kubernetes.io/name: kritika-repository-policy
         - matchLabels:
+            app.kubernetes.io/name: kritika-automerge
+        - matchLabels:
             cnpg.io/cluster: kritika-db
       toPorts:
         - ports:

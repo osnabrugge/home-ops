@@ -12,3 +12,24 @@ spec:
   passwordSecret:
     name: kritika-db-app
   databaseRoleReclaimPolicy: retain
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: kritika-automerge
+spec:
+  cluster:
+    name: kritika-db
+  name: kritika_merge_reader
+  login: true
+  connectionLimit: 2
+  inherit: false
+  superuser: false
+  createrole: false
+  createdb: false
+  bypassrls: false
+  replication: false
+  passwordSecret:
+    name: kritika-automerge-db
+  databaseRoleReclaimPolicy: retain

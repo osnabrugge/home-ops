@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kritika-system
+resources:
+  - ./cronjob.yaml
+  - ./ciliumnetworkpolicy.yaml
+configMapGenerator:
+  - name: kritika-automerge-code
+    files:
+      - automerge.mjs
+      - package.json
+      - package-lock.json
+generatorOptions:
+  disableNameSuffixHash: true
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled

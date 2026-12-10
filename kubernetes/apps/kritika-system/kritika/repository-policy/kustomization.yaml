@@ -5,3 +5,7 @@ kind: Kustomization
 namespace: kritika-system
 resources:
   - ./job.yaml
+configMapGenerator:
+  - name: kritika-automerge-view
+    files:
+      - automerge-view.sql
