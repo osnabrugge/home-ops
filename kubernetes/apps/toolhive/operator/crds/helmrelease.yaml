@@ -5,7 +5,6 @@ kind: HelmRelease
 metadata:
   name: toolhive-operator-crds
 spec:
-  interval: 1h
   chart:
     kind: OCIRepository
     spec:
@@ -16,3 +15,4 @@ spec:
       ref:
         tag: 0.78.1
       url: oci://ghcr.io/stacklok/toolhive/toolhive-operator-crds
+  interval: 1h

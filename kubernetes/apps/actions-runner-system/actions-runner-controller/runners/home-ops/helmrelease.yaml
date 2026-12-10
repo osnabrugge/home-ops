@@ -5,6 +5,16 @@ kind: HelmRelease
 metadata:
   name: &name home-ops-runner
 spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+      url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
+      ref:
+        tag: 0.15.1
   interval: 1h
   values:
     githubConfigUrl: https://github.com/osnabrugge/home-ops
@@ -59,13 +69,3 @@ spec:
           - name: talos
             secret:
               secretName: *name
-  chart:
-    kind: OCIRepository
-    spec:
-      interval: 15m
-      layerSelector:
-        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-        operation: copy
-      url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
-      ref:
-        tag: 0.15.1
