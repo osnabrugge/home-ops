@@ -20,7 +20,7 @@ spec:
     name: cloudnative-pg-secret
   enableSuperuserAccess: true
   backup:
-    # Off-cluster logical + WAL backups to the Rook-Ceph RGW S3 store
+    # Base backups and WAL archives use the existing in-cluster Rook-Ceph RGW store
     # (bucket cnpg-postgres16, creds from the OBC-generated secret). Enables PITR.
     retentionPolicy: 30d
     barmanObjectStore:

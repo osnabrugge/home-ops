@@ -109,6 +109,11 @@ and ownership unless a migration is intentional. Cross-namespace MCP/identity
 moves, PVC ownership changes, database upgrades and Deployment-to-StatefulSet
 conversions are not mechanical refactors.
 
+The existing shared database has its own `database/postgres16` app folder.
+Its historical cluster and Kustomization names stay unchanged to preserve
+consumers, storage, credentials and recovery destinations; this is not a
+PostgreSQL upgrade.
+
 ## GitOps and bootstrap
 
 The `flux-system/flux-system` Kustomization reconciles the application tree.
