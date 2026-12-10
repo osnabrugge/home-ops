@@ -23,7 +23,7 @@ Add the `components/kopiur/backup` component to the app's `ks.yaml`. Add
 and need the repository credentials there.
 
 The schedule is **not** configurable per app: `components/kopiur/policy/snapshotschedule.yaml`
-hardcodes `cron: H * * * *`. The `H` is a per-app hash, so the 29 schedules spread
+hardcodes `cron: H * * * *`. The `H` is a per-app hash, so schedules spread
 themselves across the hour rather than all firing at :00.
 
 `postBuild.substitute` knobs, all optional:
@@ -37,6 +37,24 @@ themselves across the hour rather than all firing at :00.
 | `KOPIUR_SNAPSHOTCLASS`        | `csi-ceph-blockpool` | VolumeSnapshotClass used for staging                              |
 | `KOPIUR_PUID` / `KOPIUR_PGID` | `1000`               | Mover UID/GID — must be able to READ the source                   |
 | `KOPIUR_IGNORE_FILE_ERRORS`   | `false`              | Complete with errors instead of failing when a file is unreadable |
+
+### StatefulSet claims
+
+For a chart-owned StatefulSet claim, use `components/kopiur/statefulset` instead
+of `backup`. It creates only the policy, schedule and Restore; the chart owns the
+claim template. `KOPIUR_CLAIM` defaults to `config`, selecting
+`<claim>-<APP>-0`. Miru sets it to `data`, so its policy targets `data-miru-0`.
+The source path remains `/pvc/<APP>` independently of that PVC name.
+
+This component uses the existing `nas01` repository, UID/GID and retention
+defaults, an `openebs-hostpath` mover cache, hourly snapshots and daily quick
+verification. `KOPIUR_STAGING_ACCESSMODES` overrides the staging access mode.
+It does not replace existing Deployment PVCs or migrate their data.
+
+Before provisioning a new claim, the Restore checks for a matching snapshot.
+`onMissingSnapshot: Continue` permits an empty first boot when none exists; it
+is not proof that data has been recovered. Gate Flux readiness on the app's
+HelmRelease, not a dormant populator attached to an already-bound claim.
 
 ## Retention
 
@@ -63,11 +81,13 @@ The mover runs as uid/gid 1000 by default and must be able to read the source da
 
 ## Restore (manual)
 
-The kopiur `Restore` populator was removed from the shared component: a perpetually
-`Pending` Restore blocks Flux `wait: true` health checks on apps whose PVC already
-exists. To restore, create a `Restore` CR referencing the app's `SnapshotPolicy` and a
-target PVC, then either point the app PVC's `dataSourceRef` at it (fresh provision) or
-copy the restored data into the live PVC.
+The `backup` and `statefulset` components include a `Restore` populator for fresh
+claims. A bound PVC with an older data source does not automatically use it; do
+not recreate that PVC merely to make the dormant Restore ready.
+
+For an existing app, provision a separate restore target and verify its contents
+before an explicitly approved data cutover. Keep the original PVC and backups
+intact throughout verification.
 
 ## History
 
