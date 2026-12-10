@@ -1026,7 +1026,7 @@ verify actual protection/check requirements before relying on platform auto-merg
 ### Guarded routine merging
 
 The app-owned `kritika-automerge` CronJob checks every ten minutes and merges at
-most one PR per run. It starts with `AUTOMERGE_DRY_RUN: "true"`; enable writes
+most one PR per run. Commission with `AUTOMERGE_DRY_RUN: "true"`; enable writes
 only after the deployed reader, real eligibility decision and CI pass. Dry runs
 request a read-only GitHub installation token. Live runs request a short-lived,
 single-repository token with only contents/pull-request writes and check/status/

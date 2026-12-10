@@ -14,6 +14,7 @@ metadata:
 spec:
   schedule: "*/10 * * * *"
   concurrencyPolicy: Forbid
+  suspend: true
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 1
   jobTemplate:
@@ -75,7 +76,7 @@ spec:
               command: [node, /code/automerge.mjs]
               env:
                 - name: AUTOMERGE_DRY_RUN
-                  value: "true"
+                  value: "false"
                 - name: PGPASSWORD
                   valueFrom:
                     secretKeyRef:
