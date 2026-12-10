@@ -5,6 +5,5 @@ kind: Kustomization
 resources:
   - ./grafana.yaml
   - ./grafanadatasource.yaml
-  - ./ai-operations.yaml
   - ./mutatingadmissionpolicy.yaml
   - ./servicemonitor.yaml

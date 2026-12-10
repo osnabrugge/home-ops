@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: ai-operations
+spec:
+  dependsOn:
+    - name: grafana-instance
+      namespace: observability
+  healthChecks:
+    - apiVersion: grafana.integreatly.org/v1beta1
+      kind: GrafanaDashboard
+      name: ai-operations
+      namespace: observability
+  healthCheckExprs:
+    - apiVersion: grafana.integreatly.org/v1beta1
+      kind: GrafanaDashboard
+      current: has(status.conditions) && status.conditions.exists(c, c.type == 'DashboardSynchronized' && c.status == 'True')
+  interval: 1h
+  path: ./kubernetes/apps/ai/operations/app
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: operations
+  targetNamespace: observability

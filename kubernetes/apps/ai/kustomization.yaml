@@ -16,4 +16,5 @@ resources:
   # Memini's canonical manifests are staged; commissioning is not part of this recovery.
   # - ./memini/ks.yaml
   - ./ollama/ks.yaml
+  - ./operations/ks.yaml
   - ./triage-worker/ks.yaml
