@@ -176,9 +176,13 @@ spec:
     vmalert:
       enabled: true
       spec:
+        evaluationInterval: 30s
         extraArgs:
+          disableAlertgroupLabel: "true"
           # Evaluate parity and recording rules without sending any notifications.
           notifier.blackhole: "true"
+        # A nonempty ruleSelector otherwise limits selection to this namespace.
+        ruleNamespaceSelector: {}
         ruleSelector:
           matchExpressions:
             - key: app.kubernetes.io/instance
