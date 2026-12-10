@@ -1,4 +1,5 @@
 ---
+# yaml-language-server: $schema=../../apps/auth/authentik-operator/schemas/authentikapplication_v1alpha1.json
 apiVersion: authentik.starry.blue/v1alpha1
 kind: AuthentikApplication
 metadata:

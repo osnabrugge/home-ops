@@ -2,6 +2,7 @@
 # FreeRADIUS configuration files.
 # Secret values use FreeRADIUS 3.x environment variable expansion: $ENV{VAR_NAME}
 # The corresponding env vars are injected via freeradius-secret (envFrom in HelmRelease).
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/configmap_v1.json
 apiVersion: v1
 kind: ConfigMap
 metadata:

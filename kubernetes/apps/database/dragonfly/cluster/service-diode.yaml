@@ -1,5 +1,6 @@
 ---
 # Stable Redis endpoint for Diode services — targets only the Dragonfly master to avoid read-only replica errors.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
 apiVersion: v1
 kind: Service
 metadata:

@@ -1,6 +1,7 @@
 ---
 # Companion to vlan-crds.yaml; mirrors asn-rbac.yaml.
 # Remove together with vlan-crds.yaml once upstream ships them.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/rbac.authorization.k8s.io/clusterrole_v1.json
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -16,6 +17,7 @@ rules:
     resources: ["vlans/status", "vlanclaims/status"]
     verbs: ["get", "patch", "update"]
 ---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/rbac.authorization.k8s.io/clusterrolebinding_v1.json
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:

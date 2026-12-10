@@ -3,6 +3,7 @@
 # primary service stays ClusterIP (HTTP API on 9428, exposed via the internal
 # HTTPRoute); this service carries only the syslog ports on the dedicated VIP
 # previously owned by the fluent-bit syslog-receiver app.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
 apiVersion: v1
 kind: Service
 metadata:

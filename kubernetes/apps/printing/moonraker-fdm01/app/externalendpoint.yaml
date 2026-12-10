@@ -14,6 +14,7 @@
 #   trusted_clients:
 #     192.168.42.0/24
 # and reload Moonraker. (printguard talks to Moonraker server-side, no CORS needed.)
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
 apiVersion: v1
 kind: Service
 metadata:
@@ -26,6 +27,7 @@ spec:
       targetPort: 7125
       protocol: TCP
 ---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/discovery.k8s.io/endpointslice_v1.json
 apiVersion: discovery.k8s.io/v1
 kind: EndpointSlice
 metadata:
@@ -43,6 +45,7 @@ endpoints:
     conditions:
       ready: true
 ---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/httproute_v1.json
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -62,6 +65,7 @@ spec:
 # https://cam-fdm01.homeops.ca so the browser UIs (mainsail/fluidd), served over
 # HTTPS, can load the MJPEG stream/snapshot without the mixed-content block.
 # PrintGuard connects to the camera server-side so it never needed this.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
 apiVersion: v1
 kind: Service
 metadata:
@@ -74,6 +78,7 @@ spec:
       targetPort: 8080
       protocol: TCP
 ---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/discovery.k8s.io/endpointslice_v1.json
 apiVersion: discovery.k8s.io/v1
 kind: EndpointSlice
 metadata:
@@ -91,6 +96,7 @@ endpoints:
     conditions:
       ready: true
 ---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/httproute_v1.json
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

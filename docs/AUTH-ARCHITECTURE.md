@@ -183,9 +183,16 @@ currently excludes creating users/groups/policies and the SAML, LDAP, SCIM and
 RADIUS providers. It is useful for its supported OAuth2/proxy application scope,
 but cannot manage this complete identity design alone.
 [The deployed operator](../kubernetes/apps/auth/authentik-operator/app/helmrelease.yaml)
-is pinned to 2026.8.2, compatible with the Authentik 2026.8 minor. Its dedicated
+is pinned to 2026.11.0, matching the Authentik 2026.11 minor. Its dedicated
 reconciliation credential is a non-superuser with no group memberships; do not
 replace it with a bootstrap or interactive-agent credential.
+
+The operator's [editor schema](../kubernetes/apps/auth/authentik-operator/schemas/authentikapplication_v1alpha1.json)
+is derived from the installed `authentikapplications.authentik.starry.blue`
+CRD's `v1alpha1` OpenAPI schema. Refresh it when updating that API; consumer
+manifests reference this app-owned copy because the shared schema catalog does
+not publish this custom resource. Encrypted manifests keep their workspace
+schema association without rewriting ciphertext or introducing SOPS comments.
 
 The pinned native role importer cannot select third-party
 `guardian.view_roleobjectpermission`, and its codename-only lookup would also

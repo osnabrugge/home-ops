@@ -5,6 +5,7 @@
 # down every other controller with it, and the pod CrashLoopBackOffs.
 # Verbs mirror the chart's own rules for the six shipped kinds.
 # Remove together with l2vpn-crds.yaml once upstream ships them.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/rbac.authorization.k8s.io/clusterrole_v1.json
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -20,6 +21,7 @@ rules:
     resources: ["l2vpns/status", "l2vpnclaims/status"]
     verbs: ["get", "patch", "update"]
 ---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/rbac.authorization.k8s.io/clusterrolebinding_v1.json
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:

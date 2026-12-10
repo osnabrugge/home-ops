@@ -6,6 +6,7 @@
 # `crds: CreateReplace` cannot help: the CRDs are absent from the chart entirely.
 # Taken verbatim from netbox-operator v0.2.72 to match the chart's appVersion.
 # Remove once the chart ships them.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/apiextensions.k8s.io/customresourcedefinition_v1.json
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
@@ -225,6 +226,7 @@ spec:
       subresources:
         status: {}
 ---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/apiextensions.k8s.io/customresourcedefinition_v1.json
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:

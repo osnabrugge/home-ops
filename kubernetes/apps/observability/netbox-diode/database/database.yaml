@@ -1,6 +1,7 @@
 ---
 # Diode reconciler database — created in the existing postgres16 cluster.
 # The shared postgres16 Cluster still manages the diode role.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/database_v1.json
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
@@ -13,6 +14,7 @@ spec:
 ---
 # Hydra OAuth2 database — used by Ory Hydra backing diode-auth.
 # The shared postgres16 Cluster still manages the hydra role.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/database_v1.json
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
