@@ -94,6 +94,33 @@ For an existing app, provision a separate restore target and verify its contents
 before an explicitly approved data cutover. Keep the original PVC and backups
 intact throughout verification.
 
+## CNPG component prerequisites
+
+The reusable `components/cnpg` recipe is for explicitly provisioned app-owned
+clusters. Existing databases and the `cnpg/database` component are unchanged.
+The operator, image catalog and Barman plugin remain together under
+`kubernetes/apps/database/cloudnative-pg`, in the existing `database` namespace.
+New consumers must depend on `cloudnative-pg-catalog` and
+`cloudnative-pg-plugin` in that namespace.
+
+The default recipe recovers `<APP>-postgres` from its Barman archive. It does
+not silently fall back to an empty database. Add `cnpg/initdb` only for an
+intentional first boot; this removes the recovery configuration and the
+empty-archive-check bypass. Remove that overlay once a usable base backup exists.
+
+Before deploying any consumer:
+
+- Provision the separate `cloudnative-pg` bucket on Garage and grant the
+  existing `truenas-s3` key read/write access. That application key cannot
+  create buckets; bucket administration needs separately authorized access.
+- Confirm the archive destination `s3://cloudnative-pg/<APP>/` and per-major
+  server name `pg<CNPG_MAJOR>` belong to this cluster. Never redirect an existing
+  cluster into another database's archive.
+- Verify credentials, catalog major, capacity and restore availability.
+- Keep existing database names, PVCs, credentials and archive destinations until
+  a separately verified migration is ready. Merely adding the catalog and plugin
+  does not upgrade existing databases or migrate their backup format.
+
 ## History
 
 - **2026-10-24** — moved the existing Garage repository from
