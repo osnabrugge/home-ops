@@ -8,13 +8,9 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      interval: 15m
-      layerSelector:
-        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-        operation: copy
+      url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
       ref:
         tag: 0.15.1
-      url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
   interval: 1h
   values:
     fullnameOverride: *name

@@ -12,4 +12,3 @@ spec:
     kind: ExternalArtifact
     name: ipmi-exporter
   targetNamespace: observability
-  wait: false

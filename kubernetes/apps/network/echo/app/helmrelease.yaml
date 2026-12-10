@@ -8,13 +8,9 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      interval: 15m
-      layerSelector:
-        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-        operation: copy
+      url: oci://ghcr.io/home-operations/charts/echo
       ref:
         tag: 0.2.7
-      url: oci://ghcr.io/home-operations/charts/echo
   interval: 1h
   values:
     replicaCount: 2

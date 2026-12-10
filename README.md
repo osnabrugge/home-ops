@@ -140,6 +140,9 @@ Chart versions and values come from the application manifests, with explicit
 bootstrap-only exceptions. An inline OCI conversion must preserve the source
 contract and keep bootstrap working. CRD installation does not replace
 controller readiness dependencies.
+Omit native defaults such as `wait: false` and the standard Helm chart layer
+selector. An omitted inline source interval inherits the HelmRelease interval;
+keep an explicit polling override only when the environment needs it.
 
 Single-consumer chart sources are inline. Authentik Operator retains its native
 HTTP Helm repository because its vendor publishes the chart there, not to OCI;

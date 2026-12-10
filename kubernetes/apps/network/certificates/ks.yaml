@@ -29,4 +29,3 @@ spec:
     kind: ExternalArtifact
     name: certificates
   targetNamespace: network
-  wait: false

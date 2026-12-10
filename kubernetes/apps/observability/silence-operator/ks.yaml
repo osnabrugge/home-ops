@@ -29,4 +29,3 @@ spec:
     kind: ExternalArtifact
     name: silence-operator
   targetNamespace: observability
-  wait: false

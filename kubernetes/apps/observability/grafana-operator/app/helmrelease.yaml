@@ -8,13 +8,9 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      interval: 15m
-      layerSelector:
-        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-        operation: copy
+      url: oci://ghcr.io/grafana/helm-charts/grafana-operator
       ref:
         tag: 5.26.0
-      url: oci://ghcr.io/grafana/helm-charts/grafana-operator
   interval: 1h
   values:
     dashboard:
