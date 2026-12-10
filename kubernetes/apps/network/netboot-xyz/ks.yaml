@@ -12,7 +12,27 @@ spec:
     kind: ExternalArtifact
     name: netboot-xyz
   targetNamespace: network
-  wait: true
+  components:
+    - ../../../../components/kopiur/backup
+  dependsOn:
+    - name: kopiur-repository
+      namespace: kopiur-system
+  postBuild:
+    substitute:
+      APP: netboot-xyz
+      KOPIUR_CAPACITY: 2Gi
+      KOPIUR_CACHE_CAPACITY: 5Gi
+      KOPIUR_PUID: "0"
+      KOPIUR_PGID: "0"
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: netboot-xyz
+      namespace: network
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      name: netboot-xyz
+      namespace: network
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

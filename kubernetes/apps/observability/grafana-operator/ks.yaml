@@ -97,6 +97,8 @@ spec:
     - name: grafana-legacy-dashboards
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: kopiur-repository
+      namespace: kopiur-system
   interval: 1h
   path: ./kubernetes/apps/observability/grafana-operator/instance
   prune: true
@@ -105,3 +107,9 @@ spec:
     name: grafana-operator
   targetNamespace: observability
   wait: false
+  components:
+    - ../../../../components/kopiur/policy
+  postBuild:
+    substitute:
+      APP: grafana
+      KOPIUR_PVC: grafana-pvc

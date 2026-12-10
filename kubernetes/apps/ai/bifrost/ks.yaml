@@ -32,6 +32,8 @@ spec:
     - name: ollama
     - name: azurekv
       namespace: external-secrets
+    - name: kopiur-repository
+      namespace: kopiur-system
   interval: 1h
   path: ./kubernetes/apps/ai/bifrost/app
   prune: true
@@ -39,4 +41,23 @@ spec:
     kind: ExternalArtifact
     name: bifrost
   targetNamespace: ai
-  wait: true
+  components:
+    - ../../../../components/kopiur/backup
+  postBuild:
+    substitute:
+      APP: bifrost
+      KOPIUR_CAPACITY: 2Gi
+      KOPIUR_CACHE_CAPACITY: 5Gi
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: bifrost
+      namespace: ai
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      name: bifrost
+      namespace: ai
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: bifrost
+      namespace: ai

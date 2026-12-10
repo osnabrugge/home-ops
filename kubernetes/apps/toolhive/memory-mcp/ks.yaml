@@ -4,14 +4,15 @@ kind: Kustomization
 metadata:
   name: memory-mcp
 spec:
-  # policy, not backup: the PVC already exists without a dataSourceRef, which is
-  # immutable, so backup/pvc.yaml could never be applied over it.
+  # IfNotPresent keeps the existing claim and its immutable restore provenance.
   components:
-    - ../../../../components/kopiur/policy
+    - ../../../../components/kopiur/backup
   dependsOn:
     - name: toolhive-operator
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: kopiur-repository
+      namespace: kopiur-system
   interval: 1h
   path: ./kubernetes/apps/toolhive/memory-mcp/app
   postBuild:

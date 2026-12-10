@@ -148,6 +148,15 @@ consumer settings retain their previous meaning. Repository cache budgets fit
 the smallest retained 1Gi cache: 128MiB content plus two 256MiB metadata budgets.
 This changes eviction budgets, not PVC sizes, repository retention or backup data.
 
+Use the claim-creating helper only when the app should own its PVC. Existing
+bound claims are kept with `IfNotPresent`; their immutable restore provenance
+must not be rewritten. Grafana and Gatus use policy-only components so their
+current claim owners remain unchanged. Rebuildable model/index caches and
+application-specific stream backups can legitimately retain local PVC manifests.
+Do not add unnecessary backups or transfer a live PVC to Helm merely to remove
+a file. Health checks should gate the service and its real dependencies, not a
+dormant Restore waiting for a future claiming PVC.
+
 ## Parallel metrics validation
 
 VictoriaMetrics initially runs beside kube-prometheus-stack. Prometheus still

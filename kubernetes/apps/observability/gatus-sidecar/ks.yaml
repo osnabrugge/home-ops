@@ -13,3 +13,13 @@ spec:
     name: gatus-sidecar
   targetNamespace: observability
   wait: false
+  components:
+    - ../../../../components/kopiur/policy
+  dependsOn:
+    - name: kopiur-repository
+      namespace: kopiur-system
+  postBuild:
+    substitute:
+      APP: gatus-sidecar
+      KOPIUR_PUID: "65532"
+      KOPIUR_PGID: "65532"
