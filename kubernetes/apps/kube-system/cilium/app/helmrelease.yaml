@@ -6,9 +6,12 @@ metadata:
   name: cilium
 spec:
   suspend: false
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: cilium
+    spec:
+      url: oci://quay.io/cilium/charts/cilium
+      ref:
+        tag: 1.20.5
   interval: 1h
   values:
     autoDirectNodeRoutes: true
