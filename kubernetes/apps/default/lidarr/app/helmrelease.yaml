@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: ghcr.io/home-operations/lidarr
-              tag: 3.2.1.5196@sha256:464d5959409696ae98238aa06d04aa4b28d78908a4205a018f1e5ab0b6580f12
+              tag: 4.0.0.5292@sha256:29de9b08d77ff24e542df99e6b10a0013d29e1cfb6444826491c96bdfb6b9636
             env:
               LIDARR__APP__INSTANCENAME: Lidarr
               LIDARR__APP__THEME: dark
