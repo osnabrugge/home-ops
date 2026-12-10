@@ -9,7 +9,7 @@ resources:
   - ./cilium/ks.yaml
   - ./flux/ks.yaml
   - ./github/ks.yaml
-  - ./grafana/ks.yaml
+  - ../../observability/grafana-operator/mcp
   - ./hass/ks.yaml
   - ./kubectl/ks.yaml
   - ./kubesearch/ks.yaml

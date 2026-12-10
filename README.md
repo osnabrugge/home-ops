@@ -98,6 +98,10 @@ claims and alert rules belong with the application they describe, not with the
 operator that supplies their CRD. Shared integrations need one explicit owner,
 not duplicate resources under every consumer.
 
+App-owned MCP configuration can still deploy to `toolhive`: its namespace index
+references the application's `mcp/` Kustomization. File ownership changes must
+not implicitly move MCP services, credentials or Flux ownership between namespaces.
+
 Moving a file must preserve the rendered resource's name, namespace, references
 and ownership unless a migration is intentional. Cross-namespace MCP/identity
 moves, PVC ownership changes, database upgrades and Deployment-to-StatefulSet
