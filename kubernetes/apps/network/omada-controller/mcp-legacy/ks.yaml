@@ -1,0 +1,16 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: omada-mcp
+spec:
+  dependsOn:
+    - name: toolhive-operator
+  interval: 1h
+  path: ./kubernetes/apps/network/omada-controller/mcp-legacy/app
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: omada-controller
+    namespace: network
+  targetNamespace: toolhive

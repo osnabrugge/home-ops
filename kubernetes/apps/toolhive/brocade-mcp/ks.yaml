@@ -1,0 +1,15 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: brocade-mcp
+spec:
+  dependsOn:
+    - name: toolhive-operator
+  interval: 1h
+  path: ./kubernetes/apps/toolhive/brocade-mcp/app
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: brocade-mcp
+  targetNamespace: toolhive

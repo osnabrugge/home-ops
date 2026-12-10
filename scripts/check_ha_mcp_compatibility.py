@@ -52,7 +52,7 @@ def read_manifest(path: str) -> dict:
 
 def main() -> None:
     ha = read_manifest("kubernetes/apps/default/home-assistant/app/helmrelease.yaml")
-    mcp = read_manifest("kubernetes/apps/toolhive/mcp-servers/hass/mcp/mcpserver.yaml")
+    mcp = read_manifest("kubernetes/apps/default/home-assistant/mcp/app/mcpserver.yaml")
     image = mcp["spec"]["image"]
     ha_image = ha["spec"]["values"]["controllers"]["home-assistant"]["containers"]["app"]["image"]
     tag = ha_image["tag"]

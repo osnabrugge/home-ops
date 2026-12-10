@@ -1,0 +1,15 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: truenas-mcp
+spec:
+  dependsOn:
+    - name: toolhive-operator
+  interval: 1h
+  path: ./kubernetes/apps/toolhive/truenas-mcp/app
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: truenas-mcp
+  targetNamespace: toolhive

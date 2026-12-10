@@ -101,6 +101,8 @@ not duplicate resources under every consumer.
 App-owned MCP configuration can still deploy to `toolhive`: its namespace index
 references the application's `mcp/` Kustomization. File ownership changes must
 not implicitly move MCP services, credentials or Flux ownership between namespaces.
+Standalone MCP integrations have their own app folders rather than sharing a
+single `mcp-servers` artifact.
 
 Moving a file must preserve the rendered resource's name, namespace, references
 and ownership unless a migration is intentional. Cross-namespace MCP/identity

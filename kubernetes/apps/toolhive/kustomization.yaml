@@ -10,6 +10,30 @@ components:
 resources:
   - ./namespace.yaml
   # Namespace root owns SOPS decryption; child namespaces have no age key.
-  - ./mcp-servers/proxmox/auth.sops.yaml
+  - ./proxmox-mcp/auth.sops.yaml
   - ./operator/ks.yaml
-  - ./mcp-servers
+  - ./arr-mcp/ks.yaml
+  - ./brocade-mcp/ks.yaml
+  - ../kube-system/cilium/mcp
+  - ../flux-system/flux-operator/mcp
+  - ./github-mcp/ks.yaml
+  - ../observability/grafana-operator/mcp
+  - ../default/home-assistant/mcp
+  - ./kubectl-mcp/ks.yaml
+  - ./kubesearch-mcp/ks.yaml
+  - ./memory-mcp/ks.yaml
+  - ./memory-service/ks.yaml
+  # - ./mikrotik-mcp/ks.yaml
+  - ../observability/netbox/mcp
+  - ../network/omada-controller/mcp-legacy
+  - ../network/omada-controller/mcp
+  - ./onshape-mcp/ks.yaml
+  - ./opnsense-mcp/ks.yaml
+  - ./printer-mcp/ks.yaml
+  - ../printing/printguard/mcp
+  - ../observability/kube-prometheus-stack/mcp
+  - ./proxmox-mcp/ks.yaml
+  - ../printing/spoolman/mcp
+  - ./talos-mcp/ks.yaml
+  - ./truenas-mcp/ks.yaml
+  - ../observability/victoria-logs/mcp
