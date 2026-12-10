@@ -36,6 +36,10 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
             app.kubernetes.io/name: prometheus
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: vmagent
+            app.kubernetes.io/instance: victoria-metrics
       toPorts:
         - ports:
             - port: "8081"
@@ -283,6 +287,10 @@ spec:
             k8s:io.kubernetes.pod.namespace: observability
             app.kubernetes.io/name: prometheus
             prometheus: kube-prometheus-stack
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: vmagent
+            app.kubernetes.io/instance: victoria-metrics
       toPorts:
         - ports:
             - port: "9187"
