@@ -56,6 +56,11 @@ Before provisioning a new claim, the Restore checks for a matching snapshot.
 is not proof that data has been recovered. Gate Flux readiness on the app's
 HelmRelease, not a dormant populator attached to an already-bound claim.
 
+Miru's generated encryption key is a raw Azure Key Vault value named `miru`,
+not a JSON object. Its ExternalSecret reads that value directly; the
+`IfNotExists` PushSecret preserves the existing key. Back up the application
+data and retain this key together; do not generate a replacement during restore.
+
 ## Retention
 
 Set once in `components/kopiur/policy/snapshotpolicy.yaml` and applied to every app:
