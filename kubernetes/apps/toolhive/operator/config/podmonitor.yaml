@@ -7,14 +7,33 @@ metadata:
   labels:
     release: kube-prometheus-stack
 spec:
+  jobLabel: toolhive-name
   selector:
     matchLabels:
       app.kubernetes.io/name: virtualmcpserver
-      app.kubernetes.io/instance: mcp-gateway-internal
   namespaceSelector:
     matchNames:
-      - llm
+      - toolhive
   podMetricsEndpoints:
-    - port: "8080"
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/podmonitor_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: mcp-proxies
+spec:
+  jobLabel: toolhive-name
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mcpserver
+      app.kubernetes.io/instance: grafana-mcp
+  namespaceSelector:
+    matchNames:
+      - toolhive
+  podMetricsEndpoints:
+    - port: http
       path: /metrics
       interval: 15s

@@ -5,6 +5,9 @@ kind: MCPServer
 metadata:
   name: grafana-mcp
 spec:
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: grafana-mcp
   podTemplateSpec:
     metadata:
       annotations:
