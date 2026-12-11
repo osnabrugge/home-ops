@@ -45,11 +45,15 @@ spec:
 ```
 
 When folding an existing source into its HelmRelease, retain its digest,
-authentication, layer selector and polling settings. Check all consumers before
-removing the standalone source and its Kustomize resource entry. The generated
-source becomes helm-controller-owned; this is a source ownership transition,
-not a chart upgrade. Keep shared or bootstrap sources separate until their
-ownership and bootstrap dependencies have been verified.
+authentication, polling settings and any non-default layer selection. Native OCI
+templates already select the Helm chart layer with the `copy` operation; omit
+that redundant `layerSelector` block. Removing it must leave the generated
+source's effective configuration unchanged, including its polling interval.
+Check all consumers before removing the standalone source and its Kustomize
+resource entry. The generated source becomes helm-controller-owned; this is a
+source ownership transition, not a chart upgrade. Keep shared or bootstrap
+sources separate until their ownership and bootstrap dependencies have been
+verified.
 
 Compare effective chart/source configuration and rendered resource identities
 before applying. Do not mix this cleanup with a Kubernetes upgrade, namespace
