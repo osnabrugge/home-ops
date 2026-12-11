@@ -1630,7 +1630,13 @@ those peers to access Hydra's administrative port.
 the Prometheus node while
 [cilium/cilium#47913](https://github.com/cilium/cilium/issues/47913) is unresolved.
 Its required hostname anti-affinity makes the earlier stateless reschedule
-durable; this is containment, not a repaired upstream datapath. Keep netkit,
+durable; this is containment, not a repaired upstream datapath. The Kritika
+merge guard likewise must not share a host with `observability/gatus-sidecar`.
+On the Gatus node, credential-free guard-policy probes reached the Pod IP but
+timed out through its Service VIP; the same probes reached both paths from
+another node. The guard therefore uses required cross-namespace hostname
+anti-affinity for Gatus, without widening policy or bypassing its health gate.
+Keep netkit,
 endpoint routes and `socketLB.hostNamespaceOnly: true` unchanged. A local
 HTTP/ingress canary passed with full pod socket LB, but the global change lost
 Ceph monitor quorum and was rolled back; all three monitors and clean PGs
