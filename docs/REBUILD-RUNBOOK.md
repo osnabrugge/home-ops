@@ -1,26 +1,37 @@
 # Talos Control-Plane Rebuild Runbook
 
-> **Scope:** Rebuild a 3-node Talos control plane from scratch.
-> **Versions:** follow the [Talos target](../kubernetes/apps/system-upgrade/tuppr/upgrades/talosupgrade.yaml) and [Kubernetes target](../kubernetes/apps/system-upgrade/tuppr/upgrades/kubernetesupgrade.yaml). **Secrets:** Azure Key Vault (`keyvault-kube/talos`).
+> **Scope:** An explicitly approved Talos/Kubernetes rebuild. The full bootstrap
+> targets every declared control-plane and worker node, not just three controllers.
+> It is not a routine upgrade or a procedure for recovering surviving etcd data.
+> **Versions:** follow the [Talos target](../kubernetes/apps/system-upgrade/tuppr/upgrades/talosupgrade.yaml) and [Kubernetes target](../kubernetes/apps/system-upgrade/tuppr/upgrades/kubernetesupgrade.yaml).
+> **Identity:** preserve the original native bundle in `keyvault-kube/talos-secrets`.
 
 ---
 
 ## Quick path (automated)
 
-```bash
-# Full rebuild — runs preflight → render → apply → bootstrap → verify
-just talos rebuild
+Start with non-destructive validation:
+
+```sh
+mise -C talos tasks validate
+mise -C bootstrap tasks validate
+mise run //talos:validate
 ```
 
-Or step-by-step:
+Only after the recovery scope, original credentials, backups and rollback have
+been verified and the rebuild is approved:
 
-```bash
-just talos preflight   # Check tools, AKV, node reachability
-just talos render       # Render + validate configs to talos/rendered/
-just talos apply        # Apply configs to maintenance-mode nodes
-just talos bootstrap    # Bootstrap etcd + K8s, fetch kubeconfig
-just talos verify       # Health checks
+```sh
+mise run //bootstrap:cluster
 ```
+
+The sequence is `nodes -> k8s -> kubeconfig --direct -> base -> apps -> kubeconfig`.
+It applies every template under `talos/nodes/*/`, bootstraps the first configured
+controller and installs the critical-path platform before handing over to Flux.
+Use the [bootstrap guide](../bootstrap/README.md#bootstrap-stages) for the actual
+stage contract and the [Talos guide](../talos/README.md) for node operations.
+The removed `just talos rebuild/preflight/render/apply/bootstrap/verify` recipes
+are not an alternative recovery interface.
 
 ---
 
@@ -80,15 +91,11 @@ restore protection to clear this dependency gate.
 
 ### Prerequisites
 
-| Tool            | Required version |
-| --------------- | ---------------- |
-| `talosctl`      | v1.13.x          |
-| `minijinja-cli` | any              |
-| `yq`            | v4.x (mikefarah) |
-| `jq`            | 1.6+             |
-| `az`            | 2.x (logged in)  |
-| `gum`           | any              |
-| `kubectl`       | v1.36.x          |
+Use the [pinned tools](../.mise/config.toml) and the complete
+[bootstrap prerequisites](../bootstrap/README.md#prerequisites), including Azure
+access, compatible Talos document schemas, direct node access and recoverable
+application/database backups. Tool discovery is not proof that those
+prerequisites have been commissioned.
 
 ### Node inventory
 
@@ -103,231 +110,115 @@ restore protection to clear this dependency gate.
 
 ---
 
-### Step 0: Wipe CP nodes (DESTRUCTIVE)
+### Step 1: Establish the recovery boundary
 
-> **Only needed if nodes are running a previous Talos install. Skip if nodes are already in maintenance from ISO boot.**
+Verify the state of surviving controllers and etcd, original credentials,
+application/database backups and storage ownership before choosing a rebuild.
+Do not wipe all controllers, reset storage or regenerate credentials to get past
+a failed apply. Recovery of surviving etcd data needs its own approved plan.
 
-```bash
-just talos wipe-cp
+For deliberately unconfigured machines, use the approved installer or
+[PXE procedure](NETBOOT-PXE.md), then verify the node's Talos API is reachable on
+port 50000 and its declared interfaces/bond match the actual hardware. A
+configured node requiring a certificate is not an instruction to reset it.
+
+### Step 2: Validate the declared configuration
+
+```sh
+mise run //talos:validate
 ```
 
-This runs `talosctl reset --graceful=false --wipe-mode=all --reboot` on all 3 CP nodes.
+This validates every control-plane and worker template with disposable
+credentials and a dummy NUT password. It neither contacts Key Vault nor changes
+the running cluster. It does not certify backup availability, disk selection,
+physical networking or an application's recovery procedure.
 
-After wipe, nodes **must** be booted from Talos ISO (USB or PXE). They will enter maintenance mode on port 50000.
+The actual layers are `cluster.yaml.j2`, the role patch and
+`nodes/<role>/<node>.yaml.j2`; there is no batch `talos/rendered/` output contract.
 
-#### PXE boot (recommended)
+### Step 3: Verify the original identity and preview privately
 
-If **netboot.xyz** is deployed (see `kubernetes/apps/network/netboot-xyz/` and [docs/NETBOOT-PXE.md](NETBOOT-PXE.md)),
-nodes will network-boot automatically after the wipe reboot, as long as:
+The rendering task reads the original native Talos bundle from
+`keyvault-kube/talos-secrets` and separately reads the NUT password from
+`network-ups-tools`. Its output contains credentials. Keep it out of terminal
+logs, commits and chat.
 
-1. The node's UEFI/firmware is set to PXE boot on the first boot attempt
-2. dnsmasq on fw01 is configured with the boot options (see [docs/NETBOOT-PXE.md](NETBOOT-PXE.md))
-3. The netboot.xyz LoadBalancer service is reachable at `192.168.69.131`
+For an already-configured node, inspect a private before/after comparison and
+an authenticated dry run, for example:
 
-Select **Talos Linux** from the netboot.xyz menu, then wait for maintenance mode.
-For SecureBoot-enabled nodes, use the Talos Image Factory URL for a signed image.
-
-**Checkpoint:** Wait until all 3 nodes respond on port 50000:
-
-```bash
-for ip in 192.168.42.51 192.168.42.52 192.168.42.53; do
-  echo -n "$ip: " && timeout 3 bash -c "echo >/dev/tcp/$ip/50000" 2>/dev/null && echo "READY" || echo "NOT READY"
-done
+```sh
+mise run //talos:render-config k8s01 |
+  talosctl -n k8s01 apply-config --file /dev/stdin --dry-run
 ```
 
-**Expected:** All three show `READY`.
+Unlike the disposable validation task, this render reads live secrets and may
+resolve the schematic through Image Factory. A successful dry run is not
+permission to apply or reboot. Never use `--insecure` to bypass a configured
+node's trust requirements.
 
-**If a node shows NOT READY:**
+If the local client configuration must be recovered, first verify the stored
+bundle and preserve a private backup of the existing client file.
+`mise run //talos:gen-talosconfig` replaces the repository's `TALOSCONFIG`; it
+does not rotate the cluster identity.
 
-- Check physical machine is powered on
-- Check it has booted from a Talos ISO (not from empty disk)
-- Check network cable / LACP bond / DHCP lease on 192.168.42.0/24
-- The bond uses 802.3ad (LACP) — both NICs must be connected to a switch with LACP configured
+### Step 4: Bootstrap only the approved target cluster
 
----
-
-### Step 1: Preflight
-
-```bash
-just talos preflight
+```sh
+mise run //bootstrap:cluster
 ```
 
-**Expected output:** All checks show `OK`. If any show `FAIL`, fix the issue and re-run.
+Read the [stage definitions](../bootstrap/mise.toml) and
+[bootstrap guide](../bootstrap/README.md#bootstrap-stages) before confirming.
+The inventory comes from all declared node templates, not the default node
+selection in a local `talosconfig`.
 
-Checks performed:
+The orchestration applies node configurations, bootstraps the first configured
+controller, fetches a direct-controller kubeconfig, waits for API/node
+registration, installs the bootstrap Secrets/CRDs and critical-path charts,
+then fetches the final kubeconfig. Workers are included in the node stage and
+join when the control plane becomes available; they do not get a separate etcd
+bootstrap.
 
-- Required CLI tools present
-- `az` CLI logged in
-- AKV `keyvault-kube/talos` secret accessible (14 JSON keys)
-- All CP nodes reachable on maintenance port 50000
-- Render pipeline produces valid multi-doc YAML
+The API readiness checks use control-plane endpoints. Do not send initial
+Kubernetes requests to a worker or depend on the Cilium VIP before Cilium is
+available. The native bootstrap task handles `AlreadyExists`; it does not use a
+local `.private/bootstrap.done` marker.
 
----
+### Step 5: Verify the resulting platform before restoring applications
 
-### Step 2: Render configs
-
-```bash
-just talos render
+```sh
+kubectl get nodes
+kubectl get kustomizations -A
+kubectl get helmreleases -A
+talosctl -n k8s01 etcd members
 ```
 
-**Expected output:**
+Verify all three control-plane/etcd members and all declared nodes, then the
+secrets provider, storage, ingress and application-specific recovery gates.
+CNI readiness and node registration are different checks; a task completing
+does not make data or application recovery complete.
 
-```
-Rendering k8s01 → .../talos/rendered/k8s01.yaml
-.../talos/rendered/k8s01.yaml is valid for metal mode
-  hostname=k8s01 type=controlplane endpoint=https://192.168.42.51:6443
-(repeat for k8s02, k8s03)
-All configs rendered and validated in .../talos/rendered/
-```
+The canonical Kubernetes endpoint is `https://k8s.in.homeops.ca:6443`.
+Check its DNS/VIP, certificate SANs and the generated kubeconfig before leaving
+direct-controller access. There is no separate legacy bootstrap-endpoint patch
+to remove as part of this native workflow.
 
-**Key facts about what this does:**
+For an approved change to an existing node, use its individual Talos task after
+the private preview rather than rerunning full bootstrap:
 
-1. Renders `machineconfig.yaml.j2` with `minijinja-cli`
-2. Pipes through `akv-inject.sh` to replace all `azkv://keyvault-kube/talos#...` placeholders with real secrets (from AKV or local files if `AKV_LOCAL_DIR` is set)
-3. Applies node-specific patch from `talos/nodes/<node>.yaml.j2` (hostname, MACs, type)
-4. Applies bootstrap endpoint patch: `controlPlane.endpoint = https://192.168.42.51:6443` + IP-based certSANs
-5. **Post-render guardrails:** Fails if any `azkv://` remains unresolved, if orphan suffix artifacts exist, or if critical secrets are empty
-6. Validates with `talosctl validate --mode metal`
-
-**Output:** `talos/rendered/{k8s01,k8s02,k8s03}.yaml` — these contain secrets and are gitignored.
-
-**Checkpoint:** Verify no unresolved placeholders:
-
-```bash
-grep "azkv://" talos/rendered/*.yaml && echo "FAIL" || echo "OK: all secrets resolved"
+```sh
+mise run //talos:apply-node k8s01
 ```
 
----
-
-### Step 3: Apply configs
-
-```bash
-just talos apply
-```
-
-This applies each rendered YAML to its respective node using:
-
-```
-talosctl apply-config --nodes <ip> --endpoints <ip> --insecure --file talos/rendered/<node>.yaml
-```
-
-After each apply, it waits for the node to leave maintenance and start apid (up to ~5 minutes).
-
-**Expected output per node:**
-
-```
-Applying config to k8s01 (192.168.42.51) ...
-  Config applied to k8s01
-  Waiting for k8s01 to process config and start services...
-  OK: k8s01 (192.168.42.51) is running and apid is responding
-```
-
-**If a node times out:**
-
-- The recipe automatically collects `talosctl logs machined` and stops
-- Common causes: wrong disk selector (no matching disk), broken bond (LACP not negotiated), bad secrets
-
----
-
-### Step 4: Bootstrap
-
-```bash
-just talos bootstrap
-```
-
-This runs `talosctl bootstrap` on k8s01 (192.168.42.51) — the first CP node.
-
-**Bootstrap must run exactly once.** The recipe:
-
-- Checks for `.private/bootstrap.done` marker — warns if bootstrap already ran
-- Handles "AlreadyExists" safely (idempotent)
-- Uses `--insecure` (no dependency on stale talosconfig)
-- Writes `.private/bootstrap.done` on success
-
-After bootstrap succeeds, it fetches kubeconfig and sets the server to the bootstrap IP.
-
-**Expected output:**
-
-```
-Bootstrapping Kubernetes on 192.168.42.51...
-  Bootstrap command accepted
-Bootstrap initiated. Waiting for Kubernetes API...
-  kubeconfig written to .../kubeconfig
-  kubeconfig cluster server set to https://192.168.42.51:6443
-```
-
----
-
-### Step 5: Verify
-
-```bash
-just talos verify
-```
-
-**Expected output:**
-
-```
-── Cluster health checks ──
-
-Nodes:
-NAME    STATUS   ROLES           AGE   VERSION   INTERNAL-IP      ...
-k8s01   Ready    control-plane   ...   v1.36.0   192.168.42.51    ...
-k8s02   Ready    control-plane   ...   v1.36.0   192.168.42.52    ...
-k8s03   Ready    control-plane   ...   v1.36.0   192.168.42.53    ...
-
-Etcd members:
-(3 members listed)
-
-Talos services:
-(all services Running or Finished on all nodes)
-```
-
-**If nodes are NotReady:** This is expected initially — they need a CNI (Cilium). The Flux bootstrap will handle that.
-
----
-
-### Step 6: (Post-bootstrap) Add workers
-
-Workers can only join after the control plane is healthy.
-
-```bash
-# Render and apply worker configs individually:
-just talos render-config k8s04 > talos/rendered/k8s04.yaml
-talosctl apply-config --nodes 192.168.42.54 --endpoints 192.168.42.54 --insecure --file talos/rendered/k8s04.yaml
-# Repeat for k8s05, k8s06
-```
-
-Workers do NOT need `talosctl bootstrap` — they join automatically via the cluster discovery service.
-
----
-
-### Step 7: (Post-bootstrap) Switch to DNS endpoint
-
-After the control plane is stable and Cilium/DNS is running:
-
-1. Ensure `k8s.in.homeops.ca` resolves to a VIP or load-balancer IP
-2. Re-render configs without the bootstrap endpoint patch
-3. Apply updated configs: `just talos apply-node k8s01` (repeat for each node)
+That is an apply, not a read-only check. Roll out and verify one controlled
+change at a time; reboot/reset, storage and host-network changes retain their
+separate approval requirements.
 
 ---
 
 ## Secrets management
 
-### Architecture
-
-```
-machineconfig.yaml.j2
-  └─ contains azkv://keyvault-kube/talos#KEY_NAME placeholders
-  └─ rendered by minijinja-cli
-  └─ piped through scripts/akv-inject.sh
-      └─ Mode A (AKV, default): az keyvault secret show
-      └─ Mode B (Local): reads from $AKV_LOCAL_DIR/<vault>/<name>.json
-      └─ the "talos" secret is a single JSON blob with 14 keys
-      └─ each azkv://keyvault-kube/talos#KEY_NAME is replaced with the value of that JSON key
-      └─ Uses bash ${//} literal replacement (safe with newlines, /, &, $, etc.)
-```
-
-### Mise native-bundle tasks
+### Native bundle and placeholder injection are different paths
 
 The Mise tasks use a separate `keyvault-kube/talos-secrets` object containing
 the native Talos YAML secrets bundle, not the legacy flat `talos` JSON object.
@@ -353,49 +244,18 @@ Both the External Secrets
 Azure credentials and Cloudflare tunnel ID retain their existing `azkv://`
 placeholders; do not apply those placeholders as literal Secret values.
 
-Bootstrap, Talos and infrastructure Just recipes now forward to their Mise
-implementations, including native confirmation prompts. Publishing Talos
-templates does not apply machine configuration or install new extensions.
+The retained Talos/bootstrap/infrastructure Just entrypoints cover only their
+declared compatibility wrappers and preserve native confirmation prompts.
+Removed rebuild/export/rotation recipes have not been recreated. Publishing
+Talos templates does not apply machine configuration or install extensions.
 
-### Two supported legacy injection modes
+`AKV_LOCAL_DIR` is an input to the legacy `azkv://` placeholder injector. It
+does **not** make the current `talos:secrets` or NUT reads offline: those tasks
+call Azure directly. Do not promise air-gapped recovery by setting that variable.
+Prepare and verify a separately approved private offline recovery procedure
+before an outage; the removed `export-secrets` recipe is not such a procedure.
 
-#### Mode A: AKV (default)
-
-Normal operations — secrets fetched live from Azure Key Vault.
-
-```bash
-# Prerequisites: az login
-just talos preflight
-just talos render
-```
-
-#### Mode B: Local bootstrap
-
-For when AKV is unreachable, air-gapped recovery, or 3am emergencies.
-
-```bash
-# Step 1: Export secrets (when AKV IS accessible — do this in advance)
-just talos export-secrets
-# Creates .private/secrets/keyvault-kube/{talos,azurekv,cloudflare}.json
-
-# Step 2: Use local mode (no 'az' calls at all)
-export AKV_LOCAL_DIR=.private/secrets
-just talos render
-# All azkv:// placeholders resolved from local files
-```
-
-**When to use which mode:**
-
-| Scenario                 | Mode                                            |
-| ------------------------ | ----------------------------------------------- |
-| Normal rebuild           | AKV (default)                                   |
-| AKV outage / no internet | Local (`export AKV_LOCAL_DIR=.private/secrets`) |
-| CI/CD pipeline           | AKV (service principal)                         |
-| 3am panic rebuild        | Local (if pre-exported)                         |
-
-**Important:** Local secret files are in `.private/` which is gitignored. They must be pre-populated with `just talos export-secrets` while AKV is accessible.
-
-### Required AKV keys (14 total)
+### Legacy JSON properties (import reference only)
 
 | Key                                 | Description                  |
 | ----------------------------------- | ---------------------------- |
@@ -414,13 +274,13 @@ just talos render
 | `CLUSTER_SECRETBOXENCRYPTIONSECRET` | Secretbox encryption secret  |
 | `CLUSTER_SERVICEACCOUNT_KEY`        | Service account key          |
 
-### Rotating secrets
+### Replacing a bundle is not a credential-rotation procedure
 
-```bash
-just talos rotate-secrets
-```
-
-This generates a new secrets bundle with `talosctl gen secrets`, converts it to the AKV JSON format, and uploads it. After rotation, re-render and re-apply configs.
+Do not generate replacement CAs or overwrite the native bundle to troubleshoot
+an authentication failure. `bootstrap:gen-secrets` is an intentional new-cluster
+identity operation, not a repair for the existing cluster. Compare the original
+trusted bundle and applied configuration privately, then use an approved
+Talos-specific recovery or credential-rotation plan if a real mismatch is found.
 
 ---
 
@@ -429,26 +289,30 @@ This generates a new secrets bundle with `talosctl gen secrets`, converts it to 
 ### Node stuck in maintenance after apply
 
 ```bash
-# Check if config was received (--insecure works pre- and post-bootstrap)
-talosctl dmesg --nodes <ip> --endpoints <ip> --insecure 2>&1 | tail -30
-talosctl logs machined --nodes <ip> --endpoints <ip> --insecure 2>&1 | tail -50
-talosctl logs installer --nodes <ip> --endpoints <ip> --insecure 2>&1 | tail -30
-talosctl get addresses --nodes <ip> --endpoints <ip> --insecure 2>&1
+# Only for a node actually in unauthenticated maintenance mode:
+talosctl dmesg --nodes <ip> --endpoints <ip> --insecure
+talosctl logs machined --nodes <ip> --endpoints <ip> --insecure
+talosctl logs installer --nodes <ip> --endpoints <ip> --insecure
+talosctl get addresses --nodes <ip> --endpoints <ip> --insecure
 ```
 
-The `just talos apply` recipe automatically collects these logs on timeout.
+For a configured node, use the trusted client configuration without
+`--insecure`. The native apply task does not promise automatic log collection;
+inspect the reported failure before retrying.
 
 ### etcd won't form
 
 ```bash
-talosctl etcd members --nodes 192.168.42.51 --endpoints 192.168.42.51 --insecure
-talosctl logs etcd --nodes 192.168.42.51 --endpoints 192.168.42.51 --insecure 2>&1 | tail -30
+talosctl -n k8s01 etcd members
+talosctl -n k8s01 logs etcd
 ```
 
 ### apiserver auth loops
 
-Past symptom: `Authorization error user=apiserver-kubelet-client ... resource=nodes subresource=pods`
-Root cause: stale/mismatched secrets. Fix: `just talos rotate-secrets && just talos render && just talos apply`
+Past symptom: `Authorization error user=apiserver-kubelet-client ... resource=nodes subresource=pods`.
+Check the original accepted CA, issued credentials and applied configuration.
+Do not replace the secrets bundle or mass-apply machine configurations as an
+automatic response to this message.
 
 ### kubeprism unhealthy / kubelet EOF to 127.0.0.1:7445
 
@@ -456,24 +320,18 @@ Usually resolves once all etcd members are healthy and apiserver is fully starte
 
 ### "wrong" NIC in bond
 
-Cross-check MACs against `talos/nodes/<node>.yaml.j2`:
+Cross-check the declared node template under `talos/nodes/controlplane/` or
+`talos/nodes/workers/`, the rendered network documents and physical NIC/NetBox
+inventory. Use read-only `talosctl -n k8s01 get links` for the actual link state.
+The removed `talos/nodes/<node>.yaml.j2` path and old
+`machine.network.interfaces` query are not the current source layout.
 
-```bash
-yq '.machine.network.interfaces[0].bond.deviceSelectors[].hardwareAddr' talos/nodes/k8s01.yaml.j2
-```
+### Bootstrap reports AlreadyExists
 
-Compare with physical NIC labels or NetBox inventory.
-
-### Bootstrap marker prevents re-bootstrap
-
-If `just talos bootstrap` shows the marker warning and you're sure you want to re-bootstrap:
-
-```bash
-rm .private/bootstrap.done
-just talos bootstrap
-```
-
-The `just talos wipe-cp` recipe automatically removes the marker.
+The native Kubernetes bootstrap stage recognizes `AlreadyExists`. Inspect the
+surviving etcd/control-plane state before deciding what recovery is needed.
+There is no native bootstrap marker to delete, and deleting a local file does
+not authorize resetting or reinitializing the cluster.
 
 ### Zigbee / Multus IoT network attached but unreachable
 
@@ -1203,7 +1061,7 @@ talosctl --nodes 192.168.42.51 --endpoints 192.168.42.51 get addresses | grep -E
 If sub-interfaces are missing after applying config, re-render and re-apply:
 
 ```bash
-just talos render-config k8s01 | talosctl apply-config --nodes 192.168.42.51 --file /dev/stdin
+mise run //talos:render-config k8s01 | talosctl apply-config --nodes 192.168.42.51 --file /dev/stdin
 ```
 
 ### NVMe-backed OSD reports zero capacity or no BlueStore label
@@ -1873,18 +1731,14 @@ both `shareLimitAction` and `shareLimitsMode` as well as the numeric limits.
 
 ## Post-bootstrap: GitOps restoration
 
-After `just talos rebuild` succeeds, the cluster has K8s running but no CNI, storage, or apps.
-The bootstrap helmfile handles the critical-path installation automatically.
+The native full bootstrap already includes CNI and the critical-path charts.
+Do not rerun bootstrap just because a later application is waiting for storage,
+secrets or a recovery decision.
 
 ### Phase 1: Platform foundation (automatic via bootstrap helmfile)
 
-Run the full bootstrap orchestration:
-
-```bash
-just bootstrap
-```
-
-This executes in order:
+The `mise run //bootstrap:cluster` workflow reaches the Helmfile apps stage after
+the node, Kubernetes, direct kubeconfig and base-manifest stages. It installs:
 
 1. **Cilium** (CNI + BGP + LoadBalancer) — nodes become Ready
 2. **CoreDNS** — cluster DNS
@@ -1897,7 +1751,8 @@ This executes in order:
 
 ### Phase 2: Platform services (Flux-managed, auto-reconcile)
 
-These will reconcile within ~10-20 minutes after Flux starts:
+Flux then reconciles the remaining platform services. Readiness depends on
+their actual dependencies and retained data, not a fixed recovery deadline:
 
 - **Rook-Ceph** — Distributed storage (OSD formation takes ~5-10 min)
 - **OpenEBS LocalPV** — Local hostpath storage
@@ -1910,21 +1765,21 @@ These will reconcile within ~10-20 minutes after Flux starts:
 
 ### Phase 3: Applications (Flux-managed, auto-reconcile)
 
-Once storage + secrets are healthy, all apps in `kubernetes/apps/default/` reconcile:
+Applications across the namespace indexes can reconcile once their declared
+storage and secrets dependencies are ready. Verify each application's existing
+PVC, backup backend and restoration requirements; a healthy HelmRelease does
+not prove its data is restored.
 
-- PVC data may need VolSync restore for persistent apps
-- Apps will start in degraded state until PVCs are restored
-
-**VolSync restore:** For each app with prior backup data:
-
-```bash
-just kube snapshot <app>  # Trigger restore from Kopia
-```
+Use the [backup/recovery contract](BACKUPS.md) and the owning app's actual
+Kopiur/legacy resources. Triggering a snapshot creates a backup, not a restore.
+Do not delete/recreate a PVC or force a stateful release to satisfy a dependency
+gate. Database recovery and applications retaining legacy volume ownership
+require their own approved recovery plans.
 
 ### Known blockers to verify before bootstrap
 
 1. **Brocade BGP:** Cilium peers with `192.168.42.4` (ASN 64513). Verify BGP daemon is running with neighbors for `.42.51-.56`. Without this, LoadBalancer IPs (192.168.69.0/24) won't be reachable.
-2. **NAS availability:** `nas02.in.homeops.ca` must be online with NFS exports for Kopia backups and NFS mounts.
+2. **Storage/backup availability:** Verify NAS02 for its existing NFS consumers and NAS01 Garage for Kopiur's object store, plus the relevant database backups. Do not infer one backend's health from the other.
 3. **AKV secrets:** All ExternalSecrets depend on the `azurekv` ClusterSecretStore. Verify AKV credentials haven't expired.
 4. **Cloudflare Tunnel:** Check tunnel status in Cloudflare dashboard — auth tokens in AKV may need refresh.
 

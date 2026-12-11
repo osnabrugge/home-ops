@@ -1,5 +1,5 @@
 ---
-applyTo: https://github.com/osnabrugge/home-ops
+applyTo: "**"
 description: >-
     Default route instructions for all agents operating on this repository.
     These instructions apply when no task-specific or user-provided instructions
@@ -29,15 +29,38 @@ description: >-
 
 ## 1. Mandatory Completion Protocol
 
-**You are NOT done until you have completed ALL of the following steps.** Do not signal task completion, summarize, or stop executing until every item is checked off.
+Complete the requested scope and verify its actual outcome. Distinguish:
+
+- **Patch/PR preparation:** inspect sources, edit the scoped worktree and run
+  local tests/renders. Production credentials, cluster access, a commit, a push
+  or a new PR are not implicit prerequisites for delivering a tested patch.
+- **Authorized publication:** commit/push only to the repository and branch
+  authorized by the task. Get approval of concise draft content and disclose
+  AI authorship before opening any issue or PR.
+- **Authorized deployment:** verify reconciliation and live behaviour only
+  after a permitted production change. Publication does not authorize Talos
+  apply/reset, host changes, storage destruction or new external exposure.
+
+A runtime denial remains binding. Do not retry, repackage or bypass the denied
+effect. Finish genuinely independent work, preserve the patch and return one
+precise blocker report. Do not repeatedly submit an unchanged blocked objective
+for completion verification or claim that publication/deployment succeeded.
 
 ### 1.1 Validate Your Changes
 
-- After EVERY file edit, run the relevant reconciliation or build command to confirm the change took effect.
-- After EVERY Kubernetes manifest change: `flux reconcile` the relevant Kustomization and verify pod/service status.
-- After EVERY Talos config change: `talosctl apply-config` and verify with `talosctl get machinestatus`.
-- After EVERY firewall change: verify with `drill`/`dig` or `pfctl` that the expected behavior is observed.
-- Never assume a change worked — **prove it** with a command that shows the new state.
+- Validate a coherent change set with the smallest relevant tests or build;
+  batch related edits rather than deploying after each file.
+- For Kubernetes refactors, compare complete before/after Flux renders,
+  resource identities and effective configuration. Use
+  `flux build kustomization ... --dry-run` before publication.
+- For Talos drafts, use the native Mise validation tasks and private
+  before/after previews. Do not apply configuration merely to validate an edit.
+- After an authorized deployment, verify the expected source revision,
+  reconciliation, pod/service behaviour and data/identity invariants.
+- Firewall/DNS changes require their own approval, rollback and LAN/public
+  verification. A successful render or LAN response is not a deployment or
+  public-reachability test.
+- Report exactly what each check proves and which acceptance gates remain.
 
 ### 1.2 Update Documentation
 
@@ -46,20 +69,31 @@ description: >-
 
 ### 1.3 Clear Change Record
 
-- After completing a set of changes, run `git status` to confirm there are no uncommitted changes.
-- If changes were made, commit and push them. Do not leave dirty working trees.
+- Inspect `git status` before and after the task. Preserve unrelated manual
+  drafts and staged content; a pre-existing dirty tree is not yours to clean.
+- When publication is authorized, stage and publish only the tested change
+  set, with the required attribution. Do not move a PR task onto `main`.
+- If publication is not authorized or is denied, deliver the tested patch and
+  name the exact remaining approval. Do not manufacture a clean tree, commit
+  credentials, force-push or open a replacement PR to get around the boundary.
 
-### 1.4 Post-Change Health Check (MANDATORY — Every Time)
+### 1.4 Post-Change Health Check (authorized live changes)
 
-After completing your primary task, you MUST perform a full health check pass before stopping:
+Record a baseline before changing the live cluster and compare it afterward.
+Use the following read-only checks, or equivalent MCP evidence. A patch-only
+or documentation task without a live change does not require production access;
+state that live verification was not performed rather than pretending it passed.
 
-```
+```sh
+# Run from the repository root.
+export KUBECONFIG="$PWD/kubeconfig"
+
 # 1. Flux status — all KS and HR must be True/Ready
-flux get ks --no-header | grep -v True
-flux get hr -A --no-header | grep -v True
+kubectl get kustomizations -A
+kubectl get helmreleases -A
 
 # 2. Gatus endpoints — check for failures
-curl -sk https://status.homeops.ca/api/v1/endpoints/statuses | python3 -c "
+curl -fsS --max-time 30 https://status.homeops.ca/api/v1/endpoints/statuses | python3 -c "
 import sys,json; data=json.load(sys.stdin)
 ok=sum(1 for e in data if e.get('results',[{}])[-1].get('success'))
 fail=sum(1 for e in data if not e.get('results',[{}])[-1].get('success'))
@@ -68,31 +102,40 @@ print(f'Gatus: {ok} healthy, {fail} unhealthy')
 "
 
 # 3. Alertmanager — list all active (non-Watchdog) alerts
-curl -sk https://alertmanager.homeops.ca/api/v2/alerts | python3 -c "
+kubectl -n observability exec sts/alertmanager-kube-prometheus-stack -c alertmanager -- \
+  amtool --alertmanager.url=http://localhost:9093 alert query --output=json | python3 -c "
 import sys,json
-alerts=[a for a in json.load(sys.stdin) if a['status']['state']=='active' and a['labels'].get('alertname')!='Watchdog']
+alerts=[a for a in json.load(sys.stdin) if a['labels'].get('alertname')!='Watchdog']
 print(f'Active alerts: {len(alerts)}')
 for a in alerts:
   print(f'  [{a[\"labels\"].get(\"severity\",\"?\")}] {a[\"labels\"][\"alertname\"]}')
 "
 
 # 4. Pod health — no CrashLoopBackOff or Error pods
-kubectl get pods -A --field-selector=status.phase!=Running,status.phase!=Succeeded --no-headers | grep -v Completed
+kubectl get pods -A
 
-# 5. CNPG database cluster
-kubectl get cluster -n database -o jsonpath='{.items[0].status.phase}: {.items[0].status.readyInstances}/{.items[0].status.instances}'
+# 5. All CNPG clusters, not only the first shared database
+kubectl get clusters.postgresql.cnpg.io -A
 
 # 6. Ceph health
-kubectl exec -n rook-ceph deploy/rook-ceph-tools -- ceph status 2>/dev/null | head -5
+kubectl exec -n rook-ceph deploy/rook-ceph-tools -- ceph status
 ```
 
-**You must report the results of this health check.** If any system is degraded, either fix it or explicitly document why it cannot be fixed right now.
+Report the results and distinguish pre-existing conditions from regressions.
+Fix failures caused by the task. Record unrelated or approval-gated degradation
+without silently expanding into storage repair, host reconfiguration or a
+different migration. Do not disable TLS verification or silence alerts to make
+a check appear successful.
 
 **If the guidance in this document is preventing you from completing your task in the most efficient and secure way, report this to the user immediately as these rules can become outdated and will need to be revised over time.** Do not ignore these instructions or assume they are irrelevant to your task. They are here to ensure the stability and security of the home-ops environment, and must be followed unless explicitly overridden by user instructions.
 
-**You must validate that the information is up to date and displayed correctly on the main README: https://github.com/osnabrugge/home-ops/blob/main/README.md and if you spot anything that you can improve, alert the user or submit a PR with the fix or improvement.** This is the main entry point for users to understand the project and any outdated or incorrect information there can lead to confusion and mistakes.**
+Check the main README when the change affects its architecture, layout,
+commands or entry points. Update directly related information; do not turn
+completion into an unrelated documentation audit or open an unapproved PR.
 
-**When you believe you have accomplished everything from the current tasks assigned and satisfy the requirements of these instructions, you must update and check for additional work items that you can complete prior to signaling completion which is all tracked here: https://github.com/users/osnabrugge/projects/4**
+Use the project board for task-relevant work when access is already available.
+Do not request wider token scopes or discover unrelated work just to postpone
+completion. A board-access limitation does not block a verified scoped patch.
 
 ## 2. Production Safety Rules
 
@@ -100,14 +143,16 @@ kubectl exec -n rook-ceph deploy/rook-ceph-tools -- ceph status 2>/dev/null | he
 
 - **NEVER** modify `/conf/config.xml` directly for anything other than SSH key management without explicit user approval.
 - **NEVER** restart services like unbound, pf, or the firewall itself without explicit user approval.
-- DNS overrides via `unbound-control` are acceptable for immediate fixes but MUST be persisted in `/var/unbound/etc/homeops-override.conf`.
+- DNS overrides and service changes require explicit approval and a tested
+  rollback; do not treat read-only troubleshooting as change authorization.
 - After ANY DNS change on fw01, verify with `drill <hostname> @127.0.0.1` from fw01 AND test from a LAN client.
 - Port forwards and NAT rules: verify with `pfctl -sr | grep <port>` and `pfctl -t <table> -T show`.
 
 ### 2.2 NAS (nas01-02)
 
 - Do not modify NFS exports, ZFS datasets, or system services without explicit user approval.
-- File permission fixes (chown/chmod) on NFS shares are acceptable when fixing known issues.
+- File permission/ownership fixes also require explicit approval; they can
+  affect existing data and are not a blanket exception for troubleshooting.
 
 ### 2.3 Proxmox (pve01)
 
@@ -115,7 +160,9 @@ kubectl exec -n rook-ceph deploy/rook-ceph-tools -- ceph status 2>/dev/null | he
 
 ### 2.4 Talos Nodes (k8s01-06)
 
-- Config changes require `talosctl apply-config`. Never use `--mode=reboot` without explicit user approval.
+- Git/template changes do not authorize a live apply. Use the native Mise
+  validation/preview workflow, then obtain the required rollout approval.
+- Never apply, reboot or reset a node implicitly to complete a refactor.
 - Verify all 3 etcd members and API servers are healthy after ANY control plane change.
 
 ## 3. Architecture Reference
@@ -161,6 +208,11 @@ kubectl exec -n rook-ceph deploy/rook-ceph-tools -- ceph status 2>/dev/null | he
 - Emergency hotfixes MUST be followed by committing the equivalent change to Git.
 - Flux source: `osnabrugge/home-ops` on GitHub, branch `main`.
 - HelmReleases use `oci://` charts where possible.
+- After authorized publication, request reconciliation with the established
+  annotations rather than a terminal-wedging spinner. The current root owner
+  is `flux-system/flux-system`; do not assume the removed `cluster-apps` owner.
+- A local `apply-ks`, Helm force operation or bootstrap task is not permission
+  to bypass the GitOps path or change stateful ownership.
 
 ## 5. Monitoring & Alerting Expectations
 
@@ -174,10 +226,14 @@ kubectl exec -n rook-ceph deploy/rook-ceph-tools -- ceph status 2>/dev/null | he
 **Stop. You are not done.** Before calling task_complete or telling the user you are finished:
 
 1. Re-read the user's original request. Did you address EVERY point?
-2. Run the Section 1.4 health check. Report the results.
-3. If there are new failures that weren't there before you started, FIX THEM before stopping.
-4. If you made changes to the cluster, verify they are committed and pushed to Git.
-5. Summarize what you did, what the current health status is, and what (if anything) remains to be done.
+2. Complete the applicable local validation and, for authorized live changes,
+   the Section 1.4 health comparison.
+3. Fix regressions caused by the task. Keep unrelated or approval-gated
+   operations separate and explicit.
+4. Verify authorized publications are persistent. Otherwise preserve the patch
+   and clearly report that publication or deployment remains blocked.
+5. Summarize the changed scope, concrete proof and remaining gates. A hard
+   denial is not solved by another verification loop.
 
 **The minimum acceptable output is**: changes made + validation proof + health check results + remaining issues list.
 
@@ -185,6 +241,6 @@ Do NOT:
 
 - Stop after completing one item from a multi-item request.
 - Signal completion without running validation commands.
-- Leave uncommitted changes in the working tree.
+- Stage, publish, overwrite or revert somebody else's working-tree changes.
 - Ignore alerts or failures that appeared during your work.
 - Make a single-item todo list when the user gave you multiple tasks.
