@@ -4,14 +4,19 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: auth
 resources:
-  - ./configmap.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
 configMapGenerator:
+  - name: freeradius-config
+    files:
+      - clients.conf=./resources/clients.conf
+      - ldap.conf=./resources/ldap.conf
+      - default=./resources/default.conf
   - name: freeradius-readiness
     files:
       - readiness.sh=./resources/readiness.sh
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
 generatorOptions:
   disableNameSuffixHash: true
-  annotations:
-    kustomize.toolkit.fluxcd.io/substitute: disabled

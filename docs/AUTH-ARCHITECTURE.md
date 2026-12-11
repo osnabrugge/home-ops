@@ -667,7 +667,7 @@ secret key):
 | `netbox`  | NetBox IPAM | one_factor | `https://netbox.homeops.ca/oidc/callback/`       |
 
 Add new clients by editing
-`kubernetes/apps/auth/authelia/app/configmap.yaml` and adding the client secret
+[the Authelia configuration](../kubernetes/apps/auth/authelia/app/resources/configuration.yaml) and adding the client secret
 to the `authelia` AKV secret.
 
 #### Proxmox OIDC Setup
@@ -715,7 +715,7 @@ DSM 7.1+ supports OIDC natively under **Control Panel → Domain/LDAP → SSO Cl
 | Account type       | domain/local                                               |
 | Name               | homeops Authelia                                           |
 | Well-Known URL     | `https://auth.homeops.ca/.well-known/openid-configuration` |
-| Application ID     | (new client — register in configmap.yaml)                  |
+| Application ID     | (new client — register in the Authelia configuration)      |
 | Application Secret | (from AKV)                                                 |
 
 ---
@@ -724,45 +724,24 @@ DSM 7.1+ supports OIDC natively under **Control Panel → Domain/LDAP → SSO Cl
 
 | Property            | Value          |
 | ------------------- | -------------- |
-| **LoadBalancer IP** | 192.168.69.124 |
+| **LoadBalancer IP** | 192.168.69.132 |
 | **Auth port**       | 1812/UDP       |
 | **Acct port**       | 1813/UDP       |
 | **Backend**         | LLDAP via LDAP |
 | **Namespace**       | `auth`         |
 
-FreeRADIUS enables:
+The [LDAP module](../kubernetes/apps/auth/freeradius/app/resources/ldap.conf)
+still binds to LLDAP. ConfigMap file extraction does not migrate that backend,
+grant device access or commission an EAP method.
 
-- **OPNsense admin auth** — validate firewall admin logins against LLDAP
-- **Omada WPA-Enterprise (802.1X)** — per-user WiFi passwords; no shared PSK
-- **VLAN assignment** — return `Tunnel-Private-Group-Id` attributes to put users
-  on the correct VLAN
+The signed localhost readiness probe checks an expected `Access-Reject`; it
+does not prove a real LDAP login, group restriction, accounting, VLAN assignment
+or over-the-air WiFi authentication. The current default site does not contain
+a `radius-users` authorization condition, so do not claim that group is enforced.
 
-#### OPNsense RADIUS Setup
-
-1. **System → Access → Servers → Add**
-    - Type: `RADIUS`
-    - Hostname: `192.168.69.124`
-    - Auth Port: `1812`
-    - Shared Secret: `<FREERADIUS_NAS_SECRET_OPNSENSE from AKV>`
-    - Services: Authentication
-2. **System → Access → Users** — Set the default auth source to RADIUS.
-
-#### Omada WPA-Enterprise Setup
-
-1. In Omada **Settings → Profiles → RADIUS Profile → Create**:
-    - Auth Server IP: `192.168.69.124`
-    - Auth Port: `1812`
-    - Auth Password: `<FREERADIUS_NAS_SECRET_OMADA from AKV>`
-2. Edit the secured SSID → **Security** → set to `WPA-Enterprise` and select
-   the RADIUS profile above.
-3. Users on the `radius-users` LLDAP group will be able to log in with their
-   LLDAP username and password.
-
-#### VLAN Assignment (optional)
-
-Add RADIUS attributes to LLDAP user profiles or group-based policies in
-`freeradius-config` to return `Tunnel-Type`, `Tunnel-Medium-Type`, and
-`Tunnel-Private-Group-Id` for automatic VLAN placement.
+Use the [RADIUS / LLDAP integration guide](RADIUS-LLDAP-SETUP.md) for the actual
+client source IPs, vault field mappings and device-specific acceptance gates.
+Production device changes require their own approval and tested local recovery.
 
 ---
 
@@ -878,7 +857,7 @@ local infrastructure, there are valid integration points:
 To federate Authelia ↔ Entra ID (optional):
 
 ```yaml
-# In authelia/app/configmap.yaml — add under identity_providers.oidc.cors
+# In authelia/app/resources/configuration.yaml — add under identity_providers.oidc.cors
 # or under a future "upstream" OIDC block (Authelia 4.39+)
 identity_providers:
     oidc:

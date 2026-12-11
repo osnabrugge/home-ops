@@ -1,3 +1,10 @@
 {
-  "printWidth": 100
+  "printWidth": 100,
+  "ignorePatterns": [
+    "kubernetes/apps/auth/authelia/app/resources/configuration.yaml",
+    "kubernetes/apps/ai/bifrost/app/resources/config.json",
+    "kubernetes/apps/ai/bifrost/app/resources/catalog.json",
+    "kubernetes/apps/ai/litellm/app/resources/config.yaml",
+    "kubernetes/apps/observability/snmp-exporter/app/resources/snmp.yml"
+  ]
 }

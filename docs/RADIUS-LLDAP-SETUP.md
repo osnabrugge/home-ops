@@ -1,183 +1,142 @@
-# RADIUS / LLDAP Integration Guide — OPNsense, Omada, Synology
+# RADIUS / LLDAP integration
 
-How to point network infrastructure at the home-ops identity stack so users log in
-with their **LLDAP** credentials. This document is **configuration only** — apply the
-changes to each device yourself (production infra, no automated changes).
+This guide describes the checked-in configuration, not commissioned device
+access. It does not authorize changes to firewalls, switches, access points,
+NAS services, accounts or group membership.
 
----
+## Current deployment
 
-## 1. Architecture & account model
+- [FreeRADIUS HelmRelease](../kubernetes/apps/auth/freeradius/app/helmrelease.yaml):
+  LAN LoadBalancer `192.168.69.132`, authentication `1812/UDP`, accounting
+  `1813/UDP`, with the original client source IP preserved by
+  `externalTrafficPolicy: Local`.
+- [Client configuration](../kubernetes/apps/auth/freeradius/app/resources/clients.conf):
+  the allowed NAS source addresses and their environment-variable secret names.
+- [LDAP module](../kubernetes/apps/auth/freeradius/app/resources/ldap.conf):
+  `lldap.auth.svc.cluster.local:3890`, base DN `dc=homeops,dc=ca`, using the
+  existing FreeRADIUS LDAP bind identity.
+- [Default site](../kubernetes/apps/auth/freeradius/app/resources/default.conf):
+  the actual authorization and authentication processing.
+- [ExternalSecret](../kubernetes/apps/auth/freeradius/app/externalsecret.yaml):
+  Azure Key Vault JSON fields mapped into `freeradius-secret`.
 
-```
-            ┌─────────────┐   RADIUS (UDP 1812/1813)   ┌──────────────┐
-  OPNsense ─┤             ├───────────────────────────►│              │
-  Omada   ──┤  device     │                            │ FreeRADIUS   │── LDAP ──┐
-  Synology ─┤  (NAS)      │                            │ 192.168.69.132│         │
-            └─────────────┘                            └──────────────┘         ▼
-                                                                          ┌────────────┐
-                                                                          │   LLDAP    │
-                                                                          │ dc=homeops │
-                                                                          │   ,dc=ca   │
-                                                                          └────────────┘
-```
+The files are assembled into the stable `freeradius-config` ConfigMap by the
+app's native Kustomize generator. Moving the files does not change the RADIUS
+service, backend, credentials, clients or authorization behaviour. Authentik
+browser SSO has not migrated this LDAP/RADIUS path.
 
-- **FreeRADIUS is the integration hub.** It is the only identity service exposed on the
-  LAN (`192.168.69.132`, UDP `1812` auth / `1813` accounting). It binds to LLDAP and
-  validates user passwords + group membership.
-- **LLDAP is NOT exposed off-cluster** (ClusterIP `3890`/`17170`). Devices must NOT try to
-  bind LDAP directly unless you explicitly expose it (see §5 for Synology).
-- **Only members of `radius-users` can authenticate via RADIUS** (WiFi, VPN, device login).
+## Configured NAS clients and shared secrets
 
-### Account convention (per request)
+| Client           | Allowed source IP | Container environment variable | Field in the `freeradius` vault JSON |
+| ---------------- | ----------------- | ------------------------------ | ------------------------------------ |
+| gw01             | `192.168.42.2`    | `NAS_SECRET_GW01`              | `FREERADIUS_NAS_SECRET_GW01`         |
+| gw02             | `192.168.42.3`    | `NAS_SECRET_GW02`              | `FREERADIUS_NAS_SECRET_GW02`         |
+| core01           | `192.168.42.4`    | `NAS_SECRET_CORE01`            | `FREERADIUS_NAS_SECRET_CORE01`       |
+| omada            | `192.168.99.240`  | `NAS_SECRET_OMADA`             | `FREERADIUS_NAS_SECRET_OMADA`        |
+| omada-controller | `192.168.69.130`  | `NAS_SECRET_OMADA`             | `FREERADIUS_NAS_SECRET_OMADA`        |
+| localhost        | `127.0.0.1`       | `NAS_SECRET_LOCALHOST`         | `FREERADIUS_NAS_SECRET_LOCALHOST`    |
 
-| Account      | Purpose            | LLDAP groups                                  |
-|--------------|--------------------|-----------------------------------------------|
-| `sean-admin` | All admin access   | `admins`, `lldap_admin`, `radius-users`, `users` |
-| `sean`       | Regular user + WiFi| `users`, `radius-users`, `remote`             |
+These are configured client addresses, not proof of each device's live source
+address. In particular, the CARP VIP `192.168.42.1` is not a configured client.
+Confirm the actual packet source before changing either the device or the
+allowlist.
 
-> ⚠️ **Action needed in LLDAP:** `sean` is currently **also** in `admins` and
-> `lldap_admin`. To match "sean = regular user", remove `sean` from those two groups —
-> **but first confirm you can log in as `sean-admin`** so you don't lock yourself out of
-> admin UIs. Command to demote (run after verifying `sean-admin`):
->
-> ```sh
-> # port-forward LLDAP, login as admin, then removeUserFromGroup for groups 4 (admins) and 1 (lldap_admin)
-> # See docs note in /memories/repo/device-inventory-identity.md for the GraphQL flow.
-> ```
+The vault secret is named **`freeradius`** in **`keyvault-kube`**; the table's
+last column lists JSON fields inside that secret, not separate vault secrets.
+The LDAP bind password similarly comes from `FREERADIUS_LDAP_PASSWORD` and is
+mapped to `LDAP_BIND_PASSWORD`.
 
----
-
-## 2. Shared secrets (where they live)
-
-RADIUS shared secrets are **per-NAS** and stored in Azure Key Vault (`keyvault-kube`),
-injected into FreeRADIUS via the `freeradius-secret` ExternalSecret:
-
-| NAS       | clients.conf source IP | AKV secret key          |
-|-----------|------------------------|-------------------------|
-| OPNsense  | `192.168.42.1` (VLAN42 CARP VIP) | `NAS_SECRET_OPNSENSE` |
-| Omada     | `192.168.69.130`       | `NAS_SECRET_OMADA`      |
-| localhost | `127.0.0.1`            | `NAS_SECRET_LOCALHOST`  |
-
-Retrieve a secret value to type into the device UI:
+An authorized operator can retrieve just the required field, for example:
 
 ```sh
-az keyvault secret show --vault-name keyvault-kube --name NAS_SECRET_OPNSENSE --query value -o tsv
+az keyvault secret show --vault-name keyvault-kube --name freeradius --query value -o tsv |
+  jq -er '.FREERADIUS_NAS_SECRET_GW01'
 ```
 
-> ⚠️ **Source-IP must match.** FreeRADIUS rejects requests whose source IP isn't a
-> configured `client {}`. The OPNsense client is `192.168.42.1` (the **CARP VIP**). If
-> gw01 sources RADIUS from its interface IP (`192.168.42.2`) instead of the VIP, either
-> set OPNsense to source from the VIP, or update the `client opnsense` block in
-> `kubernetes/apps/auth/freeradius/app/configmap.yaml` to the real source IP.
+Treat that output as a credential. Do not paste it into chat, commit it, enable
+shell tracing or copy all clients' secrets into a device configuration.
 
----
+## What readiness does and does not prove
 
-## 3. OPNsense (gw01) — admin login + VPN via RADIUS
+The [readiness probe](../kubernetes/apps/auth/freeradius/app/resources/readiness.sh)
+sends a deliberately invalid localhost authentication request using the
+configured localhost shared secret. It requires a verified `Access-Reject`
+and fails on an invalid reply authenticator or an unexpected `Access-Accept`.
+It does not print the request or the secret.
 
-1. **System → Access → Servers → Add**
-   - Type: `RADIUS`
-   - Hostname or IP: `192.168.69.132`
-   - Shared Secret: value of `NAS_SECRET_OPNSENSE`
-   - Services offered: `Authentication and Accounting`
-   - Authentication port: `1812`, Accounting port: `1813`
-   - Authentication protocol: `MSCHAPv2` (fallback `PAP` if MSCHAP fails — note PAP sends
-     the password to FreeRADIUS, which is fine on the trusted Servers VLAN)
-   - Timeout: `10`
-2. **Test:** System → Access → Tester → pick the RADIUS server → log in as `sean-admin`.
-3. **Group mapping (optional, for least-privilege):** OPNsense maps RADIUS users to local
-   privileges via a matching local **Group** name or a returned `Class` attribute. Create a
-   local group (e.g. `admins`) with the desired privileges; FreeRADIUS can return a `Class`
-   reply attribute per LLDAP group if you want automatic mapping (add to the `default` site).
-4. **Use it:** set the RADIUS server as an authentication source for the WebGUI
-   (System → Settings → Administration → Authentication) and/or OpenVPN/IPsec.
-
-> Keep at least one **local** OPNsense admin account as a break-glass fallback.
-
----
-
-## 4. Omada (controller `192.168.69.130`) — WPA-Enterprise WiFi
-
-1. **Settings → Authentication → RADIUS Profile → Create**
-   - Name: `lldap-radius`
-   - Auth server IP: `192.168.69.132`, Port: `1812`
-   - Auth password (shared secret): value of `NAS_SECRET_OMADA`
-   - Accounting server IP: `192.168.69.132`, Port: `1813` (enable accounting)
-2. **Settings → Wireless Networks → (SSID) → Security:**
-   - Security: `WPA2-Enterprise` (or `WPA2/WPA3-Enterprise`)
-   - RADIUS Profile: `lldap-radius`
-3. Clients authenticate with their **LLDAP username + password** (must be in
-   `radius-users`). `sean` can now join WiFi with his LLDAP creds.
-4. **Controller admin via RADIUS** is limited in Omada; keep local Omada admin accounts.
-   Use RADIUS primarily for WiFi (802.1X) and captive portal.
-
----
-
-## 5. Synology — DSM / file shares
-
-Synology DSM authenticates users via **LDAP** (or AD), not RADIUS, for DSM login and file
-permissions. Because LLDAP is ClusterIP-only, choose one:
-
-### Option A (recommended for VPN only): RADIUS
-If you only need RADIUS for the Synology **VPN Server** or other RADIUS-capable features,
-add a NAS client first:
-
-1. Add to `kubernetes/apps/auth/freeradius/app/configmap.yaml` `clients.conf`:
-   ```
-   client synology {
-     ipaddr    = <synology-ip>
-     secret    = "$ENV{NAS_SECRET_SYNOLOGY}"
-     shortname = synology
-     nastype   = other
-   }
-   ```
-2. Add `NAS_SECRET_SYNOLOGY` to AKV `keyvault-kube` and map it in the `freeradius-secret`
-   ExternalSecret + `envFrom` in the FreeRADIUS HelmRelease.
-3. Point the Synology feature at `192.168.69.132:1812` with that secret.
-
-### Option B (DSM login + SMB users): expose LLDAP via LoadBalancer LDAP
-DSM needs to bind LDAP. Expose LLDAP on the LAN with a dedicated LoadBalancer service
-(cluster-side, safe — does **not** touch the firewall):
-
-```yaml
-# kubernetes/apps/auth/lldap/app/service-lb.yaml (NEW — review before applying)
-apiVersion: v1
-kind: Service
-metadata:
-  name: lldap-ldap-lb
-  namespace: auth
-  annotations:
-    lbipam.cilium.io/ips: "192.168.69.133"   # pick a free LB IP
-spec:
-  type: LoadBalancer
-  selector:
-    app.kubernetes.io/name: lldap
-  ports:
-    - name: ldap
-      port: 3890
-      targetPort: 3890
-      protocol: TCP
+```sh
+kubectl -n auth exec deploy/freeradius -- /bin/sh /etc/freeradius/readiness.sh
 ```
 
-Then in DSM: **Control Panel → Domain/LDAP → LDAP**
-- Server Address: `192.168.69.133`
-- Encryption: `None` (LLDAP serves plain LDAP on 3890 on the trusted Servers VLAN) — or
-  enable StartTLS if configured.
-- Base DN: `dc=homeops,dc=ca`
-- Bind DN: `uid=sean-admin,ou=people,dc=homeops,dc=ca` (or a dedicated read-only service
-  account)
+That proves the local RADIUS processing path and signed negative response.
+It does **not** prove:
 
-> ⚠️ Synology expects POSIX-style schema (`posixAccount`/`posixGroup`, uid/gid numbers).
-> LLDAP advertises a compatible schema, but verify users/groups appear under
-> **Control Panel → User/LDAP** before relying on it for file permissions. If POSIX
-> attributes are missing, keep DSM on local accounts and use RADIUS (Option A) only.
+- a successful real-user LDAP authentication;
+- device reachability, actual NAS source address or accounting;
+- group membership or privilege mapping;
+- a configured and trusted EAP/certificate path;
+- successful WiFi association, VLAN assignment or recovery.
 
----
+The current default site contains no `radius-users` authorization condition.
+Do not treat membership in that group as an enforced restriction, or infer
+current memberships from a documentation table.
 
-## 6. Verification checklist
+PAP, CHAP, MS-CHAP and EAP blocks appearing in the site are not evidence that
+every method works with this LDAP backend. Do not select MSCHAPv2 or
+PEAP-MSCHAPv2 as a supposedly verified default, or weaken client certificate
+validation to make a test pass. Validate the chosen method separately.
 
-- [ ] `az keyvault secret show` returns the expected NAS secret.
-- [ ] FreeRADIUS reachable: `nc -u -z 192.168.69.132 1812` from the device's VLAN.
-- [ ] Test auth: OPNsense Tester / Omada client join / Synology bind succeeds for
-      `sean-admin` and `sean`.
-- [ ] User is in `radius-users` (already true for `sean` and `sean-admin`).
-- [ ] Break-glass local admin retained on every device.
+## OPNsense acceptance
+
+For an approved device-change window:
+
+1. Retain and test a local break-glass administrator and record rollback.
+2. Confirm whether the request comes from gw01 or gw02 and use its matching
+   secret from the table.
+3. Configure the candidate RADIUS server at `192.168.69.132`, with the intended
+   authentication/accounting ports and a separately validated protocol.
+4. Use the device's authentication tester with an approved test identity.
+5. Test invalid credentials, the intended role restrictions, privilege mapping
+   and accounting where required.
+6. Only after those checks pass, consider selecting RADIUS for the intended
+   WebGUI or VPN service.
+
+Do not switch the production authentication source just because the Pod is
+Ready or a UDP port probe reports no error.
+
+## Omada / WPA-Enterprise acceptance
+
+Use the configured Omada source address and `FREERADIUS_NAS_SECRET_OMADA`.
+Before any production SSID change, verify the EAP method, server certificate
+chain, client trust and the LDAP authentication path on an approved isolated
+test. Require both successful authentication and rejection of an unauthorized
+identity, then verify the intended group/role/VLAN behaviour.
+
+Controller administration and WiFi authentication are separate integrations.
+An Authentik browser/SAML login does not commission RADIUS or WPA-Enterprise.
+Keep existing local recovery access.
+
+## Synology and other NAS clients
+
+No Synology RADIUS client is currently listed in the configuration. Adding one
+requires an approved source address, its own vault field and ExternalSecret
+mapping, a bounded client configuration change, and device-side acceptance.
+
+DSM/SMB directory integration is a separate project from VPN authentication.
+Do not expose a new LDAP LoadBalancer, choose an unused-looking IP, bind DSM
+with a personal administrator account, or assume POSIX user/group compatibility
+from this guide. Verify schema, UID/GID and existing file ownership before any
+approved directory migration.
+
+## Completion checklist
+
+- [ ] Existing local recovery access and rollback are tested.
+- [ ] Actual NAS source IP matches a configured client.
+- [ ] Only the intended client's current shared secret is installed.
+- [ ] The chosen protocol and required certificate validation are verified.
+- [ ] An approved identity succeeds; invalid and unauthorized identities fail.
+- [ ] Required privilege, group, VLAN and accounting behaviour is measured.
+- [ ] Existing LDAP consumers and storage ownership remain unaffected.
+
+Until those checks pass, describe the deployment as RADIUS-ready, not the
+device integration as commissioned.

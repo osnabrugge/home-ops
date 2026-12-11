@@ -1,0 +1,14 @@
+{
+  "qwen3:0.6b": {
+    "provider": "ollama",
+    "base_model": "qwen3:0.6b",
+    "mode": "chat",
+    "max_input_tokens": 8192,
+    "max_output_tokens": 1024,
+    "max_tokens": 8192,
+    "input_cost_per_token": 0,
+    "output_cost_per_token": 0,
+    "supports_system_messages": true,
+    "model_parameters": []
+  }
+}

@@ -61,6 +61,15 @@ move, database migration or controller/PVC conversion. A successful local render
 does not prove the generated source reconciles: verify the HelmRelease and its
 generated OCIRepository after the eventual rollout.
 
+Application configuration payloads belong under the owning `app/resources/` and
+use native `configMapGenerator` entries. Preserve existing ConfigMap names with
+`disableNameSuffixHash: true`, data keys, trailing-newline behaviour and Flux
+substitution annotations. The explicit payload exclusions in `.oxfmtrc.json`
+protect migrated JSON/YAML bytes from accidental formatter-driven rollouts;
+they do not exclude the Kustomizations or other manifests from formatting.
+Compare complete rendered resources and live ConfigMap data, not just parsed
+application settings, before calling a layout-only change equivalent.
+
 An application with an already-populated legacy PVC can retain a Kopiur
 `Restore` in `AwaitingPvcDataSourceRef`: it is a dormant populator, not a failed
 application restore. Home Assistant's original bound PVC still references its
