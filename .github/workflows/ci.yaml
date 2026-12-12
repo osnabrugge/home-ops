@@ -200,6 +200,11 @@ jobs:
           PYTHONPATH: scripts:kubernetes/apps/ai/litellm/app:kubernetes/apps/ai/triage-worker/app:kubernetes/apps/kritika-system/kritika/app
         run: python3 -m unittest test_alert_triage test_triage_readonly test_key_policy test_worker test_nas01_migration test_ups_shutdown test_smfc_watchdog test_netbox_image test_grafana_dashboards test_policy test_ha_mcp_compatibility test_authentik_images test_radius_readiness -v
 
+      - name: Test Kritika fail-closed merge guard
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+        run: mise exec node -- node --test kubernetes/apps/kritika-system/kritika/merge/test_automerge.mjs
+
   ha-mcp-compatibility:
     name: Home Assistant MCP compatibility
     runs-on: ubuntu-26.04
@@ -216,7 +221,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           cache: false
           install: false

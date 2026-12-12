@@ -261,5 +261,10 @@
       matchUpdateTypes: ["digest"],
       addLabels: ["type/digest"],
     },
+    {
+      description: "Only the complete-review Kritika gate may automatically merge",
+      matchPackageNames: ["/.*/"],
+      automerge: false,
+    },
   ],
 }

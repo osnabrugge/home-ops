@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: kritika-repository-policy-v3
+  name: kritika-repository-policy-v4
   annotations:
     # The idempotent policy must rerun when its immutable image/template changes.
     kustomize.toolkit.fluxcd.io/force: enabled
@@ -98,6 +98,11 @@ spec:
               COMMIT;
               SELECT 'owner_public_repository_opt_in_policy_installed' AS result;
               SQL
+              psql --no-psqlrc --set ON_ERROR_STOP=1 --file /code/automerge-view.sql
+          volumeMounts:
+            - name: view
+              mountPath: /code
+              readOnly: true
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -110,3 +115,7 @@ spec:
             limits:
               cpu: 100m
               memory: 128Mi
+      volumes:
+        - name: view
+          configMap:
+            name: kritika-automerge-view

@@ -10,11 +10,8 @@ spec:
     kind: OCIRepository
     spec:
       interval: 15m
-      layerSelector:
-        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-        operation: copy
       ref:
-        tag: 0.3.10
+        tag: 0.3.11
       url: oci://ghcr.io/victoriametrics/helm-charts/victoria-logs-collector
   values:
     fullnameOverride: *app

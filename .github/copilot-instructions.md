@@ -13,7 +13,7 @@ Work through these steps in order, before answering anything:
 3. **`tool_search` for the memory MCP servers.** They are **deferred tools** —
    they do not appear in your tool list until you search for them, and that
    absence is why they get skipped. Query: `memory_search memory_explore
-mistake_note_search read_graph`. This is the step that keeps getting missed.
+   mistake_note_search read_graph`. This is the step that keeps getting missed.
 4. **Query MCP before files.** `mistake_note_search` with the task description
    (catches known pitfalls), then `memory_search`/`memory_explore` for the topic.
 5. Only if MCP returns nothing useful, read the **single** `repo/*.md` matching
@@ -90,7 +90,8 @@ DESIGN — STOP RE-DERIVING THIS"_ and _"Read this file BEFORE any nas01 answer.
   (Flux Kustomization) + `app/` (HelmRelease, etc).
 - Shared building blocks are Flux **components** under `kubernetes/components/`
   (e.g. `volsync`, `zeroscaler`). Changing a component affects EVERY app that uses it.
-- `KUBECONFIG=~projects/talos/home-ops/kubeconfig` for all kubectl/flux commands.
+- `KUBECONFIG` points to the repository-root `kubeconfig` for kubectl/Flux
+  commands; the root Mise configuration sets this path.
 
 ## Golden rules (do not violate without explicit approval)
 
@@ -116,19 +117,26 @@ DESIGN — STOP RE-DERIVING THIS"_ and _"Read this file BEFORE any nas01 answer.
 
 ## How to make a change land (GitOps)
 
+These are the steps for an authorized live GitOps change. A patch-only worker
+must deliver its tested patch without publishing or requesting production
+credentials merely to satisfy this deployment checklist. Runtime denials
+remain binding; report a concrete blocker once rather than retrying it.
+
 1. Edit files under `kubernetes/`. Validate with `flux build kustomization <name>
---path <app path> --kustomization-file <ks.yaml> --dry-run`.
+   --path <app path> --kustomization-file <ks.yaml> --dry-run`.
 2. Commit + push to `main` (Flux pulls from the remote, not your working tree).
 3. Reconcile by ANNOTATING (avoids the `flux reconcile` spinner that wedges the
    terminal): `kubectl annotate --field-manager=flux-client-side-apply --overwrite
-<kind>/<name> -n <ns> reconcile.fluxcd.io/requestedAt="$(date +%s)"`.
-4. App `ks.yaml` objects are created by the **parent** `cluster-apps` Kustomization
-   — reconcile `cluster-apps` first so spec changes (e.g. postBuild vars) propagate.
+   <kind>/<name> -n <ns> reconcile.fluxcd.io/requestedAt="$(date +%s)"`.
+4. App `ks.yaml` objects are created through the root
+   `flux-system/flux-system` Kustomization. Reconcile that owner first when
+   child specifications change; the legacy `cluster-apps` owner was removed.
+   Application content is delivered through the generated ExternalArtifacts.
 
 ## Repo gotchas (learned the hard way)
 
-- **`spec.patches` in an app `ks.yaml` is CLOBBERED** by the global HR-remediation
-  patch that `cluster-apps` strategic-merges into every child Kustomization. To
+- **`spec.patches` in an app `ks.yaml` is CLOBBERED** by the FluxInstance's global
+  HR-remediation patch applied to child Kustomizations. To
   patch a component-generated resource, change the component or use a postBuild var
   — NOT app-level `spec.patches`.
 - **volsync PVCs**: born with `dataSourceRef`. If a PVC was instead created by helm

@@ -9,9 +9,6 @@ spec:
     kind: OCIRepository
     spec:
       interval: 1h
-      layerSelector:
-        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-        operation: copy
       ref:
         tag: 5.4.0
       url: oci://ghcr.io/bjw-s-labs/helm/app-template
@@ -23,7 +20,7 @@ spec:
           app:
             image:
               repository: docker.io/ollama/ollama
-              tag: 0.40.21
+              tag: 0.40.22
             env:
               HOME: /tmp
               OLLAMA_HOST: "0.0.0.0:11434"

@@ -9,9 +9,6 @@ spec:
     kind: OCIRepository
     spec:
       interval: 15m
-      layerSelector:
-        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-        operation: copy
       ref:
         tag: 5.4.0
       url: oci://ghcr.io/bjw-s-labs/helm/app-template
@@ -25,7 +22,7 @@ spec:
           app:
             image:
               repository: ghcr.io/fluidd-core/fluidd
-              tag: v1.38.1
+              tag: v1.38.2
             probes:
               liveness:
                 enabled: true

@@ -1,0 +1,143 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/serviceaccount_v1.json
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kritika-automerge
+automountServiceAccountToken: false
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/batch/cronjob_v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: kritika-automerge
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid
+  suspend: false
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 240
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 900
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: kritika-automerge
+        spec:
+          serviceAccountName: kritika-automerge
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          # Contain cilium/cilium#47913 without changing the cluster datapath.
+          affinity:
+            podAntiAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: gatus-sidecar
+                  namespaces: [observability]
+                  topologyKey: kubernetes.io/hostname
+          dnsConfig:
+            options:
+              - name: ndots
+                value: "1"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: dependencies
+              image: docker.io/library/node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
+              command:
+                - /bin/sh
+                - -ec
+                - cp /code/package*.json /deps/; npm ci --prefix /deps --ignore-scripts --omit=dev --no-audit --no-fund --cache /tmp/npm
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                  ephemeral-storage: 16Mi
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
+                  ephemeral-storage: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: code
+                  mountPath: /code
+                  readOnly: true
+                - name: dependencies
+                  mountPath: /deps
+                - name: temporary
+                  mountPath: /tmp
+          containers:
+            - name: guard
+              image: docker.io/library/node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
+              command: [node, /code/automerge.mjs]
+              env:
+                - name: AUTOMERGE_DRY_RUN
+                  value: "false"
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: kritika-automerge-db
+                      key: password
+                - name: KRITIKA_GITHUB_CLIENT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: kritika-secret
+                      key: KRITIKA_GITHUB_CLIENT_ID
+                - name: KRITIKA_GITHUB_PRIVATE_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: kritika-secret
+                      key: KRITIKA_GITHUB_PRIVATE_KEY
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                  ephemeral-storage: 16Mi
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
+                  ephemeral-storage: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: code
+                  mountPath: /code
+                  readOnly: true
+                - name: dependencies
+                  mountPath: /deps
+                  readOnly: true
+                - name: database-ca
+                  mountPath: /tls
+                  readOnly: true
+          volumes:
+            - name: code
+              configMap:
+                name: kritika-automerge-code
+            - name: dependencies
+              emptyDir:
+                sizeLimit: 64Mi
+            - name: temporary
+              emptyDir:
+                sizeLimit: 64Mi
+            - name: database-ca
+              secret:
+                secretName: kritika-db-ca
+                items:
+                  - key: ca.crt
+                    path: ca.crt

@@ -21,7 +21,6 @@ resources:
   - ../default/home-assistant/mcp
   - ./kubectl-mcp/ks.yaml
   - ./kubesearch-mcp/ks.yaml
-  - ./memory-mcp/ks.yaml
   - ./memory-service/ks.yaml
   # - ./mikrotik-mcp/ks.yaml
   - ../observability/netbox/mcp

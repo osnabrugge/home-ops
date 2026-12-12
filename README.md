@@ -98,6 +98,11 @@ claims and alert rules belong with the application they describe, not with the
 operator that supplies their CRD. Shared integrations need one explicit owner,
 not duplicate resources under every consumer.
 
+Application configuration payloads live under `app/resources/` and use native
+Kustomize `configMapGenerator` entries rather than handwritten ConfigMap wrappers.
+Keep existing ConfigMap names, keys and runtime bytes stable during layout-only
+changes; credentials remain in ExternalSecrets.
+
 App-owned MCP configuration can still deploy to `toolhive`: its namespace index
 references the application's `mcp/` Kustomization. File ownership changes must
 not implicitly move MCP services, credentials or Flux ownership between namespaces.

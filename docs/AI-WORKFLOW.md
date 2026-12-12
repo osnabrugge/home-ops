@@ -67,9 +67,9 @@ replacement here.
 - Do not promote Memini just to match upstream. First verify backup/restore and
   memory read/write round trips, then explicitly migrate the active memory
   connection. The working MiniLM service remains authoritative until then.
-- Kritika's automatic review trigger is already enabled. Unattended merge is a
-  separate production gate: verify current-head coverage and completion truth,
-  resolve review findings, and enforce required checks before enabling it.
+- Kritika reviews automatically. Routine Renovate patch/digest updates use the
+  completion guard described below; major, identity, storage and node upgrades
+  remain manual.
 
 LiteLLM's machine endpoint publishes only keyed `/v1` and `/mcp` paths plus
 liveness, not `/ui` or its management APIs. The separate LAN-only
@@ -270,13 +270,13 @@ Sean's work-authorized Copilot picker is the availability source. Its organizati
 default is **GPT-6.1 Sol**. The screenshot is not a price/performance benchmark,
 an unlimited allowance, or authorization to send work credentials to another API.
 
-| Work                                                           | Starting point          | Escalation                                                                  |
-| -------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------- |
-| Bounded layout-only refactors                                  | Claude Haiku 5.5        | GPT-6.1 Sol for changed contracts, ownership cycles or storage risk         |
-| Read-only routine troubleshooting                              | Claude Haiku 5.5        | GPT-6.1 Sol for a proved complex boundary or two distinct failed hypotheses |
-| One routine PR/upgrade review                                  | Claude Haiku 5.5        | GPT-6.1 Sol for migrations or large blast radius                            |
-| Identity, Omada/network design, data-risk incidents            | GPT-6.1 Sol directly    | Keep the evidence and involve Sean at authorization/physical boundaries     |
-| Talos/Kubernetes, Ceph, Cilium and other cluster-wide upgrades | GPT-6.1 Sol, supervised | No unattended merge or rollout                                              |
+| Work                                                | Starting point          | Escalation                                                                  |
+| --------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------- |
+| Bounded layout-only refactors                       | Claude Haiku 5.5        | GPT-6.1 Sol for changed contracts, ownership cycles or storage risk         |
+| Read-only routine troubleshooting                   | Claude Haiku 5.5        | GPT-6.1 Sol for a proved complex boundary or two distinct failed hypotheses |
+| One routine PR/upgrade review                       | Claude Haiku 5.5        | GPT-6.1 Sol for migrations or large blast radius                            |
+| Identity, Omada/network design, data-risk incidents | GPT-6.1 Sol directly    | Keep the evidence and involve Sean at authorization/physical boundaries     |
+| Talos/Kubernetes, Ceph and Cilium upgrades          | GPT-6.1 Sol, supervised | No unattended merge or rollout                                              |
 
 Gemini 3.8 Flash and MAI-Code-2-Flash are alternative routine candidates to
 evaluate on the same bounded task and acceptance checks. The picker also offers
@@ -771,8 +771,10 @@ The local model-policy gateway receives the real OpenRouter key; runners and
 Kritika receive only scoped gateway access. It permits exactly
 `nvidia/nemotron-3-ultra-550b-a55b:free`, rechecks live zero pricing/tool/context support,
 forces provider maximum prices to zero, disables provider fallbacks, and rejects
-aliases, routing overrides, paid models and embedding requests. Confidence and
-paid embeddings remain unconfigured. A deployed synthetic fixture returned the expected
+aliases, routing overrides, paid models and embedding requests. Routine bot
+patch/digest reviews use native 5/5 confidence scoring through the same approved
+free model, not an independent vendor's second opinion. Paid embeddings remain
+unconfigured. A deployed synthetic fixture returned the expected
 `submit_review` tool and arguments using 798 tokens at reported zero API cost.
 This is contract smoke-test evidence, not production review-quality certification.
 Kritika usage appears in its own dashboard; its model calls are not routed
@@ -1011,7 +1013,7 @@ Keep the free-only policy gateway, empty fallback, `review.approve: false`,
 `review.fixes: false`, monthly token cap and single-worker bounds. Funding
 OpenRouter does not change any of these controls or require a paid model.
 
-Automatic merging needs a separate completion gate. In 0.0.131 a forced
+Automatic merging needs a separate completion gate. In 0.0.132 a forced
 `submitted` part can still be recorded with `partial=false`, because native
 publication counts only parts that did not submit as unfinished. Such a review
 can bypass the ordinary evidence check and must not authorize a merge.
@@ -1020,6 +1022,56 @@ and tested. A clean-merge rollout must require a complete, unforced current-head
 review, no open findings, passing CI/render checks and existing stateful or
 maintenance approval gates. GitHub's `CLEAN` mergeability label is not that proof;
 verify actual protection/check requirements before relying on platform auto-merge.
+
+### Guarded routine merging
+
+The app-owned `kritika-automerge` CronJob checks every ten minutes and merges at
+most one PR per run. Commission with `AUTOMERGE_DRY_RUN: "true"`; enable writes
+only after the deployed reader, real eligibility decision and CI pass. Dry runs
+request a read-only GitHub installation token. Live runs request a short-lived,
+single-repository token with only contents/pull-request writes and check/status/
+Actions reads. No PR code, scripts, artifacts or dependencies are executed.
+
+Eligible PRs must be non-draft, same-repository Renovate bot patch/digest updates
+to existing HelmRelease/MCPServer YAML, changing only same-minor patch or
+same-tag digest pins without dropping existing digest pins. Majors/minors,
+identity/database/backup/node and core DNS/gateway infrastructure, shared components, the guard
+itself, resource additions/removals and outstanding change requests remain
+manual. The `no-automerge`, `do-not-merge` and `hold` labels also prevent merging.
+The owner's Flux **distribution patch** example is eligible; this does not
+authorize unattended Talos, Kubernetes, Ceph or Cilium upgrades.
+
+Every eligible head needs a fresh full review, zero findings, score **5/5**,
+low/medium risk, exit-zero runner, submitted/unforced agent and parts, no reused
+parts, complete changed-path coverage, recorded sources, and no command, model
+or tool errors/truncation/unpriced usage. Retained review/scoring calls must
+match the recorded agent steps and be under 23 hours old. Missing evidence holds
+the PR; green status or `partial=false` alone never suffices.
+
+Kritika's personal tokens authenticate its read-only `/mcp`, which deliberately
+omits runner/completion evidence; they do not authenticate the dashboard REST
+API. Instead of retaining an admin session, the guard uses
+`kritika_merge_reader`, with access only to the security-barrier
+`kritika_automerge_reviews` view for this public repository. The view projects
+completion flags/counts, not prompts, tool output, credentials or review text.
+The client verifies the database CA, uses read-only transactions and refuses
+base-table privileges. Existing application/database credentials are unchanged.
+The repository-policy Job installs the view; its generated ConfigMap hash
+reruns the idempotent installer when the SQL changes.
+
+GitHub `main` requires `Build Success` from GitHub Actions and `Kritika / Review`
+from the existing bot App. Up-to-date-branch enforcement stays off, matching
+`rebaseWhen: conflicted`; the owner's administrator override is preserved.
+These repository settings are not restored by Flux. The guard additionally
+verifies the latest actual CI workflow, current-head checks/status, live Gatus
+health and its own code against `main`, then rechecks the head/base/latest
+review and submits a SHA-bound squash merge. Confidence is not a guarantee of
+successful rollout. Renovate's final catch-all disables its independent
+automerger so it cannot bypass the completion guard.
+
+To pause, persist `AUTOMERGE_DRY_RUN: "true"` or suspend the CronJob in Git.
+Suspension does not stop an already running Job; identify and stop that Job as
+well if an immediate halt is needed. No maintenance/storage approval is waived.
 
 ### Reusing the existing GitHub App
 
