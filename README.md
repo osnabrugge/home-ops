@@ -159,6 +159,34 @@ Do not publish an unfinished observability replacement simply because its files
 render. Keep old monitoring and data until the replacement's scrape coverage,
 queries, dashboards, rules, notifications and restore path have been verified.
 
+## Kubernetes operator tasks
+
+[Kubernetes Mise tasks](kubernetes/mise.toml) are the implementation for local
+Flux operations, diagnostics, maintenance silences and compatibility secret
+seeding. The retained `just kube` entrypoints forward quoted arguments rather
+than keeping a second implementation. The private Just template/log helpers
+likewise forward to the root Mise tasks.
+
+List and validate definitions without running an operational task:
+
+```sh
+mise tasks ls --all
+mise -C kubernetes tasks validate
+```
+
+`rbd-ro` is read-only by default and scans the existing six-node inventory.
+It fails if any node or claim cannot be inspected. Explicit mode `1` collects
+the complete scan before requesting Pod deletion, with Ceph required healthy
+both before the scan and immediately before remediation. It is not `fsck`,
+does not repair a damaged backup clone, and is not approval for storage repair.
+
+The legacy `just kube view-secret` remains metadata-only, through Mise's
+`--metadata-only` option. Native `mise run //kubernetes:view-secret` retains its
+existing decoded-value behavior and requires the `kubectl view-secret` plugin.
+Treat decoded output as credentials. Mutation, privileged debug, secret copying
+and alert silencing still require their own authorization; a task definition
+or successful stubbed test does not grant it.
+
 ## Network
 
 The Brocade core routes trusted VLANs and peers with Cilium; OPNsense provides

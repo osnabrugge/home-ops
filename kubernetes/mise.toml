@@ -58,8 +58,71 @@ description = "View a secret"
 usage = '''
 arg "<ns>" help="Namespace of the secret"
 arg "<secret>" help="Name of the secret"
+flag "--metadata-only" help="Show metadata without decoding the Secret (legacy Just behavior)"
 '''
-run = 'kubectl view-secret -n "$usage_ns" "$usage_secret"'
+run = '''
+if [[ "${usage_metadata_only:-false}" == "true" ]]; then
+    kubectl get secret -n "$usage_ns" "$usage_secret"
+else
+    kubectl view-secret -n "$usage_ns" "$usage_secret"
+fi
+'''
+
+[tasks.prune-pods]
+description = "Prune pods in Failed, Pending, or Succeeded state"
+run = '''
+for phase in Failed Pending Succeeded; do
+    kubectl delete pods -A --field-selector "status.phase=$phase" --ignore-not-found=true
+done
+'''
+
+[tasks.rbd-ro]
+description = "List emergency_ro RBD mounts; fix=1 deletes owning Pods only after healthy Ceph checks"
+usage = '''
+arg "[fix]" default="0" help="0 lists mounts; 1 requests Pod remount remediation" {
+  choices "0" "1"
+}
+'''
+run = 'TALOSCONFIG="$MISE_MONOREPO_ROOT/talosconfig" "$MISE_MONOREPO_ROOT/scripts/rbd-readonly.sh" "$usage_fix"'
+
+[tasks.health-sweep]
+description = "Quick cluster health sweep focused on workloads and recent warnings"
+run = '''
+echo "Checking for pods not in Running or Completed state..."
+"$MISE_MONOREPO_ROOT/scripts/health-sweep.sh"
+'''
+
+[tasks.maintenance-start]
+description = "Mute infra alerts for a planned maintenance window (auto-expires)"
+usage = 'arg "[hours]" default="2" help="Hours until the silence expires"'
+run = '"$MISE_MONOREPO_ROOT/scripts/maintenance-silence.sh" start "$usage_hours"'
+
+[tasks.maintenance-stop]
+description = "Expire active maintenance-window silences"
+run = '"$MISE_MONOREPO_ROOT/scripts/maintenance-silence.sh" stop'
+
+[tasks.maintenance-status]
+description = "Show active maintenance-window silences"
+run = '"$MISE_MONOREPO_ROOT/scripts/maintenance-silence.sh" status'
+
+[tasks.seed-sops-key]
+description = "Copy the Flux sops-age key into a namespace"
+usage = 'arg "<ns>" help="Destination namespace"'
+# Retain the existing SSA manager identity during the task migration.
+run = '''
+kubectl get secret sops-age -n flux-system -o json \
+    | jq 'del(.metadata.namespace, .metadata.uid, .metadata.resourceVersion, .metadata.creationTimestamp, .metadata.managedFields, .metadata.ownerReferences)' \
+    | kubectl apply --server-side --field-manager=just-seed-sops-key -n "$usage_ns" -f -
+'''
+
+[tasks.seed-kopiur-secret]
+description = "Copy kopiur-repository-secret into a namespace"
+usage = 'arg "<ns>" help="Destination namespace"'
+run = '''
+kubectl get secret kopiur-repository-secret -n kopiur-system -o json \
+    | jq 'del(.metadata.namespace, .metadata.uid, .metadata.resourceVersion, .metadata.creationTimestamp, .metadata.managedFields, .metadata.ownerReferences, .metadata.labels, .metadata.annotations)' \
+    | kubectl apply --server-side --field-manager=just-seed-kopiur -n "$usage_ns" -f -
+'''
 
 [tasks.render-local-ks]
 hide = true

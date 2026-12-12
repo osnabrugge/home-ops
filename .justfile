@@ -5,6 +5,7 @@ set minimum-version := '1.55.0'
 set default-list
 set default-script
 set lazy
+set positional-arguments
 set quiet
 set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
@@ -31,8 +32,8 @@ mod talos "talos"
 
 [private]
 log lvl msg *args:
-    gum log -t rfc3339 -s -l "{{ lvl }}" "{{ msg }}" {{ args }}
+    mise run //:log "$@"
 
 [private]
 template file *args:
-    minijinja-cli "{{ file }}" {{ args }} | just akv inject
+    mise run //:template "$@"
