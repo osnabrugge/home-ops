@@ -25,6 +25,9 @@ The integrated dnsmasq server must use `tftp-single-port`: the LoadBalancer expo
 UDP 69, not dynamically allocated TFTP transfer ports. Without this option the
 server can log a file as sent while the client fails during the data/ACK exchange.
 The `netboot-xyz-tftp` ConfigMap supplies this option without changing DHCP on gw01.
+Its byte-preserved payload lives in the owning app's
+[resources/tftp-single-port.conf](../kubernetes/apps/network/netboot-xyz/app/resources/tftp-single-port.conf)
+and uses a native Kustomize generator with a stable ConfigMap name.
 
 Bootloaders and menus live in `/config/menus`, the daemon's actual TFTP root.
 `/assets` is a separate HTTP/NFS store; an empty asset directory does not prevent
