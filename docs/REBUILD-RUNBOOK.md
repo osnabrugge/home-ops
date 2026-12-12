@@ -1457,7 +1457,7 @@ existing NetBox version, credentials, database and media PVC during that change.
 Build reusable images in the `containers` fork, not in this manifests repository.
 Do not install a plugin into the live application virtualenv as a substitute for
 a reproducible image.
-The deployed variant keeps NetBox 4.7.4 and pins plugin 1.19.0. Its reusable
+The application image pins plugin 1.19.0 alongside its declared NetBox base. Its reusable
 recipe and container tests live in the `containers` fork; the
 `container-images` publication workflow builds that exact source revision.
 The chart pins the published image digest, and plugin OAuth settings come from
@@ -1465,6 +1465,12 @@ the existing Key Vault data through a separate ExternalSecret.
 
 Chart and custom-image updates are grouped by Renovate. CI uses the exact OCI
 chart appVersion and the custom image's version/base labels to reject drift.
+It also requires the standalone chart to satisfy the operator chart's declared
+NetBox dependency range. This is a conservative repository coordination gate,
+not a claim that the disabled subchart enforces an upstream API compatibility
+contract. Compatible patch releases need not match an exact dependency pin.
+Operator-chart and compatibility-check changes run the same CI gate, so they
+cannot silently bypass the application/image checks.
 The existing flate image-extraction job already renders the chart with repository
 values; a successful render does not imply the pinned application moved to the
 chart's newer default image. Verify both.

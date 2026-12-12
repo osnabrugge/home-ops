@@ -6,10 +6,13 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from check_netbox_image import main, verify_netbox_image
+from check_netbox_image import main, verify_netbox_image, verify_operator_dependency
 
 
 CHART = {"version": "8.3.116", "appVersion": "v4.7.6"}
+OPERATOR = {"version": "1.2.228", "dependencies": [
+    {"name": "netbox", "version": "^8.3.116"},
+]}
 BASE_DIGEST = "sha256:" + "1" * 64
 IMAGE = {"config": {"Labels": {
     "org.opencontainers.image.version": "4.7.6",
@@ -32,7 +35,7 @@ class NetBoxImageTests(unittest.TestCase):
             with self.subTest(ref=ref):
                 read_manifest.reset_mock()
                 check_output.reset_mock()
-                read_manifest.return_value = {"spec": {
+                read_manifest.side_effect = [{"spec": {
                     "chart": {"kind": "OCIRepository", "spec": {
                         "url": "oci://ghcr.io/netbox-community/netbox-chart/netbox",
                         "ref": ref,
@@ -43,18 +46,64 @@ class NetBoxImageTests(unittest.TestCase):
                         "tag": "4.7.6",
                         "digest": BASE_DIGEST,
                     }},
-                }}
-                check_output.side_effect = [json.dumps(CHART), json.dumps(IMAGE)]
+                }}, {"spec": {"chart": {"kind": "OCIRepository", "spec": {
+                    "url": "oci://ghcr.io/netbox-community/netbox-chart/netbox-operator",
+                    "ref": {"tag": "1.2.228"},
+                }}}}]
+                check_output.side_effect = [
+                    json.dumps(CHART), json.dumps(OPERATOR), json.dumps(IMAGE),
+                ]
                 with redirect_stdout(io.StringIO()):
                     main()
-                read_manifest.assert_called_once_with(
-                    Path(__file__).resolve().parents[1]
-                    / "kubernetes/apps/observability/netbox/app/helmrelease.yaml"
+                self.assertEqual(
+                    [call.args[0] for call in read_manifest.call_args_list],
+                    [
+                        Path(__file__).resolve().parents[1]
+                        / f"kubernetes/apps/observability/{app}/app/helmrelease.yaml"
+                        for app in ("netbox", "netbox-operator")
+                    ],
                 )
                 self.assertEqual(check_output.call_args_list[0].args[0], [
                     "crane", "config",
                     "ghcr.io/netbox-community/netbox-chart/netbox" + selector,
                 ])
+
+    def test_operator_range_accepts_compatible_standalone_patch_not_exact_lockstep(self):
+        for constraint, version in (
+            ("^8.4.6", "8.4.7"), ("8.4.7", "8.4.7"),
+            ("^0.4.6", "0.4.7"), ("^0.0.6", "0.0.6"),
+        ):
+            with self.subTest(constraint=constraint, version=version):
+                verify_operator_dependency(
+                    {"version": "1.2.230", "dependencies": [
+                        {"name": "netbox", "version": constraint},
+                    ]},
+                    {"version": version},
+                )
+
+    def test_operator_dependency_drift_fails_before_image_validation(self):
+        for constraint, version in (
+            ("^8.4.6", "8.4.4"), ("^8.4.6", "9.0.0"),
+            ("8.4.6", "8.4.7"), ("^0.4.6", "0.5.0"), ("^0.0.6", "0.0.7"),
+        ):
+            with self.subTest(constraint=constraint, version=version):
+                with self.assertRaisesRegex(ValueError, "Coordinate the chart"):
+                    verify_operator_dependency(
+                        {"version": "1.2.230", "dependencies": [
+                            {"name": "netbox", "version": constraint},
+                        ]},
+                        {"version": version},
+                    )
+
+    def test_unknown_or_missing_operator_constraint_fails_explicitly(self):
+        for dependencies in (
+            [], [{"name": "netbox", "version": ">=8.4.6"}],
+        ):
+            with self.subTest(dependencies=dependencies):
+                with self.assertRaises(ValueError):
+                    verify_operator_dependency(
+                        {"version": "1.2.230", "dependencies": dependencies}, CHART,
+                    )
 
     @patch("check_netbox_image.read_manifest")
     def test_main_rejects_non_oci_inline_chart(self, read_manifest):

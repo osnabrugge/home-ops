@@ -10,7 +10,7 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 1.2.228
+        tag: 1.2.230
       url: oci://ghcr.io/netbox-community/netbox-chart/netbox-operator
   interval: 1h
   values:

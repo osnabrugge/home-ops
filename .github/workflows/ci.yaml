@@ -42,8 +42,11 @@ jobs:
           files_yaml: |
             changed:
               - kubernetes/**
+              - scripts/check_netbox_image.py
             netbox:
               - kubernetes/apps/observability/netbox/**
+              - kubernetes/apps/observability/netbox-operator/**
+              - scripts/check_netbox_image.py
             grafana:
               - kubernetes/**/*.yaml
               - kubernetes/**/*.yml
