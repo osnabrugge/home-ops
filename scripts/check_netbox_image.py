@@ -44,6 +44,39 @@ def verify_netbox_image(
     return expected
 
 
+def verify_operator_dependency(
+    operator: dict[str, Any], chart: dict[str, Any]
+) -> None:
+    dependencies = [
+        item for item in operator.get("dependencies", [])
+        if item.get("name") == "netbox"
+    ]
+    if len(dependencies) != 1:
+        raise ValueError("Operator chart must declare exactly one NetBox dependency")
+    constraint = dependencies[0]["version"]
+    match = re.fullmatch(r"(\^?)(\d+)\.(\d+)\.(\d+)", constraint)
+    if not match:
+        raise ValueError(f"Unsupported operator NetBox chart constraint: {constraint!r}")
+    lower = tuple(int(value) for value in match.groups()[1:])
+    configured = tuple(int(value) for value in release(chart["version"]).split("."))
+    if match.group(1):
+        major, minor, patch = lower
+        upper = (
+            (major + 1, 0, 0) if major
+            else (0, minor + 1, 0) if minor
+            else (0, 0, patch + 1)
+        )
+        compatible = lower <= configured < upper
+    else:
+        compatible = configured == lower
+    if not compatible:
+        raise ValueError(
+            f"Operator chart {operator['version']} declares NetBox chart {constraint}; "
+            f"standalone chart is {chart['version']}. "
+            "Coordinate the chart and tested custom-image update before merging."
+        )
+
+
 def read_manifest(path: Path) -> dict[str, Any]:
     value = json.loads(subprocess.check_output(
         ["yq", "-o=json", ".", str(path)], text=True
@@ -53,21 +86,26 @@ def read_manifest(path: Path) -> dict[str, Any]:
     return value
 
 
-def main() -> None:
-    root = Path(__file__).resolve().parents[1]
-    app = root / "kubernetes/apps/observability/netbox/app"
-    spec = read_manifest(app / "helmrelease.yaml")["spec"]
-    chart_template = spec["chart"]
+def read_chart(chart_template: dict[str, Any]) -> dict[str, Any]:
     if chart_template["kind"] != "OCIRepository":
         raise ValueError("NetBox chart must use an inline OCIRepository")
     source = chart_template["spec"]
-    values = spec["values"]["image"]
     ref = source["ref"]
     selector = "@" + ref["digest"] if ref.get("digest") else ":" + ref["tag"]
-    chart = json.loads(subprocess.check_output(
+    return json.loads(subprocess.check_output(
         ["crane", "config", source["url"].removeprefix("oci://") + selector],
         text=True,
     ))
+
+
+def main() -> None:
+    root = Path(__file__).resolve().parents[1]
+    apps = root / "kubernetes/apps/observability"
+    spec = read_manifest(apps / "netbox/app/helmrelease.yaml")["spec"]
+    chart = read_chart(spec["chart"])
+    operator = read_manifest(apps / "netbox-operator/app/helmrelease.yaml")["spec"]
+    verify_operator_dependency(read_chart(operator["chart"]), chart)
+    values = spec["values"]["image"]
     digest = values["digest"]
     if not re.fullmatch(r"sha256:[a-f0-9]{64}", digest):
         raise ValueError("The custom NetBox image must be digest-pinned")
@@ -77,7 +115,10 @@ def main() -> None:
         text=True,
     ))
     version = verify_netbox_image(chart, values["tag"], image)
-    print(f"NetBox chart {chart['version']} and tested custom-image base agree on {version}")
+    print(
+        f"NetBox chart {chart['version']} satisfies the operator dependency; "
+        f"the tested custom-image base agrees on {version}"
+    )
 
 
 if __name__ == "__main__":

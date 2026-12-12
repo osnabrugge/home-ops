@@ -9,9 +9,6 @@ spec:
     kind: OCIRepository
     spec:
       interval: 15m
-      layerSelector:
-        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-        operation: copy
       ref:
         tag: 5.4.0
       url: oci://ghcr.io/bjw-s-labs/helm/app-template
@@ -48,7 +45,7 @@ spec:
           app:
             image:
               repository: docker.io/mbentley/omada-controller
-              tag: beta-6.4.0.41@sha256:eddc67c08c60f1378afc38baf791d57f956c562842dc2791e328acdaa231701b
+              tag: beta-6.4.0.51@sha256:eb3ef27dd36dc3b5b738a212a456d2b4dfb8dcb13ab813a5b179d248b72ca70b
             env:
               ROOTLESS: "true"
               MANAGE_HTTP_PORT: &http_port 8088

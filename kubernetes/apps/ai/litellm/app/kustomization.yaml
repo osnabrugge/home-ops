@@ -4,10 +4,12 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./helmrelease.yaml
-  - ./configmap.yaml
   - ./key-policy.yaml
   - ./ciliumnetworkpolicy.yaml
 configMapGenerator:
+  - name: litellm-settings
+    files:
+      - config.yaml=./resources/config.yaml
   - name: litellm-key-policy
     files:
       - key_policy.py

@@ -30,6 +30,15 @@ spec:
           serviceAccountName: kritika-automerge
           automountServiceAccountToken: false
           restartPolicy: Never
+          # Contain cilium/cilium#47913 without changing the cluster datapath.
+          affinity:
+            podAntiAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: gatus-sidecar
+                  namespaces: [observability]
+                  topologyKey: kubernetes.io/hostname
           dnsConfig:
             options:
               - name: ndots

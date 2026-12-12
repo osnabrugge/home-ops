@@ -9,9 +9,6 @@ spec:
     kind: OCIRepository
     spec:
       interval: 1h
-      layerSelector:
-        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-        operation: copy
       ref:
         tag: 5.4.0
       url: oci://ghcr.io/bjw-s-labs/helm/app-template
@@ -26,7 +23,7 @@ spec:
           app:
             image:
               repository: docker.io/maximhq/bifrost
-              tag: v2.9.0@sha256:39bd5dd8eb9c827e23521d8814b7b620e68b6a85e5ba6c6f49f59180893870f5
+              tag: v2.9.1@sha256:f258ac001ad64e708be5b477f1648683cc1edc6dbe693aa48195a0526caa7fac
             env:
               TZ: America/Toronto
               HOME: /tmp
