@@ -238,6 +238,13 @@
       minimumGroupSize: 2,
     },
     {
+      description: "PostgreSQL major upgrades require catalog, extension and data-migration review",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
       // A merged Talos bump triggers tuppr to power-cycle all six nodes.
       description: "Never auto-bump Talos minor/major -- tuppr reboots the whole cluster",
       matchPackageNames: ["siderolabs/talos", "ghcr.io/siderolabs/talosctl"],

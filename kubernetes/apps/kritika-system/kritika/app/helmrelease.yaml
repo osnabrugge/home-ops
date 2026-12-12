@@ -131,6 +131,17 @@ spec:
             generic hardening advice, unless changed behavior activates a concrete
             regression. Anchor findings to changed lines and explain unchanged
             dependencies separately. A dependency bump by itself is not a defect.
+            When carrying a prior finding forward, verify the offending literal or
+            behavior still exists in the current file; a previous review is not
+            evidence of the current contents.
+        - id: actionable-findings-only
+          rule: >-
+            Findings are unresolved defects introduced by this change, not a checklist
+            of observations. Never emit a finding to say a previous finding is fixed,
+            inapplicable or needs no action. Put passed checks, resolved prior findings,
+            cosmetic differences and post-deployment acceptance checks in the summary,
+            not the findings array. If no actionable defect remains, submit an empty
+            findings array; do not attach a severity to a confirmation of correctness.
         - id: upstream-check-evidence
           rule: >-
             For a dependency update, verify upstream release and compatibility claims

@@ -1023,6 +1023,14 @@ review, no open findings, passing CI/render checks and existing stateful or
 maintenance approval gates. GitHub's `CLEAN` mergeability label is not that proof;
 verify actual protection/check requirements before relying on platform auto-merge.
 
+Instance review rules require actionable, unresolved, change-caused defects.
+Passed checks, cosmetic differences, resolved or inapplicable prior findings,
+and post-deployment acceptance checks belong in the summary, not findings with
+a severity. A carried finding must still match the current file, not just the
+previous review's description. Correcting these rules does not retroactively
+validate an existing review: request a native rerun and verify its current-head
+evidence. Never edit stored findings or manufacture a successful check.
+
 ### Guarded routine merging
 
 The app-owned `kritika-automerge` CronJob checks every ten minutes and merges at
