@@ -10,14 +10,14 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 8.4.4
+        tag: 8.4.7
       url: oci://ghcr.io/netbox-community/netbox-chart/netbox
   interval: 1h
   values:
     image:
       registry: ghcr.io
       repository: osnabrugge/netbox-diode
-      tag: "4.7.6"
+      tag: "4.7.7"
       digest: sha256:f4f562090eec63aff4897a77b01341fcfbfbecd47411fd0b8dd6acba497f3fe5
     plugins:
       - netbox_diode_plugin
