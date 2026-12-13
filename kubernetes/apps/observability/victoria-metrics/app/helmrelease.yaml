@@ -12,11 +12,11 @@ spec:
       ref:
         tag: 0.100.2
   interval: 1h
-  # The chart auto-connects Alertmanager, but notifier URLs conflict with blackhole mode.
-  # Remove this staging-only patch when VMAlert takes over rule evaluation.
   postRenderers:
     - kustomize:
         patches:
+          # The chart's notifier URLs conflict with staging blackhole mode.
+          # Remove only this patch when VMAlert takes over rule evaluation.
           - target:
               group: operator.victoriametrics.com
               kind: VMAlert
@@ -24,13 +24,80 @@ spec:
             patch: |-
               - op: remove
                 path: /spec/notifiers
+          # The node chart hard-codes Release.Name into immutable selectors.
+          - target:
+              labelSelector: app.kubernetes.io/name=prometheus-node-exporter
+            patch: |-
+              - op: replace
+                path: /metadata/labels/app.kubernetes.io~1instance
+                value: kube-prometheus-stack
+          - target:
+              group: apps
+              kind: DaemonSet
+              name: node-exporter
+            patch: |-
+              - op: replace
+                path: /spec/selector/matchLabels/app.kubernetes.io~1instance
+                value: kube-prometheus-stack
+              - op: replace
+                path: /spec/template/metadata/labels/app.kubernetes.io~1instance
+                value: kube-prometheus-stack
+          - target:
+              version: v1
+              kind: Service
+              name: node-exporter
+            patch: |-
+              - op: replace
+                path: /spec/selector/app.kubernetes.io~1instance
+                value: kube-prometheus-stack
+  valuesFrom:
+    - kind: ConfigMap
+      name: flux-metrics-configmap
+      valuesKey: flux-metrics.yaml
   values:
     # Stage the replacement before transferring notifications or existing data.
     fullnameOverride: victoria-metrics
+    # Preserve the existing identities and metrics; enable only after history qualification.
     prometheus-node-exporter:
       enabled: false
+      fullnameOverride: node-exporter
+      image:
+        distroless: true
+      prometheusScrape: false
+      releaseLabel: false
+      commonLabels:
+        release: kube-prometheus-stack
+      podLabels:
+        jobLabel: node-exporter
+      service:
+        portName: http-metrics
+      prometheus:
+        monitor:
+          enabled: true
+          jobLabel: jobLabel
+          scrapeTimeout: ""
+          selectorOverride:
+            app.kubernetes.io/name: prometheus-node-exporter
+            app.kubernetes.io/instance: kube-prometheus-stack
+      vmScrape:
+        enabled: false
     kube-state-metrics:
       enabled: false
+      fullnameOverride: kube-state-metrics
+      prometheusScrape: false
+      releaseLabel: false
+      customLabels:
+        release: kube-prometheus-stack
+      selectorOverride:
+        app.kubernetes.io/name: kube-state-metrics
+        app.kubernetes.io/instance: kube-prometheus-stack
+      prometheus:
+        monitor:
+          enabled: true
+          http:
+            honorLabels: true
+      vmScrape:
+        enabled: false
     syncJob:
       enabled: false
     defaultDatasources:

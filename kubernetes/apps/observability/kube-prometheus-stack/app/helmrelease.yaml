@@ -41,6 +41,13 @@ spec:
                   - name: authentik-server
                     namespace: auth
                     port: 80
+          # Retain only the exporter inventory for its later owner handoff.
+          - target:
+              labelSelector: app.kubernetes.io/name in (prometheus-node-exporter,kube-state-metrics)
+            patch: |-
+              - op: add
+                path: /metadata/annotations/helm.sh~1resource-policy
+                value: keep
   valuesFrom:
     - kind: ConfigMap
       name: flux-metrics-configmap
