@@ -29,10 +29,12 @@ database writeability before performing the separate OIDC migration and human
 login/identity tests. A Ceph `HEALTH_OK` result does not establish that an existing
 client mapping is writable.
 
-The rollout order is: repair the current login path, migrate Grafana with an
-identity-preserving rollback, then migrate the remaining verified consumers.
-Only after the last real consumer is moved and the observation period passes
-can Authelia be disabled. LLDAP retirement has its own LDAP/RADIUS consumer gate.
+The remaining rollout order is: validate real Grafana login, identity and recovery
+on its configured Authentik integration, then migrate the remaining verified
+consumers with identity-preserving rollback. The historical RBD incident is not
+proof of a current read-only mount or permission to reinitialize a database.
+Only after the last real consumer is moved and the observation period passes can
+Authelia be disabled. LLDAP retirement has its own LDAP/RADIUS consumer gate.
 No blanket identity cutover, password/passkey migration, administrator grant or
 legacy-database deletion is implied by this strategy.
 
@@ -116,6 +118,13 @@ stack. Before retaining an additional RADIUS adapter, identify the required clie
 capability that Authentik cannot supply and ask the owner to choose between that
 adapter, an applicable Enterprise feature, or deferring the capability. Existing
 manifests are not evidence that every enabled protocol is a requirement.
+
+The [native RADIUS provider](https://docs.goauthentik.io/add-secure-apps/providers/radius/)
+currently supports PAP password authentication in Community Edition.
+Certificate-based EAP-TLS requires Enterprise; CHAP, MS-CHAP/MS-CHAPv2 and
+accounting are not supported. The RADIUS outpost supports TOTP/static-code MFA,
+but not WebAuthn/passkeys. Browser passkey support does not change that protocol
+boundary. No Enterprise purchase or extra adapter is selected by this document.
 
 The current LLDAP backend and controller-only NAS client entries are not a
 commissioned fleet-wide Wi-Fi deployment. If certificate-based network access is
