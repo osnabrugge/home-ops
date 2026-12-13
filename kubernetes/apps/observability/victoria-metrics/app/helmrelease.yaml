@@ -13,7 +13,7 @@ spec:
         tag: 0.100.2
   interval: 1h
   # The chart auto-connects Alertmanager, but notifier URLs conflict with blackhole mode.
-  # Remove this staging-only patch when notification delivery is handed over.
+  # Remove this staging-only patch when VMAlert takes over rule evaluation.
   postRenderers:
     - kustomize:
         patches:
@@ -197,6 +197,9 @@ spec:
     vmalert:
       enabled: true
       spec:
+        # Enabling logs otherwise redirects metric rules to an unconfigured vmauth router.
+        datasource:
+          url: http://vmsingle-victoria-metrics.observability.svc.cluster.local.:8428
         evaluationInterval: 30s
         extraArgs:
           disableAlertgroupLabel: "true"
@@ -266,44 +269,37 @@ spec:
             name: vmsingle
         useStrictSecurity: true
     vlsingle:
+      # Stop the old writer and verify ingestion buffers before enabling claim reuse.
       enabled: false
       route:
-        enabled: true
-        hostnames:
-          - vlogs.homeops.ca
-        parentRefs:
-          - name: envoy-internal
-            namespace: network
+        # Retain the existing Authentik-protected route, never expose the raw API.
+        enabled: false
       spec:
-        extraArgs:
-          syslog.timezone: America/Toronto
-        retentionMaxDiskSpaceUsageBytes: 45GiB
-        retentionPeriod: 1y
-        serviceSpec:
-          metadata:
-            name: vlsingle-syslog
-            annotations:
-              lbipam.cilium.io/ips: 192.168.69.125
-          spec:
-            type: LoadBalancer
-            ports:
-              - name: syslog-tcp-0
-                protocol: TCP
-                port: 5140
-                targetPort: 5140
-              - name: syslog-udp-0
-                protocol: UDP
-                port: 5140
-                targetPort: 5140
-        storage:
-          storageClassName: ceph-block
-          resources:
-            requests:
-              storage: 50Gi
-          dataSourceRef:
-            apiGroup: kopiur.home-operations.com
-            kind: Restore
-            name: vlsingle
+        image:
+          repository: quay.io/victoriametrics/victoria-logs
+          tag: v1.56.0
+        replicaCount: 1
+        retentionPeriod: 90d
+        # Use the original 100Gi claim without creating, resizing or owning another PVC.
+        storage: null
+        storageDataPath: /storage
+        volumes:
+          - name: data
+            persistentVolumeClaim:
+              claimName: server-volume-victoria-logs-0
+        useDefaultResources: false
+        useStrictSecurity: false
+        securityContext:
+          fsGroup: 2000
+          runAsNonRoot: true
+          runAsUser: 1000
+        containers:
+          - name: vlsingle
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+              readOnlyRootFilesystem: true
         syslogSpec:
           tcpListeners:
             - listenPort: 5140
