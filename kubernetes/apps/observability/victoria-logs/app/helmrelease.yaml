@@ -39,6 +39,8 @@ spec:
         annotations:
           # Release Helm's inventory before the operator adopts the same client endpoint.
           helm.sh/resource-policy: keep
+        labels:
+          operator.victoriametrics.com/additional-service: managed
       # Native syslog ingestion (replaces the standalone fluent-bit
       # "syslog-receiver" forwarder). Listens on a high port so the
       # non-root container does not need CAP_NET_BIND_SERVICE; the
@@ -61,6 +63,8 @@ spec:
       retentionPeriod: 90d
       route:
         enabled: true
+        annotations:
+          helm.sh/resource-policy: keep
         hostnames:
           - vlogs.homeops.ca
         parentRefs:
@@ -68,6 +72,8 @@ spec:
             namespace: network
       serviceMonitor:
         enabled: true
+        annotations:
+          helm.sh/resource-policy: keep
     dashboards:
       enabled: true
       grafanaOperator:

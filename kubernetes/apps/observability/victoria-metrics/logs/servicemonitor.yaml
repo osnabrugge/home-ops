@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/servicemonitor_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: victoria-logs
+spec:
+  endpoints:
+    - path: /metrics
+      port: http
+  namespaceSelector:
+    matchNames:
+      - observability
+  selector:
+    matchLabels:
+      operator.victoriametrics.com/additional-service: managed
+    matchExpressions:
+      - key: app.kubernetes.io/instance
+        operator: In
+        values: [victoria-logs, victoria-metrics]
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [victoria-logs-single, vlsingle]
