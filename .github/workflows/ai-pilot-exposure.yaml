@@ -11,7 +11,7 @@ on:
       - kubernetes/apps/network/netboot-xyz/**
       - kubernetes/apps/kube-system/cilium/app/httproute.yaml
       - kubernetes/apps/observability/kube-prometheus-stack/**
-      - kubernetes/apps/observability/victoria-logs/**
+      - kubernetes/apps/observability/victoria-metrics/**
 permissions:
   contents: read
 jobs:

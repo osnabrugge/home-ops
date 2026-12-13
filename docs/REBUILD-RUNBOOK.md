@@ -1182,9 +1182,10 @@ Alertmanager reloader metrics on 8080 and Alertmanager peer traffic on TCP/UDP 9
 `tftp-single-port` intact. VictoriaLogs TCP/UDP syslog remains on 5140 inside the
 cluster, mapped from 514 by its dedicated LoadBalancer.
 
-The chart-managed monitoring/log routes use narrowly targeted Helm
-post-renderers. Re-render them before a chart upgrade changes HTTPRoute names or
-rule layout. A route update must not change StatefulSet/PVC specifications or
+Chart-managed monitoring routes use narrowly targeted Helm post-renderers.
+VictoriaLogs instead retains its app-owned protected route beside the native
+backend; leave the stack's raw VLSingle route disabled. Re-render chart-managed
+routes before an upgrade changes HTTPRoute names or rule layout. A route update must not change StatefulSet/PVC specifications or
 restart Cilium agents. Verify backend readiness and real machine clients
 separately from an anonymous SSO redirect. The read-only outside exposure job
 checks public reachability with a positive control.
@@ -1198,6 +1199,37 @@ and both visible login choices. The existing owner's ordinary browser
 login/logout remains separate acceptance; do not generate an impersonated
 token or reset the local account to manufacture it. See
 [the authentication architecture](AUTH-ARCHITECTURE.md).
+
+### Native VictoriaLogs storage and syslog
+
+The [VictoriaMetrics application](../kubernetes/apps/observability/victoria-metrics/)
+owns the VLSingle backend, `logs/` dashboard/UI resources, `logs-identity/`,
+`collector/` and `logs-mcp/`. The retained `victoria-logs` HelmRelease uses native
+dashboard-only mode: it preserves the generated dashboard model and runs no log
+server. Keep the referenced GrafanaFolder and pinned logs datasource/plugin in
+the owning instance.
+
+The backend mounts the original 100Gi `server-volume-victoria-logs-0` claim at
+`/storage` through the native `data` volume override. Explicit `storage: null`
+removes the stack chart's generated-PVC default. Do not copy a Restore reference,
+shrink the claim, reduce retention or change filesystem identity as a layout
+refactor. The legacy headless `victoria-logs` Service remains the client endpoint;
+keep its identity and the `victoria-logs` scrape job stable.
+
+The dedicated `victoria-logs-syslog` Service retains VIP `192.168.69.125` and
+TCP/UDP 514, forwarding to collector port 5140. Persistent collector queues and
+Kubernetes checkpoints live at `/var/lib/vl-collector`. Keep that host path,
+binary, tenant headers and remote-write URL stable; do not start a second queue
+writer or restore the operator's broad `/var/lib` host mount.
+
+Before a server handoff, verify healthy collectors, a ready same-volume CSI
+checkpoint and a single writer. Stop the old writer before starting its
+replacement, then verify buffered TCP/UDP probes, fixed historical queries,
+scrape labels and application health. Retain recovery snapshots and old claims
+until separately approved cleanup. For rollback, stop the native replica without
+deleting its CR or owned legacy Service, and restore the original complete server
+configuration; merely enabling the dashboard-only chart would use unsafe storage
+and retention defaults.
 
 ### ToolHive CRD and operator ordering
 

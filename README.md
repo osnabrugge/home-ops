@@ -44,20 +44,20 @@ their own approval and tested rollback.
 
 ## Platform
 
-| Area                 | Components                                                                                |
-| -------------------- | ----------------------------------------------------------------------------------------- |
-| Operating system     | Talos Linux                                                                               |
-| Networking           | Cilium, BGP to the Brocade core, Envoy Gateway                                            |
-| DNS and certificates | CoreDNS, OPNsense/LAN DNS, Unbound, cert-manager                                          |
-| Secrets              | Azure Key Vault through External Secrets                                                  |
-| Storage              | Rook-Ceph, OpenEBS local hostpath and NAS01/NAS02 NFS                                     |
-| Application backups  | Kopiur/Kopia to Garage S3 on NAS01                                                        |
-| Databases            | CloudNativePG with database-specific backup/recovery configuration                        |
-| GitOps               | Flux Operator, source-watcher and application ExternalArtifacts                           |
-| Image distribution   | Spegel                                                                                    |
-| External access      | Cloudflare Tunnel and explicitly published Gateway routes                                 |
-| Observability        | Prometheus evaluation, VMAlertmanager and Grafana; VictoriaMetrics collecting in parallel |
-| Dependency updates   | Renovate and GitHub Actions                                                               |
+| Area                 | Components                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| Operating system     | Talos Linux                                                                                  |
+| Networking           | Cilium, BGP to the Brocade core, Envoy Gateway                                               |
+| DNS and certificates | CoreDNS, OPNsense/LAN DNS, Unbound, cert-manager                                             |
+| Secrets              | Azure Key Vault through External Secrets                                                     |
+| Storage              | Rook-Ceph, OpenEBS local hostpath and NAS01/NAS02 NFS                                        |
+| Application backups  | Kopiur/Kopia to Garage S3 on NAS01                                                           |
+| Databases            | CloudNativePG with database-specific backup/recovery configuration                           |
+| GitOps               | Flux Operator, source-watcher and application ExternalArtifacts                              |
+| Image distribution   | Spegel                                                                                       |
+| External access      | Cloudflare Tunnel and explicitly published Gateway routes                                    |
+| Observability        | Prometheus evaluation, VMAlertmanager/Grafana, native VictoriaLogs; parallel VictoriaMetrics |
+| Dependency updates   | Renovate and GitHub Actions                                                                  |
 
 Container images are **not built here**. Personal image recipes belong in
 [container-images](https://github.com/osnabrugge/container-images); reusable
