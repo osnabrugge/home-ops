@@ -36,7 +36,7 @@ named neither server, so files won by default every single session.
 
 | Topic                                             | File                                            |
 | ------------------------------------------------- | ----------------------------------------------- |
-| nas01 / nas02 / migration / ZFS / Garage / kopiur | `repo/nas01.md` ⛔ design is DECIDED            |
+| nas01 / nas02 / migration / ZFS / Garage / kopiur | `repo/nas01.md` — verify current MCP decisions  |
 | printer / Eddy / Klipper / squish / ABS           | `repo/3d-printing.md`                           |
 | Flux / Secrets / Ceph / tuppr / NetBox / Grafana  | `repo/home-ops.md`                              |
 | SSH users + keys (DON'T ASK SEAN — it's here)     | `repo/access.md`, `repo/nas01.md`               |

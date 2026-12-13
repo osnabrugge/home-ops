@@ -48,7 +48,7 @@ their own approval and tested rollback.
 | Networking           | Cilium, BGP to the Brocade core, Envoy Gateway                              |
 | DNS and certificates | CoreDNS, OPNsense/LAN DNS, Unbound, cert-manager                            |
 | Secrets              | Azure Key Vault through External Secrets                                    |
-| Storage              | Rook-Ceph, OpenEBS local hostpath and NAS02 NFS                             |
+| Storage              | Rook-Ceph, OpenEBS local hostpath and NAS01/NAS02 NFS                       |
 | Application backups  | Kopiur/Kopia to Garage S3 on NAS01                                          |
 | Databases            | CloudNativePG with database-specific backup/recovery configuration          |
 | GitOps               | Flux Operator, source-watcher and application ExternalArtifacts             |
@@ -212,9 +212,8 @@ second hand-maintained disk/port inventory here.
 
 ## Operations
 
-Mise registers all four task groups. Bootstrap, Talos and infrastructure Just
-entrypoints forward to Mise; existing Kubernetes-specific Just utilities remain
-available during the transition.
+Mise registers all four task groups. Bootstrap, Talos, infrastructure and
+Kubernetes Just entrypoints are compatibility wrappers for Mise.
 List the repository tasks or run infrastructure tasks from the root:
 
 ```sh

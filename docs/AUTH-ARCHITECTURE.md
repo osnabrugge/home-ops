@@ -7,18 +7,20 @@ second target.** Deploying Authentik and its application operator did not migrat
 every consumer. Do not interpret a provider record, a Ready Pod or an anonymous
 HTTP check as a completed human login.
 
-| Surface                                                         | Current integration                                                           | Intended boundary                                                                                         |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Grafana                                                         | Native Generic OAuth uses Authentik; human sign-in validation remains pending | Preserve existing user IDs, local roles, dashboard ownership and administrator recovery                   |
-| Bifrost dashboard                                               | Authentik full proxy plus native administrator login                          | Private human access; two login layers remain                                                             |
-| Kritika dashboard                                               | Verified native Authentik OIDC on a private native-auth route                 | Reuse the existing browser session; preserve local recovery and deny-default owner/Admin mapping          |
-| Omada controller                                                | Authentik SAML                                                                | Controller browser login, not Wi-Fi/RADIUS or OpenAPI machine authentication                              |
-| PrintStash                                                      | Native Authentik OIDC with an app-specific role scope                         | Preserve local recovery and original browser-device ownership; verify real human login and library access |
-| Autobrr                                                         | Native Authentik OIDC with one immutable allowed subject                      | Additive login option; original password login remains enabled and automatic redirect remains off         |
-| Hubble, netboot.xyz, Prometheus, Alertmanager, VictoriaLogs UIs | App-owned Authentik proxies via the shared component                          | Private browser entry points; preserve cluster Service clients, metrics, boot and syslog transport        |
-| Remaining legacy consumers                                      | Authelia/LLDAP where their actual application configuration still uses them   | Inventory and migrate one consumer at a time; do not remove the old issuer first                          |
-| MCP servers and automated workers                               | Scoped transport/backend credentials and backend RBAC                         | Authentik can protect appropriate entry points, but web SSO does not replace machine authorization        |
-| Kubernetes, Talos and SSH                                       | Native API/client certificates or existing SSH identities                     | Preserve scoped machine credentials and protected recovery access                                         |
+| Surface                                                         | Current integration                                                                    | Intended boundary                                                                                                   |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Grafana                                                         | Native Generic OAuth uses Authentik; human sign-in validation remains pending          | Preserve existing user IDs, local roles, dashboard ownership and administrator recovery                             |
+| Bifrost dashboard                                               | Authentik full proxy plus native administrator login                                   | Private human access; two login layers remain                                                                       |
+| Kritika dashboard                                               | Verified native Authentik OIDC on a private native-auth route                          | Reuse the existing browser session; preserve local recovery and deny-default owner/Admin mapping                    |
+| Omada controller                                                | Authentik SAML                                                                         | Controller browser login, not Wi-Fi/RADIUS or OpenAPI machine authentication                                        |
+| Proxmox pve01 and pve02                                         | Public login-flow checks still return `https://auth.homeops.ca/api/oidc/authorization` | Migrate the actual OIDC clients before retiring Authelia; preserve realm-bound users, grants and recovery access    |
+| FreeRADIUS                                                      | The deployed configuration binds `lldap.auth.svc.cluster.local:3890`                   | Decide required network methods before retaining an adapter; migrate its directory dependency before retiring LLDAP |
+| PrintStash                                                      | Native Authentik OIDC with an app-specific role scope                                  | Preserve local recovery and original browser-device ownership; verify real human login and library access           |
+| Autobrr                                                         | Native Authentik OIDC with one immutable allowed subject                               | Additive login option; original password login remains enabled and automatic redirect remains off                   |
+| Hubble, netboot.xyz, Prometheus, Alertmanager, VictoriaLogs UIs | App-owned Authentik proxies via the shared component                                   | Private browser entry points; preserve cluster Service clients, metrics, boot and syslog transport                  |
+| Remaining legacy consumers                                      | Authelia/LLDAP where their actual application configuration still uses them            | Inventory and migrate one consumer at a time; do not remove the old issuer first                                    |
+| MCP servers and automated workers                               | Scoped transport/backend credentials and backend RBAC                                  | Authentik can protect appropriate entry points, but web SSO does not replace machine authorization                  |
+| Kubernetes, Talos and SSH                                       | Native API/client certificates or existing SSH identities                              | Preserve scoped machine credentials and protected recovery access                                                   |
 
 Grafana's November 8 `Login failed / User sync failed` was reproduced alongside
 `attempt to write a readonly database` and an `emergency_ro` RBD mount. That is
@@ -33,6 +35,13 @@ Only after the last real consumer is moved and the observation period passes
 can Authelia be disabled. LLDAP retirement has its own LDAP/RADIUS consumer gate.
 No blanket identity cutover, password/passkey migration, administrator grant or
 legacy-database deletion is implied by this strategy.
+
+The read-only December 13 check found no LDAP sources inside Authentik: it is not
+using LLDAP as its upstream directory. The default MFA-validation stage still
+skips unenrolled users and has a zero last-validation threshold. Those are current
+configuration facts, not an approved enforcement/session policy. Agree enrollment,
+recovery and sensible session reuse/administrative step-up before changing them;
+a trusted LAN is not by itself a reason to bypass authentication.
 
 Autobrr's app-owned OIDC provider and app-scoped Vault/ESO credentials are
 provisioned before enabling the native client. Its access policy names the

@@ -5,6 +5,19 @@ kind: HelmRelease
 metadata:
   name: radar
 spec:
+  chart:
+    kind: OCIRepository
+    metadata:
+      annotations:
+        helm-chart-version: "1.23.1"
+    spec:
+      interval: 15m
+      # ocharted serves this chart by tag, but digest-addressed fetches return 404.
+      ref:
+        tag: 1.23.1
+      url: oci://ocharted.homeops.ca/skyhook-io.github.io/helm-charts/radar
+      secretRef:
+        name: ocharted-pull
   interval: 1h
   values:
     replicaCount: 1
@@ -62,15 +75,3 @@ spec:
         # it indexes the whole cluster, so it is bursty rather than steady-state.
         cpu: "1"
         memory: 2Gi
-  chart:
-    kind: OCIRepository
-    metadata:
-      annotations:
-        helm-chart-version: 1.23.1
-    spec:
-      interval: 15m
-      ref:
-        tag: 1.23.1
-      url: oci://ocharted.homeops.ca/skyhook-io.github.io/helm-charts/radar
-      secretRef:
-        name: ocharted-pull
