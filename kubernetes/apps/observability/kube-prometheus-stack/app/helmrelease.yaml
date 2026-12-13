@@ -93,6 +93,11 @@ spec:
               namespace: network
       prometheusSpec:
         externalUrl: https://prometheus.homeops.ca
+        # Keep the existing evaluator while handing notification delivery to the native backend.
+        alertingEndpoints:
+          - name: vmalertmanager-victoria-metrics
+            namespace: observability
+            port: http
         podMonitorSelectorNilUsesHelmValues: false
         probeSelectorNilUsesHelmValues: false
         ruleSelectorNilUsesHelmValues: false
