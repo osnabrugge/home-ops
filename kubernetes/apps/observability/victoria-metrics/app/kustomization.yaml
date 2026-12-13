@@ -11,15 +11,6 @@ resources:
   - ./scrapeconfig.yaml
   - ./snapshotpolicy.yaml
   - ./snapshotschedule.yaml
-# Remove these guards only after the previous Flux inventory has released the resources.
-patches:
-  - target:
-      kind: ExternalSecret|GrafanaDashboard|ScrapeConfig
-    patch: |-
-      - op: add
-        path: /metadata/annotations
-        value:
-          kustomize.toolkit.fluxcd.io/prune: disabled
 configMapGenerator:
   - name: flux-metrics-configmap
     files:
@@ -27,5 +18,4 @@ configMapGenerator:
 generatorOptions:
   disableNameSuffixHash: true
   annotations:
-    kustomize.toolkit.fluxcd.io/prune: disabled
     kustomize.toolkit.fluxcd.io/substitute: disabled
