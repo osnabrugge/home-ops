@@ -18,3 +18,75 @@ spec:
     apiGroup: snapshot.storage.k8s.io
     kind: VolumeSnapshot
     name: prometheus-pre-history-backfill-20261213
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/batch/job_v1.json
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: metrics-history-smoke-20261213
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: prometheus
+              topologyKey: kubernetes.io/hostname
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 2000
+        fsGroup: 2000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: vmctl
+          image: quay.io/victoriametrics/vmctl:v1.158.0@sha256:4c4cf37a179d7b44acf188d66da90ded2b640050456307728d25c69cff9a2231
+          args:
+            - prometheus
+            - -s
+            - --disable-progress-bar
+            - --prom-snapshot=/source
+            - --prom-tmp-dir-path=/tmp
+            - --prom-concurrency=1
+            - --prom-filter-label=__name__
+            - --prom-filter-label-value=up
+            - --prom-filter-time-start=2026-11-29T00:00:00Z
+            - --prom-filter-time-end=2026-11-29T00:02:00Z
+            - --vm-addr=http://vmsingle-victoria-metrics.observability.svc.cluster.local.:8428
+            - --vm-concurrency=1
+            - --vm-batch-size=20000
+            - --vm-rate-limit=8388608
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: source
+              mountPath: /source
+              subPath: prometheus-db
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: source
+          persistentVolumeClaim:
+            claimName: prometheus-history-source-20261213
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
