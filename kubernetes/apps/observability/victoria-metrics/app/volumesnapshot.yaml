@@ -35,3 +35,15 @@ spec:
   volumeSnapshotClassName: csi-ceph-blockpool
   source:
     persistentVolumeClaimName: vmsingle-victoria-metrics
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/snapshot.storage.k8s.io/volumesnapshot_v1.json
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: victoria-logs-pre-handoff-20261213
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  volumeSnapshotClassName: csi-ceph-blockpool
+  source:
+    persistentVolumeClaimName: server-volume-victoria-logs-0

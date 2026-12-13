@@ -1,5 +1,5 @@
 ---
-# Dedicated LoadBalancer for syslog ingestion into VictoriaLogs. The chart's
+# Dedicated LoadBalancer for buffered syslog ingestion through the collectors. The chart's
 # primary service stays ClusterIP (HTTP API on 9428, exposed via the internal
 # HTTPRoute); this service carries only the syslog ports on the dedicated VIP
 # previously owned by the fluent-bit syslog-receiver app.
@@ -14,9 +14,8 @@ metadata:
 spec:
   type: LoadBalancer
   selector:
-    app: server
-    app.kubernetes.io/instance: victoria-logs
-    app.kubernetes.io/name: victoria-logs-single
+    app.kubernetes.io/instance: victoria-logs-collector
+    app.kubernetes.io/name: victoria-logs-collector
   ports:
     - name: syslog-tcp
       port: 514
