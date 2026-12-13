@@ -922,9 +922,22 @@ healthy new model do not retroactively turn that old Kritika status green.
 
 The instance's `config.rules` requires current-head/consumer evidence before a
 finding, correct use of upstream tag suggestions, and disclosure of failed or
-unfinished upstream checks. These are instance rules rather than only a new
-`.kritika.yaml`: repository policy is read from the merge base, so adding it
-alone would not necessarily affect already-open, unre-based PRs.
+unfinished upstream checks. These remain instance rules, independent of the
+repository's native [.kritika.yaml](../.kritika.yaml) policy.
+
+The policy loads the tracked
+[review skill](../.agents/skills/reviewing-pull-requests/SKILL.md), adapted from
+onedr0p for this environment's AKV/External Secrets and preservation requirements.
+Kritika reads both policy and skill files, including their references, from the
+trusted merge base. They apply when that base contains them, not retroactively
+to already-open, unre-based PRs. Keep these shared instructions under
+`.agents/skills`, not the gitignored `.claude` directory.
+
+The native tool loader supplies flate from its pinned Aqua registry package on
+first use, with the published asset checksum verified. The inherited Renovate
+annotation manager and existing `flate` group keep this pin synchronized with
+CI and Mise; no additional manager is needed. This policy changes no provider,
+model, deadline, review budget, approval or publication controls.
 
 Qualify the model with nonpublishing positive and negative controls before
 relying on a public review: an already-correct dependency head must not produce
