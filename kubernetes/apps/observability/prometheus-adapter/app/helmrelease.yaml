@@ -13,8 +13,10 @@ spec:
         tag: 5.4.3
   interval: 1h
   values:
+    logLevel: 1
     prometheus:
-      url: http://prometheus-operated.observability.svc.cluster.local
+      url: http://vmsingle-victoria-metrics.observability.svc.cluster.local
+      port: 8428
     rules:
       default: false
       external:
@@ -23,4 +25,5 @@ spec:
             namespaced: false
           name:
             as: probe_success
-          metricsQuery: max_over_time(<<.Series>>{<<.LabelMatchers>>}[1m])
+          # Keep the original label shape when MetricsQL preserves the metric name.
+          metricsQuery: max without (__name__) (max_over_time(<<.Series>>{<<.LabelMatchers>>}[1m]))
