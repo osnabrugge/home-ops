@@ -3,7 +3,8 @@
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: plex
+  # Preserve existing app claim names and ordinary, non-admin allocation.
+  name: ${APP}
 spec:
   spec:
     devices:
