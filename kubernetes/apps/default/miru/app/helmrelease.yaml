@@ -13,6 +13,8 @@ spec:
         tag: 2.4.0
   interval: 1h
   values:
+    image:
+      digest: sha256:092c189182b1d602f9ef43761f1a97ad2cdbf1adf7869012ad5710d13d5e2e34
     workload:
       kind: StatefulSet
       annotations:
