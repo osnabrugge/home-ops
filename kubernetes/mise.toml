@@ -105,16 +105,6 @@ run = '"$MISE_MONOREPO_ROOT/scripts/maintenance-silence.sh" stop'
 description = "Show active maintenance-window silences"
 run = '"$MISE_MONOREPO_ROOT/scripts/maintenance-silence.sh" status'
 
-[tasks.seed-sops-key]
-description = "Copy the Flux sops-age key into a namespace"
-usage = 'arg "<ns>" help="Destination namespace"'
-# Retain the existing SSA manager identity during the task migration.
-run = '''
-kubectl get secret sops-age -n flux-system -o json \
-    | jq 'del(.metadata.namespace, .metadata.uid, .metadata.resourceVersion, .metadata.creationTimestamp, .metadata.managedFields, .metadata.ownerReferences)' \
-    | kubectl apply --server-side --field-manager=just-seed-sops-key -n "$usage_ns" -f -
-'''
-
 [tasks.seed-kopiur-secret]
 description = "Copy kopiur-repository-secret into a namespace"
 usage = 'arg "<ns>" help="Destination namespace"'

@@ -975,8 +975,8 @@ and instance Kustomizations to that artifact. Other applications can continue
 using GitRepository until migrated individually.
 
 If source-watcher is unavailable, temporarily point both Flux Kustomizations
-back at `GitRepository/flux-system` to deliver the repair. Preserve SOPS
-decryption and the distribution pin. Konflate has been retired; use Flate for
+back at `GitRepository/flux-system` to deliver the repair. Preserve Azure Key
+Vault/External Secrets access and the distribution pin. Konflate has been retired; use Flate for
 deterministic rendering and Kritika for reviews, not as interchangeable checks.
 
 ### Dependency rollout compatibility
@@ -1537,9 +1537,10 @@ These devices return ambiguous or non-printable interface names, so their
 interface proposals are disabled rather than creating duplicate or invalid
 interfaces. This is not fleet-wide hardware, port or cable discovery.
 
-The SNMP credential is SOPS-encrypted, not embedded in the agent ConfigMap.
-Seed the existing namespace decryption key with
-`just kube seed-sops-key observability` when rebuilding. The ConfigMap disables
+The SNMP credential comes from the AKV `netbox-discovery-snmp` object through
+the app-owned ExternalSecret of the same name; it is not embedded in the agent
+ConfigMap. Restore Azure access rather than generating a replacement credential.
+The ConfigMap disables
 Flux substitution so Orb resolves credential environment variables at runtime.
 The agent has no Kubernetes API token and egress is limited to the four SNMP
 endpoints, cluster DNS and the authenticated gateway.

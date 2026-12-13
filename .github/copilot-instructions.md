@@ -38,7 +38,7 @@ named neither server, so files won by default every single session.
 | ------------------------------------------------- | ----------------------------------------------- |
 | nas01 / nas02 / migration / ZFS / Garage / kopiur | `repo/nas01.md` ⛔ design is DECIDED            |
 | printer / Eddy / Klipper / squish / ABS           | `repo/3d-printing.md`                           |
-| Flux / SOPS / Ceph / tuppr / NetBox / Grafana     | `repo/home-ops.md`                              |
+| Flux / Secrets / Ceph / tuppr / NetBox / Grafana  | `repo/home-ops.md`                              |
 | SSH users + keys (DON'T ASK SEAN — it's here)     | `repo/access.md`, `repo/nas01.md`               |
 | RBD read-only cascade                             | `repo/rbd-readonly.md`                          |
 | what's parked and why                             | `repo/blocked-work.md`, `repo/deferred-work.md` |

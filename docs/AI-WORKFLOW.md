@@ -454,8 +454,9 @@ The AI namespace draft is corrected before publication. LiteLLM uses an isolated
 single-instance `litellm-db` on the existing CNPG operator and PostgreSQL image;
 `postgres16` and its users/databases are unchanged. This pilot database is not HA.
 The model cache and pilot database have pruning fences. New master, salt and
-worker keys are SOPS-encrypted with the existing cluster recipient; the namespace
-root owns decryption because child namespaces do not hold the Flux age key.
+worker keys come from the AKV `litellm-auth` object through the LiteLLM-owned
+ExternalSecret. Preserve the existing values; changing the salt is not a
+credential-provider migration.
 
 The inactive LiteLLM operator draft targets 0.0.25. Upstream 0.0.26 still grants
 cluster-wide deployment and Secret create/delete/write access and has no supported
@@ -606,7 +607,7 @@ authentication is configured; a private route alone is not authentication.
   separate privilege-separated `PVEAuditor` token on an existing principal,
   stored in Key Vault as `pve02-mcp`; no additional local account is required.
   Shell execution is denied, backend TLS verification remains enabled, and
-  clients need the separate SOPS-managed MCP transport key. The backend loads
+  clients need the separate AKV-backed `proxmox-mcp-auth` transport key. The backend loads
   its configuration at startup: after a configuration/key change, wait for
   External Secrets to refresh, restart the stateless MCP backend pod, and
   verify actual reads against both targets.

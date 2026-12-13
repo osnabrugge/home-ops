@@ -9,8 +9,6 @@ components:
   - ../kopiur-system/kopiur/credentials
 resources:
   - ./namespace.yaml
-  # Namespace root owns SOPS decryption; child namespaces have no age key.
-  - ./proxmox-mcp/auth.sops.yaml
   - ./operator/ks.yaml
   - ./arr-mcp/ks.yaml
   - ./brocade-mcp/ks.yaml

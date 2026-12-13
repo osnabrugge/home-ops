@@ -1156,8 +1156,8 @@ expansion slots. Out of date but structurally valuable.
       `Token(user=u, write_enabled=True, version=1)` via `manage.py shell`.
       _Real fix:_ add key `api_token_peppers` to `netbox-secret` holding JSON with
       integer keys and ≥50-char values, e.g. `{"1": "<50+ random chars>"}`, and
-      reference it from NetBox config. Blocked on Azure Key Vault (403) unless done
-      via SOPS — `just kube seed-sops-key observability` then a `*.sops.yaml`.
+      reference it from NetBox config through Azure Key Vault/External Secrets.
+      Verify the current value first; a secret-provider change must not rotate a pepper.
       ⚠️ Losing the pepper invalidates every v2 token minted with it.
 
 ---
@@ -1364,70 +1364,20 @@ That is _higher_ than the 146k/day measured in July.
 - [ ] P1: after Friday, add a **subscription budget alert** at $100 and $130 so
       this can never silently exhaust again (needs write access; blocked now).
 
-### Secret store — plan of record (decided 2026-08-09)
+### Secret store — current standard
 
-**Two layers, not one.** "The backup until Friday" is not just SOPS:
+Azure Key Vault is the GitOps secret source of truth, synchronized by External
+Secrets. The earlier encrypted-manifest fallback and alternative-store evaluation
+are superseded; do not reintroduce either without an explicit owner decision.
 
-| Layer                  | Purpose                                      | Status                         |
-| ---------------------- | -------------------------------------------- | ------------------------------ |
-| SOPS/age               | create **new** secrets while Azure is 403    | ✅ working                     |
-| Nightly backup CronJob | age-encrypted dump of all 84 to a kopiur PVC | ✅ proven (84 secrets, 160 KB) |
-| Azure Key Vault        | the 84 existing secrets                      | ⛔ 403 until Friday            |
+The remaining legacy credentials were imported without rotation and are owned by
+app-local ExternalSecrets. Previously delivered Kubernetes Secrets are retained
+when the vault is unavailable; fresh provisioning still requires Azure access.
 
-**Azure stays** (it is credit-funded, and the cost is now understood — see above).
-Bitwarden Secrets Manager becomes a **second, independent store**, not a replacement.
-
-> ⚠️ **Vaultwarden cannot do this.** Vaultwarden implements the _Password Manager_
-> API only; it does **not** implement Bitwarden **Secrets Manager**, so ESO's
-> native `bitwardensecretsmanager` provider cannot talk to it. If the goal is a
-> fully self-hosted second store, the real options are:
-> (a) ESO **webhook** provider in front of a `bw` CLI container against Vaultwarden
-> — this is the Home-Operations Discord approach; no auth on the serve API, so
-> it needs a NetworkPolicy;
-> (b) **Infisical** or **OpenBao**, both of which have first-class ESO providers
-> and can run in-cluster;
-> (c) Bitwarden Secrets Manager **cloud** free tier (below) — least work.
-
-**Bitwarden Secrets Manager (cloud) — after Friday.**
-
-Verified facts (don't re-research these):
-
-- Secrets Manager is a **different product from Password Manager**. The $20/yr
-  Premium does **not** include it. It doesn't need to — the **free tier is
-  sufficient**: unlimited secrets, up to 3 machine accounts, projects. It does
-  require creating a (free) _organization_.
-- ESO ships a native `bitwardensecretsmanager` provider.
-- ⚠️ It needs a **second service**, `bitwarden-sdk-server` — the Bitwarden Rust SDK
-  is ~150 MB and needs CGO, so ESO wraps it behind a small REST service. It is a
-  dependency in the ESO chart: `--set bitwarden-sdk-server.enabled=true`.
-- ⚠️ That service **must serve HTTPS**, so it needs a cert-manager certificate and
-  the `caBundle` pasted into the SecretStore. This is the real added complexity
-  versus Azure — budget for it.
-- A SecretStore is **1 store == 1 organization/project**.
-- ⚠️ `dataFrom.find` is broken upstream ([ESO #6550]) — it ignores
-  `name.regexp`/`tags`/`path` and returns every org secret keyed by UUID. Avoid it.
-  `dataFrom.extract` and explicit `data[]` are unaffected.
-- The machine-account token is itself a k8s Secret → chicken-and-egg → **SOPS**
-  covers the bootstrap.
-
-**Why the migration is tractable.** The repo uses ~40 distinct Key Vault keys, each
-a JSON blob, consumed by `dataFrom.extract`; only 3 ExternalSecrets use explicit
-`data[].remoteRef`. Bitwarden stores flat string values and ESO's `extract` parses
-a JSON _value_, so one Bitwarden secret per KV key with the identical JSON body is
-a 1:1 mapping. The repo change is then a single `secretStoreRef.name` swap.
-
-**Why wait for Friday.** Migration needs the _source_ JSON blobs out of Key Vault.
-The escrow holds the **rendered** Secrets, not the KV blobs, so doing it now means
-hand-reconstructing 40 JSON documents — slow and easy to get wrong. Friday: Azure
-returns → dump the blobs → push to Bitwarden → flip the store ref → decommission.
-
-- [ ] P1: Friday — create the Bitwarden org + `homeops` project + machine account.
-- [ ] P1: Enable `bitwarden-sdk-server` in the ESO HelmRelease + cert-manager cert.
-- [ ] P1: SOPS-encrypt the machine-account token as the bootstrap credential.
-- [ ] P1: Script the KV→Bitwarden blob copy, then swap `secretStoreRef.name`.
-- [ ] P2: Keep Azure as a warm second store for a couple of weeks, then retire.
-
-[ESO #6550]: https://github.com/external-secrets/external-secrets/issues/6550
+The nightly age-encrypted runtime-Secret archive remains a backup, not a second
+live secret store. Its existing recovery identity is escrowed in AKV as
+`secret-backup-age-key`; it is not a Flux bootstrap dependency. Preserve recovery
+of retained archives rather than generating a replacement identity.
 
 ### ⚠️ ROLL-BACK OWED: homeops-runner GitHub App scope creep (2026-08-08)
 

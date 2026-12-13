@@ -54,10 +54,6 @@ sync resource:
 view-secret ns secret:
     mise run //kubernetes:view-secret --metadata-only "$@"
 
-[doc('Copy the Flux sops-age key into a namespace')]
-seed-sops-key ns:
-    mise run //kubernetes:seed-sops-key "$@"
-
 [doc('Copy kopiur-repository-secret into a namespace')]
 seed-kopiur-secret ns:
     mise run //kubernetes:seed-kopiur-secret "$@"

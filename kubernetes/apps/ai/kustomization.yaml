@@ -8,7 +8,6 @@ components:
   - ../kopiur-system/kopiur/credentials
 resources:
   - ./namespace.yaml
-  - ./secret.sops.yaml
   - ./bifrost/ks.yaml
   - ./litellm/ks.yaml
   # Memini's canonical manifests are staged; commissioning is not part of this recovery.

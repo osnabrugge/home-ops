@@ -102,15 +102,20 @@ make the diagram look complete. Lifecycle must cover group changes, application
 sessions, API tokens, SSH keys/certificates and network credentials; disabling an
 IdP user alone does not revoke every issued backend credential.
 
-FreeRADIUS can remain the network-protocol adapter while Authentik becomes the
-directory authority. It is not redundant merely because the web IdP is
-standardized. Its current LLDAP backend and controller-only NAS client entries
-are not a working fleet-wide Wi-Fi deployment. Pilot certificate-based EAP-TLS
-with actual AP/switch source addresses, server trust, VLAN mapping and accounting;
-do not assume PEAP/MSCHAPv2 can validate Authentik password hashes through LDAP.
-Keep existing SSIDs, production port authentication and recovery logins unchanged
-until those tests pass. Authelia and LLDAP retire only after their actual
-consumers migrate; this is not a request to deploy another identity product.
+Authentik is the default standard, not one member of a permanent evaluation
+stack. Before retaining an additional RADIUS adapter, identify the required client
+capability that Authentik cannot supply and ask the owner to choose between that
+adapter, an applicable Enterprise feature, or deferring the capability. Existing
+manifests are not evidence that every enabled protocol is a requirement.
+
+The current LLDAP backend and controller-only NAS client entries are not a
+commissioned fleet-wide Wi-Fi deployment. If certificate-based network access is
+chosen, verify actual AP/switch source addresses, certificate trust and any
+required VLAN/accounting behavior. Do not assume PEAP/MSCHAPv2 can validate
+Authentik password hashes through LDAP. Keep existing SSIDs, production port
+authentication and recovery logins unchanged until the chosen path is tested.
+Authelia and LLDAP retire after their actual consumers migrate, not by adding
+another parallel identity source.
 
 ## Current decision and rollout (2026-10-26)
 
@@ -196,8 +201,8 @@ The operator's [editor schema](../kubernetes/apps/auth/authentik-operator/schema
 is derived from the installed `authentikapplications.authentik.starry.blue`
 CRD's `v1alpha1` OpenAPI schema. Refresh it when updating that API; consumer
 manifests reference this app-owned copy because the shared schema catalog does
-not publish this custom resource. Encrypted manifests keep their workspace
-schema association without rewriting ciphertext or introducing SOPS comments.
+not publish this custom resource. Credentials come from Azure Key Vault through
+External Secrets, not encrypted manifests in Git.
 
 The pinned native role importer cannot select third-party
 `guardian.view_roleobjectpermission`, and its codename-only lookup would also

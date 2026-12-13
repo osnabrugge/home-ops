@@ -243,7 +243,6 @@ class JustCompatibilityTests(unittest.TestCase):
             (["kube", "maintenance-status"], ["run", "//kubernetes:maintenance-status"]),
             (["kube", "sync", "ks"], ["run", "//kubernetes:sync", "ks"]),
             (["kube", "view-secret", "test-ns", "test-secret"], ["run", "//kubernetes:view-secret", "--metadata-only", "test-ns", "test-secret"]),
-            (["kube", "seed-sops-key", "test-ns"], ["run", "//kubernetes:seed-sops-key", "test-ns"]),
             (["kube", "seed-kopiur-secret", "test-ns"], ["run", "//kubernetes:seed-kopiur-secret", "test-ns"]),
             (["kube", "render-local-ks", "test-ns", "test-app"], ["run", "//kubernetes:render-local-ks", "test-ns", "test-app"]),
             (["log", "info", "message with spaces", "key", "value with spaces"], ["run", "//:log", "info", "message with spaces", "key", "value with spaces"]),
@@ -329,7 +328,6 @@ class KubernetesTaskTests(unittest.TestCase):
             )
             stub.chmod(0o700)
             for name, manager in (
-                ("seed-sops-key", "just-seed-sops-key"),
                 ("seed-kopiur-secret", "just-seed-kopiur"),
             ):
                 with self.subTest(task=name):
@@ -350,10 +348,6 @@ class KubernetesTaskTests(unittest.TestCase):
                         "-n", "test-destination", "-f", "-",
                     ])
                     metadata = {"name": "synthetic-test-secret"}
-                    if name == "seed-sops-key":
-                        metadata |= {
-                            key: secret["metadata"][key] for key in ("labels", "annotations")
-                        }
                     self.assertEqual(actual["manifest"], secret | {"metadata": metadata})
 
     def test_support_tasks_use_the_monorepo_root_and_forward_arguments(self):

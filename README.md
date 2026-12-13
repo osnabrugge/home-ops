@@ -47,7 +47,7 @@ their own approval and tested rollback.
 | Operating system     | Talos Linux                                                                 |
 | Networking           | Cilium, BGP to the Brocade core, Envoy Gateway                              |
 | DNS and certificates | CoreDNS, OPNsense/LAN DNS, Unbound, cert-manager                            |
-| Secrets              | Azure Key Vault through External Secrets; SOPS for Flux bootstrap           |
+| Secrets              | Azure Key Vault through External Secrets                                    |
 | Storage              | Rook-Ceph, OpenEBS local hostpath and NAS02 NFS                             |
 | Application backups  | Kopiur/Kopia to Garage S3 on NAS01                                          |
 | Databases            | CloudNativePG with database-specific backup/recovery configuration          |
@@ -232,6 +232,14 @@ reopens, not that Kubernetes or storage has fully recovered.
 Before using `//bootstrap:` and `//talos:` commands, complete the offline
 validation described in their guides. Preserve
 the original cluster secrets; provider migration is not credential rotation.
+
+GitOps does not carry encrypted Secret manifests or a second secret-store
+fallback. External Secrets retains previously delivered values if Key Vault is
+temporarily unavailable; a fresh bootstrap still requires authorized Azure access.
+
+The identity for existing age-encrypted runtime-Secret backups is escrowed in AKV
+as `secret-backup-age-key`. It is only for archive recovery, not Flux decryption.
+Do not replace it while those archives remain within retention.
 
 For cluster status:
 

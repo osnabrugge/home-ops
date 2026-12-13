@@ -26,7 +26,7 @@ spec:
             - name: dump
               image: docker.io/alpine/k8s:1.37.4@sha256:cab28545efcaa712d0493994d01040683f625ee4db65aa43c37d8e666a65a887
               env:
-                # Public half of the Flux sops-age key - safe to store in clear.
+                # Archive identity is escrowed in AKV as secret-backup-age-key.
                 - name: AGE_RECIPIENT
                   value: age1zq3xj6j6qvfq4x55yzwr67myz0k3j3gjf8amtp3zz7hmxc4daq8qt677g5
                 - name: KEEP
@@ -41,9 +41,8 @@ spec:
                   stamp="$$(date -u +%Y%m%dT%H%M%SZ)"
                   out="/data/eso-secrets-$${stamp}.json.age"
 
-                  # Azure Key Vault has been returning 403 since the spend cap hit, so
-                  # these 84 Secrets survive only because deletionPolicy is Retain.
-                  # Delete one and it is unrecoverable until Azure is back.
+                  # Back up the last successfully synchronized runtime Secrets.
+                  # Vault errors must not cause their deletion or replacement.
                   kubectl get secret -A \
                     -l reconcile.external-secrets.io/managed=true \
                     -o json > /tmp/dump.json
