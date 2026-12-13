@@ -28,7 +28,6 @@ spec:
   metricRelabelings:
     - targetLabel: service
       replacement: blackbox-exporter-lan
-      action: replace
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/probe_v1.json
 apiVersion: monitoring.coreos.com/v1
@@ -36,6 +35,7 @@ kind: Probe
 metadata:
   name: lan-nfs
 spec:
+  # Existing NAS02-backed HPAs select this job; NAS01 is probed separately.
   jobName: nfs_probe
   module: tcp_connect
   prober:
@@ -47,7 +47,40 @@ spec:
   metricRelabelings:
     - targetLabel: service
       replacement: blackbox-exporter-lan
-      action: replace
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/probe_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: lan-nas01-nfs
+spec:
+  module: tcp_connect
+  prober:
+    url: blackbox-exporter-lan.observability.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      static:
+        - nas01.in.homeops.ca:2049
+  metricRelabelings:
+    - targetLabel: service
+      replacement: blackbox-exporter-lan
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/probe_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: lan-s3
+spec:
+  module: tcp_connect
+  prober:
+    url: blackbox-exporter-lan.observability.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      static:
+        - nas01.in.homeops.ca:9000
+  metricRelabelings:
+    - targetLabel: service
+      replacement: blackbox-exporter-lan
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/probe_v1.json
 apiVersion: monitoring.coreos.com/v1
@@ -66,7 +99,6 @@ spec:
   metricRelabelings:
     - targetLabel: service
       replacement: blackbox-exporter-lan
-      action: replace
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/probe_v1.json
 apiVersion: monitoring.coreos.com/v1
@@ -74,12 +106,9 @@ kind: Probe
 metadata:
   name: lan-zig01
 spec:
-  # Feeds the zigbee zeroscaler HPA (ZEROSCALER_JOB_NAME: zig01_probe). Must stay a
-  # dedicated Probe: the HPA selects on the job label alone, so folding zig01 into a
-  # shared job would average probe_success across every target in it.
+  # The HPA selects by job alone; do not average this with another gateway.
   jobName: zig01_probe
-  # The serial-over-TCP endpoint has a single client: probing it can evict
-  # Zigbee2MQTT's connection. Gate on host reachability without opening the port.
+  # TCP probing the single-client serial endpoint can evict Zigbee2MQTT.
   module: icmp
   prober:
     url: blackbox-exporter-lan.observability.svc.cluster.local:9115
@@ -90,4 +119,4 @@ spec:
   metricRelabelings:
     - targetLabel: service
       replacement: blackbox-exporter-lan
-      action: replace
+---

@@ -5,10 +5,17 @@ kind: HelmRelease
 metadata:
   name: blackbox-exporter-lan
 spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      url: oci://ghcr.io/prometheus-community/charts/prometheus-blackbox-exporter
+      ref:
+        tag: 12.1.1
   interval: 1h
   values:
     fullnameOverride: blackbox-exporter-lan
-    # Durable containment for https://github.com/cilium/cilium/issues/47913.
+    # Keep LAN probes off Prometheus's node while cilium/cilium#47913 is open.
     affinity:
       podAntiAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:
@@ -23,15 +30,6 @@ spec:
           value: "1000 1000"
     config:
       modules:
-        http_2xx:
-          prober: http
-          timeout: 5s
-          http:
-            valid_http_versions:
-              - HTTP/1.1
-              - HTTP/2.0
-            follow_redirects: true
-            preferred_ip_protocol: ip4
         icmp:
           prober: icmp
           timeout: 5s
@@ -58,10 +56,3 @@ spec:
           annotations:
             summary: |-
               The probe targeting {{ $labels.instance }} is currently having connectivity issues
-  chart:
-    kind: OCIRepository
-    spec:
-      interval: 15m
-      url: oci://ghcr.io/prometheus-community/charts/prometheus-blackbox-exporter
-      ref:
-        tag: 12.1.1
