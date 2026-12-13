@@ -12,6 +12,18 @@ spec:
       ref:
         tag: 0.100.2
   interval: 1h
+  # The chart auto-connects Alertmanager, but notifier URLs conflict with blackhole mode.
+  # Remove this staging-only patch when notification delivery is handed over.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: operator.victoriametrics.com
+              kind: VMAlert
+              name: victoria-metrics
+            patch: |-
+              - op: remove
+                path: /spec/notifiers
   values:
     # Stage the replacement before transferring notifications or existing data.
     fullnameOverride: victoria-metrics
