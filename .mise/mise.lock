@@ -163,14 +163,14 @@ signer = "sigstore-oidc:https://github.com/jdx/usage/.github/workflows/publish-c
 repository_ids = { repository = "677629099" }
 
 [[tools.yq]]
-version = "4.54.3"
+version = "4.55.1"
 backend = "aqua:mikefarah/yq"
-specifiers = ["4.54.3"]
+specifiers = ["4.55.1"]
 
 [tools.yq."platforms.linux-x64"]
-checksum = "sha256:129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_amd64"
-url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/726219936"
+checksum = "sha256:6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9"
+url = "https://github.com/mikefarah/yq/releases/download/v4.55.1/yq_linux_amd64"
+url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/872912761"
 provenance = "cosign"
 
 [[tools.zizmor]]
