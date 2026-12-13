@@ -56,12 +56,15 @@ spec:
     triggerLoopOnEvent: true
     policy: sync
     sources:
+      - crd
       - gateway-httproute
       - service
     txtOwnerId: main
     txtPrefix: k8s.main.%{record_type}-
     domainFilters:
       - homeops.ca
+    # Applies to every source; exclude the already-labelled public tunnel record.
+    labelFilter: external-dns.home-operations.com/provider notin (cloudflare)
     serviceMonitor:
       # Replaced by ./servicemonitor.yaml — the chart also scrapes the webhook port,
       # which does not serve /metrics. See that file for the full explanation.
