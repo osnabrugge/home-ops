@@ -10,6 +10,15 @@ resources:
   - ./helmrelease.yaml
   - ./prometheusrule.yaml
   - ./scrapeconfig.yaml
+# Keep shared resources alive while their Flux inventory moves to victoria-metrics.
+patches:
+  - target:
+      kind: ExternalSecret|GrafanaDashboard|ScrapeConfig
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          kustomize.toolkit.fluxcd.io/prune: disabled
 configMapGenerator:
   - name: flux-metrics-configmap
     files:
@@ -17,4 +26,5 @@ configMapGenerator:
 generatorOptions:
   disableNameSuffixHash: true
   annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
     kustomize.toolkit.fluxcd.io/substitute: disabled
