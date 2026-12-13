@@ -33,4 +33,4 @@ resources:
   - ../printing/spoolman/mcp
   - ./talos-mcp/ks.yaml
   - ./truenas-mcp/ks.yaml
-  - ../observability/victoria-logs/mcp
+  - ../observability/victoria-metrics/logs-mcp
