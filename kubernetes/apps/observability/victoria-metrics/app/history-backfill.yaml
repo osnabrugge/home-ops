@@ -23,15 +23,23 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: metrics-history-smoke-20261213
+  name: metrics-history-backfill-20261213
 spec:
   backoffLimit: 0
-  activeDeadlineSeconds: 1800
+  activeDeadlineSeconds: 172800
   template:
     spec:
       restartPolicy: Never
       automountServiceAccountToken: false
       affinity:
+        podAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: vmsingle
+                topologyKey: kubernetes.io/hostname
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             - labelSelector:
@@ -53,24 +61,22 @@ spec:
             - prometheus
             - -s
             - --disable-progress-bar
-            - --prom-snapshot=/source
+            - --prom-snapshot=/source/vm-history-export-20261213
             - --prom-tmp-dir-path=/tmp
             - --prom-concurrency=1
             - --prom-filter-label=__name__
-            - --prom-filter-label-value=up
-            - --prom-filter-time-start=2026-11-29T00:00:00Z
-            - --prom-filter-time-end=2026-11-29T00:02:00Z
+            - --prom-filter-label-value=.*
             - --vm-addr=http://vmsingle-victoria-metrics.observability.svc.cluster.local.:8428
             - --vm-concurrency=1
             - --vm-batch-size=20000
-            - --vm-rate-limit=8388608
+            - --vm-rate-limit=33554432
           resources:
             requests:
-              cpu: 100m
-              memory: 128Mi
+              cpu: 250m
+              memory: 256Mi
             limits:
-              cpu: "1"
-              memory: 1Gi
+              cpu: "2"
+              memory: 2Gi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
