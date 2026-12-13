@@ -48,6 +48,7 @@ spec:
     news:
       news_feed_enabled: "false"
     plugins:
+      # Datasource-specific plugins are pinned by their owning GrafanaDatasource.
       plugin_admin_enabled: "false"
     security:
       angular_support_enabled: "true"

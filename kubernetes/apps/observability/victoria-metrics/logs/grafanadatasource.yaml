@@ -16,4 +16,4 @@ spec:
     url: http://victoria-logs.observability.svc.cluster.local.:9428
   plugins:
     - name: victoriametrics-logs-datasource
-      version: 0.26.3
+      version: 0.34.0

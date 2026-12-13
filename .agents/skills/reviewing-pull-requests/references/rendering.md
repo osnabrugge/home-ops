@@ -33,6 +33,16 @@ template that errors on this repository's values. A failed input the
 change does not touch, or a source flate failed to fetch, says nothing
 about the change.
 
+App-scoped `ExternalArtifact`s are generated outside the namespace tree.
+If flate finds no matching HelmRelease, do not count that as a successful
+render. First render the selected Kustomization with `flux build
+kustomization <name> --namespace <namespace> --path <app path>
+--kustomization-file <ks.yaml> --dry-run` into a private input directory,
+then pass that directory to flate. For a diff, generate the two inputs
+independently from their respective worktrees and use `--path-orig`;
+never resolve both sides against the candidate. Include referenced
+`valuesFrom` objects and relevant parent patches, or state those omissions.
+
 A render that succeeds is an offline approximation of what the cluster
 applies: CRDs and Secrets are left out, patches Flux applies from a parent
 Kustomization are not, and templates that branch on Kubernetes
