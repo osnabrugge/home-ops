@@ -684,11 +684,31 @@ API; a NUT process inside Kubernetes cannot halt its Talos host.
 
 The off-cluster implementation is under [infrastructure/power](../infrastructure/power/),
 with the bounded observer/sequencer in [ups_shutdown.py](../scripts/ups_shutdown.py).
-NAS01 hosts a separate pinned, server-only NUT Compose project on
-`127.0.0.1:3493`. It polls both existing UPS cards; it runs no `upsmon`, has no
-NUT command users, and never invokes driver shutdown. Existing SNMP dashboards
-remain in place. The approved SNMP credential is provisioned only into private
-host configuration, not the example in Git.
+The pinned server-only NUT Compose template declares `127.0.0.1:3493` for the
+local observer and `192.168.42.45:3493` for native Talos clients. Applying the LAN
+binding and private client account requires a separately approved NAS01 rollout;
+the Git template is not evidence that either is active. The server polls both
+existing UPS cards, runs no `upsmon` and never invokes driver shutdown. Provision
+the private `talos` account with only `upsmon secondary`: no `actions`, `instcmds`
+or primary authority.
+Existing SNMP dashboards remain in place. Credentials are provisioned only
+into private host configuration, not the examples in Git.
+
+Provision the client password as the `UPSMON_PASSWORD` property of Azure Key Vault
+`keyvault-kube/network-ups-tools`. Preserve `UPS_SNMP_COMMUNITY` and all other
+properties when updating that object. The Talos render task merges this
+password into `nut.password` without modifying the native Talos secrets bundle
+or passing passwords as command-line arguments. Validation uses a dummy
+password and does not access Azure. The current client draft monitors
+`ups01@192.168.42.45`; it does not establish a dual-feed shutdown policy.
+Verify each node's actual UPS wiring and commission the desired policy before
+applying the extension configuration. A secondary client can shut down its own
+node on a critical UPS condition even while the separate NAS01 sequencer is
+unarmed. Do not treat account provisioning as an attended shutdown test.
+
+NUT status queries remain anonymous. The LAN binding is not a public endpoint;
+do not forward port 3493 or open it to untrusted networks. Authentication
+restricts monitor privileges, not access to read-only UPS telemetry.
 
 Its host file is `/mnt/local/apps/homeops-power/compose.nut.yaml`, not the main
 `/mnt/local/docker-compose.yml`. The separate project avoids changing Garage,
@@ -958,8 +978,9 @@ ssh -v pi@192.168.42.22
 
 - Keep existing SNMP monitoring; use the off-cluster NUT server for outage state.
 - Keep the shutdown observer outside the cluster it must eventually shut down.
-- The current NUT socket is host-loopback only. NUT does not magically encrypt
-  the underlying SNMPv2 link; do not describe it as an encryption upgrade.
+- The proposed NUT LAN binding needs a separate host rollout approval. Monitor
+  authentication encrypts neither its client connection nor the SNMPv2 link;
+  do not describe it as an encryption upgrade.
 - Automatic shutdown remains a separately approved, tested and armed capability.
 
 **PDU Monitoring Enhancement:**

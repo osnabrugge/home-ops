@@ -9,6 +9,7 @@ services:
       NUT_ALTPIDPATH: /run/nut
     ports:
       - "127.0.0.1:3493:3493"
+      - "192.168.42.45:3493:3493"
     volumes:
       - "${UPS_CONFIG_DIR:?Set the reviewed private NUT configuration directory}:/etc/nut:ro"
       - "./nut-server.sh:/opt/nut/server.sh:ro"

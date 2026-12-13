@@ -8,10 +8,9 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      interval: 15m
+      url: oci://ghcr.io/home-operations/charts/kopiur
       ref:
         tag: 0.11.6
-      url: oci://ghcr.io/home-operations/charts/kopiur
   interval: 1h
   values:
     monitoring:
