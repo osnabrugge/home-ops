@@ -171,6 +171,7 @@ spec:
         resources:
           requests:
             memory: 200Mi
+        useDefaultResources: false
         networkPolicy:
           ingress:
             - from:
