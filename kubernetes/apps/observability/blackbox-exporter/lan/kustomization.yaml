@@ -6,3 +6,18 @@ resources:
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
   - ./probes.yaml
+patches:
+  # VMProbe conversion does not add Prometheus' automatic namespace label.
+  - target:
+      group: monitoring.coreos.com
+      kind: Probe
+    patch: |-
+      apiVersion: monitoring.coreos.com/v1
+      kind: Probe
+      metadata:
+        name: _
+      spec:
+        targets:
+          staticConfig:
+            labels:
+              namespace: observability
