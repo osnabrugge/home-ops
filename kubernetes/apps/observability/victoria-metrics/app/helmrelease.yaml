@@ -157,6 +157,30 @@ spec:
       grafana:
         host: https://grafana.homeops.ca
         datasource: prometheus
+    internal:
+      vmauth:
+        spec:
+          unauthorizedUserAccessSpec:
+            # An explicit list replaces generated routes; retain logs and the metrics fallback.
+            targetRefs:
+              - crd:
+                  kind: VMAgent
+                  name: victoria-metrics
+                  namespace: observability
+                paths:
+                  - /api/v1/targets
+              - crd:
+                  kind: VLSingle
+                  name: victoria-metrics
+                  namespace: observability
+                paths:
+                  - /select/logsql/.*
+              - crd:
+                  kind: VMSingle
+                  name: victoria-metrics
+                  namespace: observability
+                paths:
+                  - /.*
     alertmanager:
       enabled: true
       config:

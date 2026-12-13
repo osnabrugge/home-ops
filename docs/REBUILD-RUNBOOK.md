@@ -1231,6 +1231,19 @@ deleting its CR or owned legacy Service, and restore the original complete serve
 configuration; merely enabling the dashboard-only chart would use unsafe storage
 and retention defaults.
 
+### Internal metrics and log query router
+
+The native `vmauth-victoria-metrics-internal:8427` Service routes
+`/api/v1/targets` to vmagent, `/select/logsql/.*` to VLSingle and the remaining
+metrics API paths to VMSingle. Keep that order: an explicit `targetRefs` list
+replaces the chart-generated routes, including log routing. This is an internal
+query router, not another SSO front door.
+
+VMSingle can answer queries and metadata while reporting no scrape targets.
+Before moving the Prometheus MCP URL or retiring its original source, verify
+targets, metadata, range queries and historical acceptance separately; a healthy
+`up` query alone does not certify the MCP contract.
+
 ### ToolHive CRD and operator ordering
 
 The CRD and operator Kustomizations both wait for readiness, and the operator
