@@ -20,3 +20,38 @@ spec:
       kind: HelmRelease
       name: victoria-metrics
       namespace: observability
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: alertmanager-identity
+spec:
+  dependsOn:
+    - name: authentik-operator
+      namespace: auth
+    - name: victoria-metrics
+  healthChecks:
+    - apiVersion: authentik.starry.blue/v1alpha1
+      kind: AuthentikApplication
+      name: alertmanager
+      namespace: auth
+  healthCheckExprs:
+    - apiVersion: authentik.starry.blue/v1alpha1
+      kind: AuthentikApplication
+      current: has(status.conditions) && status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
+  interval: 1h
+  path: ./kubernetes/apps/observability/victoria-metrics/identity
+  postBuild:
+    substitute:
+      AUTHENTIK_APP: alertmanager
+      AUTHENTIK_TITLE: Alertmanager
+      AUTHENTIK_HOST: alertmanager.homeops.ca
+      AUTHENTIK_BACKEND_NAMESPACE: observability
+      AUTHENTIK_BACKEND_SERVICE: vmalertmanager-victoria-metrics
+      AUTHENTIK_BACKEND_PORT: "9093"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: victoria-metrics
+  targetNamespace: auth

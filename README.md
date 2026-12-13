@@ -16,14 +16,16 @@ Talos Kubernetes, managed through GitOps.
 
 This repository manages a six-node Talos cluster and its supporting home
 infrastructure. Three nodes are control planes and three are workers. Workloads
-and Rook-Ceph storage share the Kubernetes hardware; NAS02 provides NFS and
-NAS01 hosts the Garage S3 backup endpoint.
+and Rook-Ceph storage share the Kubernetes hardware; NAS01 and NAS02 provide NFS,
+and NAS01 also hosts the Garage S3 backup endpoint.
 
 Git is the desired configuration, not proof of the running state. Bootstrap
 tooling has been validated without rebuilding the cluster. VictoriaMetrics
-collects alongside Prometheus; Alertmanager and the existing Grafana data source
-remain authoritative until migration checks pass. Badges show the running
-cluster when their endpoint is available.
+collects alongside Prometheus, which still evaluates rules and serves the
+canonical Grafana metrics data source. Native VMAlertmanager handles alert
+delivery behind the existing Authentik-protected address. Metric history and log
+migrations have separate acceptance checks. Badges show the running cluster when
+their endpoint is available.
 
 ## Start here
 
@@ -42,20 +44,20 @@ their own approval and tested rollback.
 
 ## Platform
 
-| Area                 | Components                                                                  |
-| -------------------- | --------------------------------------------------------------------------- |
-| Operating system     | Talos Linux                                                                 |
-| Networking           | Cilium, BGP to the Brocade core, Envoy Gateway                              |
-| DNS and certificates | CoreDNS, OPNsense/LAN DNS, Unbound, cert-manager                            |
-| Secrets              | Azure Key Vault through External Secrets                                    |
-| Storage              | Rook-Ceph, OpenEBS local hostpath and NAS01/NAS02 NFS                       |
-| Application backups  | Kopiur/Kopia to Garage S3 on NAS01                                          |
-| Databases            | CloudNativePG with database-specific backup/recovery configuration          |
-| GitOps               | Flux Operator, source-watcher and application ExternalArtifacts             |
-| Image distribution   | Spegel                                                                      |
-| External access      | Cloudflare Tunnel and explicitly published Gateway routes                   |
-| Observability        | Prometheus/Alertmanager and Grafana; VictoriaMetrics collecting in parallel |
-| Dependency updates   | Renovate and GitHub Actions                                                 |
+| Area                 | Components                                                                                |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| Operating system     | Talos Linux                                                                               |
+| Networking           | Cilium, BGP to the Brocade core, Envoy Gateway                                            |
+| DNS and certificates | CoreDNS, OPNsense/LAN DNS, Unbound, cert-manager                                          |
+| Secrets              | Azure Key Vault through External Secrets                                                  |
+| Storage              | Rook-Ceph, OpenEBS local hostpath and NAS01/NAS02 NFS                                     |
+| Application backups  | Kopiur/Kopia to Garage S3 on NAS01                                                        |
+| Databases            | CloudNativePG with database-specific backup/recovery configuration                        |
+| GitOps               | Flux Operator, source-watcher and application ExternalArtifacts                           |
+| Image distribution   | Spegel                                                                                    |
+| External access      | Cloudflare Tunnel and explicitly published Gateway routes                                 |
+| Observability        | Prometheus evaluation, VMAlertmanager and Grafana; VictoriaMetrics collecting in parallel |
+| Dependency updates   | Renovate and GitHub Actions                                                               |
 
 Container images are **not built here**. Personal image recipes belong in
 [container-images](https://github.com/osnabrugge/container-images); reusable
