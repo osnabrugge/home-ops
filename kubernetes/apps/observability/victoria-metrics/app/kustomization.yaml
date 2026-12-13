@@ -7,6 +7,7 @@ resources:
   - ./grafanadashboard.yaml
   - ./grafanadatasource.yaml
   - ./helmrelease.yaml
+  - ./history-backfill.yaml
   - ./restore.yaml
   - ./scrapeconfig.yaml
   - ./snapshotpolicy.yaml

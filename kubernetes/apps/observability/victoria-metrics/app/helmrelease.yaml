@@ -246,6 +246,9 @@ spec:
           - name: envoy-internal
             namespace: network
       spec:
+        extraArgs:
+          # Deduplicate repeat imports without scrape-interval downsampling.
+          dedup.minScrapeInterval: 1ms
         resources:
           requests:
             cpu: 150m
