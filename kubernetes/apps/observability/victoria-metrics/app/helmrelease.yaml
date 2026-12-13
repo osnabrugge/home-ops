@@ -280,6 +280,27 @@ spec:
           tag: v1.56.0
         replicaCount: 1
         retentionPeriod: 90d
+        # Preserve the existing headless client endpoint and its scrape identity.
+        disableSelfServiceScrape: true
+        serviceSpec:
+          metadata:
+            name: victoria-logs
+          spec:
+            type: ClusterIP
+            clusterIP: None
+            ports:
+              - name: http
+                port: 9428
+                targetPort: http
+                protocol: TCP
+              - name: syslog-tcp
+                port: 5140
+                targetPort: 5140
+                protocol: TCP
+              - name: syslog-udp
+                port: 5140
+                targetPort: 5140
+                protocol: UDP
         # Use the original 100Gi claim without creating, resizing or owning another PVC.
         storage: null
         storageDataPath: /storage
@@ -308,18 +329,8 @@ spec:
             - listenPort: 5140
               streamFields: '["hostname","app_name"]'
     vlagent:
+      # Retain the official collector chart and its existing host checkpoint/queue paths.
       enabled: false
-      spec:
-        k8sCollector:
-          decolorizeFields:
-            - _msg
-          streamFields:
-            - kubernetes.pod_name
-            - kubernetes.pod_namespace
-            - kubernetes.container_name
-            - kubernetes.pod_labels.app.kubernetes.io/name
-        remoteWriteSettings:
-          maxDiskUsagePerURL: 10GB
     kubelet:
       enabled: false
       vmScrape:
