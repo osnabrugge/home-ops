@@ -38,12 +38,6 @@ spec:
           - # Add Kustomization defaults for all child Kustomizations
             patch: |-
               - op: add
-                path: /spec/decryption
-                value:
-                  provider: sops
-                  secretRef:
-                    name: sops-age
-              - op: add
                 path: /spec/patches
                 value:
                   - patch: |-
