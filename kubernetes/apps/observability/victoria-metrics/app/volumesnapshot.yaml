@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/snapshot.storage.k8s.io/volumesnapshot_v1.json
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: alertmanager-pre-handoff-20261213
+  annotations:
+    # Retain the historical backend state until the notification migration is accepted.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  volumeSnapshotClassName: csi-ceph-blockpool
+  source:
+    persistentVolumeClaimName: vmalertmanager-victoria-metrics-db-vmalertmanager-victoria-metrics-0
