@@ -13,7 +13,7 @@ spec:
         tag: 0.100.2
   interval: 1h
   values:
-    # Parallel validation: Prometheus still owns exporters, alerting and dashboards.
+    # Stage the replacement before transferring notifications or existing data.
     fullnameOverride: victoria-metrics
     prometheus-node-exporter:
       enabled: false
@@ -79,7 +79,7 @@ spec:
         host: https://grafana.homeops.ca
         datasource: prometheus
     alertmanager:
-      enabled: false
+      enabled: true
       config:
         route:
           receiver: pushover
@@ -99,18 +99,7 @@ spec:
               matchers: ['severity = "critical"']
         inhibit_rules:
           - equal: ["alertname", "namespace"]
-            source_matchers:
-              [
-                'severity = "critical"',
-                'alertname !~ "NetworkReceiveErrors|SwitchPortReceiveErrors"',
-              ]
-            target_matchers: ['severity = "warning"']
-          - equal: ["alertname", "namespace", "instance", "device", "ifName"]
-            source_matchers:
-              [
-                'severity = "critical"',
-                'alertname =~ "NetworkReceiveErrors|SwitchPortReceiveErrors"',
-              ]
+            source_matchers: ['severity = "critical"']
             target_matchers: ['severity = "warning"']
         receivers:
           - name: blackhole
@@ -154,16 +143,35 @@ spec:
       monzoTemplate:
         enabled: false
       route:
-        enabled: true
+        enabled: false
         hostnames:
           - alertmanager.homeops.ca
         parentRefs:
           - name: envoy-internal
             namespace: network
       spec:
+        # Use the declared config only; do not merge the converted legacy config.
+        selectAllByDefault: false
         externalURL: https://alertmanager.homeops.ca
         image:
           repository: prometheus/alertmanager
+          tag: v0.35.1
+        resources:
+          requests:
+            memory: 200Mi
+        networkPolicy:
+          ingress:
+            - from:
+                - namespaceSelector: {}
+              ports:
+                - port: 9093
+                  protocol: TCP
+                - port: 8080
+                  protocol: TCP
+                - port: 9094
+                  protocol: TCP
+                - port: 9094
+                  protocol: UDP
         secrets:
           - alertmanager-secret
         storage:
