@@ -2,7 +2,6 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
     "github>home-operations/renovate-presets#12.0.0",
-    "github>home-operations/renovate-presets//apps/cnpg.json5#12.0.0",
     "github>home-operations/renovate-presets//apps/grafanaDashboards.json5#12.0.0",
     "github>home-operations/renovate-presets//apps/talosFactory.json5#12.0.0",
     ":timezone(America/Toronto)",
@@ -13,8 +12,6 @@
     commitMessageExtra: "({{manager}})",
     additionalBranchPrefix: "{{manager}}-",
   },
-  // The externally published ocharted registry requires the credentials injected
-  // by .github/workflows/renovate.yaml; an in-cluster proxy address is not a bypass.
   hostRules: [
     {
       description: "Authenticate against the ocharted OCI registry",
@@ -24,39 +21,37 @@
       password: "{{ secrets.OCHARTED_PASSWORD }}",
     },
   ],
-  // LibreNMS has no Flux wiring or chart source yet, so its updates cannot deploy.
   ignorePaths: ["kubernetes/apps/observability/librenms/**"],
-  // Add to the preset's custom managers; image volumes and chart annotations need their own capture.
+  // The Main ruleset does not require up-to-date branches, and `auto` would
+  // still rebase every automerge PR each time main moves
+  rebaseWhen: "conflicted",
   customManagers: [
     {
+      description: "Process CNPG extension image references",
       customType: "regex",
-      managerFilePatterns: ["/^kubernetes/.+\\.ya?ml$/"],
+      managerFilePatterns: ["/\\.ya?ml$/"],
       matchStrings: [
-        "image:\\s*\\n\\s*reference:\\s*[\"']?(?<depName>[^\"'\\s:]+):(?<currentValue>[^\"'\\s@]+)[\"']?",
+        "reference:\\s+(?<depName>[^@\\s]+):(?<currentValue>[^@\\s/]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?",
       ],
       datasourceTemplate: "docker",
     },
     {
       customType: "regex",
-      managerFilePatterns: ["/^kubernetes/apps/observability/radar/app/ocirepository\\.yaml$/"],
+      managerFilePatterns: ["/^kubernetes/apps/observability/radar/app/helmrelease\\.yaml$/"],
       matchStrings: ["helm-chart-version:\\s*[\"']?(?<currentValue>[^\"'\\s]+)[\"']?"],
       depNameTemplate: "ocharted.homeops.ca/skyhook-io.github.io/helm-charts/radar",
       datasourceTemplate: "docker",
     },
   ],
-  // The Main ruleset does not require up-to-date branches, and `auto` would
-  // still rebase every automerge PR each time main moves
-  rebaseWhen: "conflicted",
   packageRules: [
     {
-      description: "Track Omada's selected four-part beta tags without auto-deploying them",
+      description: "Omada's selected four-part beta tags without auto-deploying them",
       matchDatasources: ["docker"],
       matchPackageNames: ["docker.io/mbentley/omada-controller", "mbentley/omada-controller"],
       versioning: "regex:^beta-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
       ignoreUnstable: false,
       automerge: false,
     },
-    // ocharted serves manifests by tag only; digest-addressed pulls return 404.
     {
       description: "ocharted serves by tag only - never pin digests on it",
       matchDatasources: ["docker"],
@@ -72,16 +67,6 @@
       automerge: true,
       automergeType: "pr",
       ignoreTests: false,
-    },
-    {
-      description: "Auto-merge high-cadence OCI packages weekly",
-      matchDatasources: ["docker"],
-      matchUpdateTypes: ["minor", "patch"],
-      matchPackageNames: ["/kube-prometheus-stack/"],
-      automerge: true,
-      automergeType: "pr",
-      ignoreTests: false,
-      schedule: ["before 6am on Monday"],
     },
     {
       description: "Auto-merge GitHub Actions",
@@ -166,6 +151,7 @@
         commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 5,
+      separateMinorPatch: true,
     },
     {
       description: "Mise Tools Group",
@@ -174,7 +160,7 @@
       groupSlug: "mise-tools",
     },
     {
-      description: "Keep flate CI and mise versions in sync",
+      description: "Keep flate CI, Kritika and mise versions in sync",
       matchDepNames: ["/^(?:github:)?home-operations\\/flate$/"],
       groupName: "flate",
       groupSlug: "flate",
@@ -210,16 +196,40 @@
       minimumGroupSize: 2,
     },
     {
-      // Keep Talos, talosctl and the etcd-defrag image in the same update.
+      // Keep Talos, talosctl, etcd-defrag and the factory installer image in the same update.
       description: "Talos Group",
       groupName: "talos",
-      groupSlug: "talos",
       matchPackageNames: ["siderolabs/talos", "ghcr.io/siderolabs/talosctl"],
       group: {
         commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 2,
-      separateMinorPatch: true,
+    },
+    {
+      description: "Each ClusterImageCatalog row is one Postgres major, so never move a row to the next major",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      description: "Database extension versions omit the Postgres major suffix of the pgsty tags",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/pgsty/cnpg/vchord"],
+      matchFileNames: ["**/database.yaml"],
+      extractVersion: "^(?<version>\\d+\\.\\d+\\.\\d+)-\\d+$",
+    },
+    {
+      description: "Keep the VectorChord extension on the server's Postgres ABI",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/tensorchord/vchord-scratch"],
+      versioning: "regex:^pg(?<compatibility>\\d+)-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+    },
+    {
+      description: "Talos minor and major rollouts require the maintenance approval",
+      matchPackageNames: ["siderolabs/talos", "ghcr.io/siderolabs/talosctl"],
+      matchUpdateTypes: ["major", "minor"],
+      dependencyDashboardApproval: true,
     },
     {
       description: "Talos image volumes require tags, not digests",
@@ -236,20 +246,6 @@
         commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 2,
-    },
-    {
-      description: "PostgreSQL major upgrades require catalog, extension and data-migration review",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
-      matchUpdateTypes: ["major"],
-      enabled: false,
-    },
-    {
-      // A merged Talos bump triggers tuppr to power-cycle all six nodes.
-      description: "Never auto-bump Talos minor/major -- tuppr reboots the whole cluster",
-      matchPackageNames: ["siderolabs/talos", "ghcr.io/siderolabs/talosctl"],
-      matchUpdateTypes: ["major", "minor"],
-      dependencyDashboardApproval: true,
     },
     // Labeling rules
     {
