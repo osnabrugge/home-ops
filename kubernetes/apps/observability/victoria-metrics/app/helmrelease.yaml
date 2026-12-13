@@ -270,7 +270,7 @@ spec:
         useStrictSecurity: true
     vlsingle:
       # Stop the old writer and verify ingestion buffers before enabling claim reuse.
-      enabled: false
+      enabled: true
       route:
         # Retain the existing Authentik-protected route, never expose the raw API.
         enabled: false
