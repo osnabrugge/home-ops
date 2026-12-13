@@ -46,6 +46,7 @@ spec:
           path: config.yaml
         - key: buddy.yaml
           path: buddy.yaml
+    # Keep the working SQLite history; upstream's PostgreSQL choice is not a migration requirement.
     persistence:
       enabled: true
       storageClass: ceph-block
