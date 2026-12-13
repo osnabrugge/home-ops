@@ -28,6 +28,7 @@ resources:
   # Read-only telemetry only; shutdown authority remains off-cluster on NAS01.
   - ./network-ups-tools/ks.yaml
   - ./prometheus-adapter/ks.yaml
+  - ./prometheus-operator-crds/ks.yaml
   - ./radar/ks.yaml
   - ./silence-operator/ks.yaml
   - ./netbox-operator/ks.yaml

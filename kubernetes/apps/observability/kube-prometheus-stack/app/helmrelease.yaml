@@ -47,6 +47,9 @@ spec:
       valuesKey: flux-metrics.yaml
   values:
     cleanPrometheusOperatorObjectNames: true
+    # The standalone release maintains these same schemas without changing the running stack.
+    crds:
+      enabled: false
     defaultRules:
       disabled:
         # zeroscaler scale-to-zero HPAs (maxReplicas=1) always report "maxed"
