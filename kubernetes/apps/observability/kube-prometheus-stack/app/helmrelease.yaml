@@ -130,6 +130,12 @@ spec:
               resources:
                 requests:
                   storage: 75Gi
+    # Keep dashboard templates while the native stack owns the same exporter objects.
+    nodeExporter:
+      enabled: false
+      forceDeployDashboards: true
+    kubeStateMetrics:
+      enabled: false
     prometheus-node-exporter:
       fullnameOverride: node-exporter
     kube-state-metrics:
