@@ -97,6 +97,59 @@ spec:
           emptyDir:
             sizeLimit: 1Gi
 ---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/batch/job_v1.json
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: metrics-probe-namespace-repair-20261214
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 2000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: vmctl
+          image: quay.io/victoriametrics/vmctl:v1.158.0@sha256:4c4cf37a179d7b44acf188d66da90ded2b640050456307728d25c69cff9a2231
+          args:
+            - vm-native
+            - -s
+            - --disable-progress-bar
+            - --vm-native-src-addr=http://vmsingle-victoria-metrics.observability.svc.cluster.local.:8428
+            - --vm-native-dst-addr=http://vmsingle-victoria-metrics.observability.svc.cluster.local.:8428
+            # The destination label cannot match this source selector, preventing a feedback loop.
+            - --vm-native-filter-match={namespace="",job=~"^(nas02_probe|nfs_probe|probe/observability/lan-icmp|probe/observability/lan-nas01-nfs|probe/observability/lan-s3|zig01_probe)$"}
+            - --vm-native-filter-time-start=2026-12-10T06:02:45Z
+            - --vm-native-filter-time-end=2026-12-13T23:22:30Z
+            - --vm-native-step-interval=day
+            - --vm-native-disable-per-metric-migration
+            # Native minimum is one attempt; single-stream mode bypasses the retry wrapper.
+            - --vm-native-backoff-retries=1
+            - --vm-extra-label=namespace=observability
+            - --vm-concurrency=1
+            - --vm-rate-limit=8388608
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/v1/configmap.json
 apiVersion: v1
 kind: ConfigMap
