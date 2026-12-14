@@ -57,9 +57,9 @@ spec:
   values:
     # Stage the replacement before transferring notifications or existing data.
     fullnameOverride: victoria-metrics
-    # Preserve the existing identities and metrics; enable only after history qualification.
+    # Adopt existing exporters without changing Pods; query/evaluator retirement remains history-gated.
     prometheus-node-exporter:
-      enabled: false
+      enabled: true
       fullnameOverride: node-exporter
       image:
         distroless: true
@@ -82,7 +82,7 @@ spec:
       vmScrape:
         enabled: false
     kube-state-metrics:
-      enabled: false
+      enabled: true
       fullnameOverride: kube-state-metrics
       prometheusScrape: false
       releaseLabel: false
