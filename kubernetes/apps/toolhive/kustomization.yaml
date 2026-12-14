@@ -28,7 +28,7 @@ resources:
   - ./opnsense-mcp/ks.yaml
   - ./printer-mcp/ks.yaml
   - ../printing/printguard/mcp
-  - ../observability/kube-prometheus-stack/mcp
+  - ../observability/victoria-metrics/metrics-mcp
   - ./proxmox-mcp/ks.yaml
   - ../printing/spoolman/mcp
   - ./talos-mcp/ks.yaml
