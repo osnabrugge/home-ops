@@ -191,7 +191,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: source-reader
-          image: quay.io/prometheus/prometheus:v3.16.0-distroless@sha256:9764044e09eb2c9e1abdb12d0f0188d4efb7384b0262d3c080f0fc59045c89ba
+          image: quay.io/prometheus/prometheus:v3.17.0-distroless@sha256:733d21052814f68f8d65a336342f7f6e946a9c0575cf5a61da8a5f81dec9dba7
           restartPolicy: Always
           args:
             - --config.file=/config/prometheus.yaml
