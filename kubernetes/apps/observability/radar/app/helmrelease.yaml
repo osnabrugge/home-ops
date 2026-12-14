@@ -53,7 +53,7 @@ spec:
     service:
       port: 9280
     traffic:
-      prometheusUrl: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
+      prometheusUrl: http://vmauth-victoria-metrics-internal.observability.svc.cluster.local:8427
     # Radar 1.23.0 cannot be rolled back against the same timeline store.
     # Test upgrades with a disposable store before production; don't downgrade this database.
     timeline:

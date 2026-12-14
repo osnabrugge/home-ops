@@ -43,8 +43,8 @@ spec:
       AUTHENTIK_TITLE: Prometheus
       AUTHENTIK_HOST: prometheus.homeops.ca
       AUTHENTIK_BACKEND_NAMESPACE: observability
-      AUTHENTIK_BACKEND_SERVICE: kube-prometheus-stack-prometheus
-      AUTHENTIK_BACKEND_PORT: "9090"
+      AUTHENTIK_BACKEND_SERVICE: vmauth-victoria-metrics-internal
+      AUTHENTIK_BACKEND_PORT: "8427"
   prune: true
   sourceRef:
     kind: ExternalArtifact

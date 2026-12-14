@@ -13,7 +13,9 @@ spec:
     name: prometheus
     access: proxy
     isDefault: true
-    url: http://prometheus-operated.observability.svc.cluster.local:9090
+    jsonData:
+      timeInterval: 20s
+    url: http://vmsingle-victoria-metrics.observability.svc.cluster.local:8428
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/grafana.integreatly.org/grafanadatasource_v1beta1.json
 apiVersion: grafana.integreatly.org/v1beta1

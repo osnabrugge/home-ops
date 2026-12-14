@@ -48,7 +48,7 @@ spec:
                       name: litellm-auth
                       key: triage-key
                 - name: PROMETHEUS_URL
-                  value: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
+                  value: http://vmauth-victoria-metrics-internal.observability.svc.cluster.local:8427
               resources:
                 requests:
                   cpu: 10m

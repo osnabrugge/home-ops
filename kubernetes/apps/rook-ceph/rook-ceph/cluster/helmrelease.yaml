@@ -51,7 +51,7 @@ spec:
       dashboard:
         urlPrefix: /
         ssl: false
-        prometheusEndpoint: http://prometheus-operated.observability.svc.cluster.local:9090
+        prometheusEndpoint: http://vmauth-victoria-metrics-internal.observability.svc.cluster.local:8427
       mgr:
         modules:
           - name: pg_autoscaler
