@@ -56,3 +56,11 @@ repository already refers to.
 
 Do not raise worker limits or request production access to hide an offline
 rendering constraint. Record exactly what failed or remained unverified.
+
+Some charts create resources through a runtime Job rather than Helm templates.
+VictoriaMetrics' sync-job fetches and emits default rules and dashboards:
+rendering its Job and ConfigMap does not verify the generated payloads. Inspect
+the exact image/config, pin its source inputs and use its `OUTPUT` generation
+mode without Kubernetes access before comparing those resources. Flatten named
+Kubernetes Lists when inventorying the output; do not activate pruning or
+owner-reference adoption merely to inspect a proposed change.

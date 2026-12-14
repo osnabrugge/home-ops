@@ -1244,6 +1244,22 @@ Before moving the Prometheus MCP URL or retiring its original source, verify
 targets, metadata, range queries and historical acceptance separately; a healthy
 `up` query alone does not certify the MCP contract.
 
+### Rule and dashboard producer acceptance
+
+Keep the stack's sync-job disabled until its generated manifests, not just its
+Helm Job, pass complete rule/model and resource-identity checks. It fetches
+upstream sources at execution time and can prune or attach owner references.
+Use documented `OUTPUT` mode without cluster credentials and immutable local
+source snapshots for inspection. Replacing the existing expressions, disabled
+alerts or dashboard models is not a layout-only refactor.
+
+The original control-plane ServiceMonitors use the legacy Prometheus service
+account's token Secret. Preserve that account, Secret and RBAC, or verify a
+replacement authentication path, before retiring their producer. Disabling the
+whole chart is not safe while those monitors still depend on its credentials.
+A retained chart may supply compatible templates without retaining a second
+metrics runtime.
+
 ### ToolHive CRD and operator ordering
 
 The CRD and operator Kustomizations both wait for readiness, and the operator
