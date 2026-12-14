@@ -1248,6 +1248,31 @@ The [metrics MCP delivery](../kubernetes/apps/observability/victoria-metrics/met
 lives beside its owning application. Moving its Flux source/path must not
 silently switch its backend before those acceptance checks.
 
+### Metrics exporter ownership and ingestion checks
+
+The native stack owns the existing node-exporter and kube-state-metrics objects.
+The source chart keeps `nodeExporter.forceDeployDashboards` enabled so changing
+ownership does not remove its dashboard models. Verify source Helm inventory
+removal before native adoption, then check all eleven resource UIDs, seven Pod
+UIDs, selectors and metric labels. Do not blindly roll back to a source chart
+revision that still owns those exporters.
+
+`PrometheusIngestionStalled` and `PrometheusHeadStale` retain their alert identities
+but use persisted `up` sample presence and timestamps on either metrics backend.
+Fresh `up=0` samples prove working ingestion, not target health. Missing samples
+must still alert when a read-only store serves queries; a successful health
+endpoint or a missing ingestion-rate result is not proof of writable storage.
+Run their loss, freshness and recovery cases with:
+
+```bash
+workdir="$(mktemp -d -t homeops-metrics-ingestion.XXXXXX)"
+yq '.spec' kubernetes/apps/observability/kube-prometheus-stack/app/prometheusrule.yaml > "$workdir/metrics-ingestion.rules.yaml"
+cp .github/tests/metrics-ingestion.test.yaml "$workdir/"
+promtool test rules "$workdir/metrics-ingestion.test.yaml"
+rm -- "$workdir/metrics-ingestion.rules.yaml" "$workdir/metrics-ingestion.test.yaml"
+rmdir -- "$workdir"
+```
+
 ### Rule and dashboard producer acceptance
 
 Keep the stack's sync-job disabled until its generated manifests, not just its
