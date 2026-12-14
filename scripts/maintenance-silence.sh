@@ -12,7 +12,8 @@ set -euo pipefail
 # Posts an auto-expiring silence to Alertmanager (it expires on its own even if you
 # forget to stop it). Only infra/storage/node alerts are matched — app alerts still page.
 
-AM="http://alertmanager-operated.observability.svc:9093"
+# The retained legacy manager no longer receives current notifications.
+AM="http://vmalertmanager-victoria-metrics.observability.svc.cluster.local:9093"
 # Infra alerts that fire as noise during planned maintenance. App alerts are NOT matched.
 ALERT_REGEX="(Ceph.*|.*OSD.*|.*Mon.*|etcd.*|Node.*|Kube.*Node.*|KubeletDown|TargetDown|PrometheusMissingRuleEvaluations|Watchdog)"
 CREATED_BY="just-maintenance"
