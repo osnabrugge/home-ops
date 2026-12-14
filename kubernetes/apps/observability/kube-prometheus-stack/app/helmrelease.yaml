@@ -18,6 +18,28 @@ spec:
     - kustomize:
         patches:
           - target:
+              group: monitoring.coreos.com
+              version: v1
+              kind: Prometheus
+              name: kube-prometheus-stack
+            patch: |-
+              $patch: delete
+              apiVersion: monitoring.coreos.com/v1
+              kind: Prometheus
+              metadata:
+                name: kube-prometheus-stack
+          - target:
+              group: monitoring.coreos.com
+              version: v1
+              kind: Alertmanager
+              name: kube-prometheus-stack
+            patch: |-
+              $patch: delete
+              apiVersion: monitoring.coreos.com/v1
+              kind: Alertmanager
+              metadata:
+                name: kube-prometheus-stack
+          - target:
               group: gateway.networking.k8s.io
               version: v1
               kind: HTTPRoute
@@ -41,13 +63,6 @@ spec:
                   - name: authentik-server
                     namespace: auth
                     port: 80
-          # Retain only the exporter inventory for its later owner handoff.
-          - target:
-              labelSelector: app.kubernetes.io/name in (prometheus-node-exporter,kube-state-metrics)
-            patch: |-
-              - op: add
-                path: /metadata/annotations/helm.sh~1resource-policy
-                value: keep
   valuesFrom:
     - kind: ConfigMap
       name: flux-metrics-configmap
@@ -56,6 +71,9 @@ spec:
     cleanPrometheusOperatorObjectNames: true
     # The standalone release maintains these same schemas without changing the running stack.
     crds:
+      enabled: false
+    # Keep compatible rule/dashboard and control-plane credential templates only.
+    prometheusOperator:
       enabled: false
     defaultRules:
       disabled:

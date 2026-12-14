@@ -1248,11 +1248,11 @@ The [metrics MCP delivery](../kubernetes/apps/observability/victoria-metrics/met
 lives beside its owning application. Moving its Flux source/path must not
 silently switch its backend before those acceptance checks.
 
-The staged `vmalert-notifier` ConfigMap preserves the original `prometheus`
-notification label only when a rule does not already supply it. At evaluator
-handoff, mount this non-secret configuration and select `notifier.config` instead
-of `notifier.blackhole`, retaining the patch that removes chart-generated
-notifier URLs. These notifier modes are mutually exclusive. Do not use global
+The native evaluator mounts the non-secret `vmalert-notifier` ConfigMap and uses
+`notifier.config` to preserve the original `prometheus` notification label only
+when a rule does not already supply it. Retain the patch that removes
+chart-generated notifier URLs. The URL, config-file and blackhole notifier modes
+are mutually exclusive. Do not use global
 `external.label` for compatibility: it also changes recording-rule series.
 Native `vmalert -dryRun` validates rules, not notifier configuration; qualify
 serialized notifications with the pinned binary and a loopback-only receiver,
@@ -1298,6 +1298,12 @@ replacement authentication path, before retiring their producer. Disabling the
 whole chart is not safe while those monitors still depend on its credentials.
 A retained chart may supply compatible templates without retaining a second
 metrics runtime.
+
+The retained release is a passive template/credential pack: the old operator,
+exporters and Prometheus/Alertmanager CRs are excluded. For a runtime rollback,
+restore only the operator and those two CRs while keeping native exporter
+ownership. Their original claims use `Retain`; do not delete/recreate claims or
+blindly restore a pre-handoff Helm revision.
 
 ### ToolHive CRD and operator ordering
 
