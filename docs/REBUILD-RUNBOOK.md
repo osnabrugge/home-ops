@@ -1244,6 +1244,10 @@ Before moving the Prometheus MCP URL or retiring its original source, verify
 targets, metadata, range queries and historical acceptance separately; a healthy
 `up` query alone does not certify the MCP contract.
 
+The [metrics MCP delivery](../kubernetes/apps/observability/victoria-metrics/metrics-mcp/)
+lives beside its owning application. Moving its Flux source/path must not
+silently switch its backend before those acceptance checks.
+
 ### Rule and dashboard producer acceptance
 
 Keep the stack's sync-job disabled until its generated manifests, not just its
