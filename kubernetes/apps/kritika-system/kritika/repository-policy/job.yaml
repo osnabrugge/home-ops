@@ -25,7 +25,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: install-policy
-          image: ghcr.io/cloudnative-pg/postgresql:18.7-standard-bookworm@sha256:64a809170a15bc779b5627326871719108ce50e7b766cea2f072ee80afe39fc9
+          image: ghcr.io/cloudnative-pg/postgresql:18.7-standard-bookworm@sha256:3ae1bbf4c8773c831772b1bb0417d85b2fdb47d8cd7776fbc14db664b14341f7
           env:
             - name: PGHOST
               value: kritika-db-direct
