@@ -32,8 +32,9 @@ spec:
               image: docker.io/library/python:3.15-alpine
               command: ["python3", "/opt/triage/triage.py"]
               env:
+                # The legacy manager is retained for rollback, not active alert delivery.
                 - name: ALERTMANAGER_URL
-                  value: http://kube-prometheus-stack-alertmanager.observability.svc.cluster.local:9093
+                  value: http://vmalertmanager-victoria-metrics.observability.svc.cluster.local:9093
                 - name: GITHUB_REPOSITORY
                   value: osnabrugge/home-ops
                 - name: MIN_FIRING_MINUTES
