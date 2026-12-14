@@ -54,7 +54,7 @@ spec:
       name: flux-metrics-configmap
       valuesKey: flux-metrics.yaml
   values:
-    # Stage the replacement before transferring notifications or existing data.
+    # Keep the original data and application identities across native ownership.
     fullnameOverride: victoria-metrics
     # Adopt existing exporters without changing Pods; query/evaluator retirement remains history-gated.
     prometheus-node-exporter:
@@ -288,14 +288,12 @@ spec:
     vmalert:
       enabled: true
       spec:
-        # Enabling logs otherwise redirects metric rules to an unconfigured vmauth router.
-        datasource:
-          url: http://vmsingle-victoria-metrics.observability.svc.cluster.local.:8428
         evaluationInterval: 30s
+        configMaps:
+          - vmalert-notifier
         extraArgs:
           disableAlertgroupLabel: "true"
-          # Evaluate parity and recording rules without sending any notifications.
-          notifier.blackhole: "true"
+          notifier.config: /etc/vm/configs/vmalert-notifier/notifier.yaml
         # A nonempty ruleSelector otherwise limits selection to this namespace.
         ruleNamespaceSelector: {}
         ruleSelector:
