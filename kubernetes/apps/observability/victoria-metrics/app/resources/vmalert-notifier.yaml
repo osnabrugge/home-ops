@@ -1,0 +1,8 @@
+static_configs:
+  - targets:
+      - vmalertmanager-victoria-metrics.observability.svc.cluster.local.:9093
+alert_relabel_configs:
+  - source_labels: [prometheus]
+    regex: ""
+    target_label: prometheus
+    replacement: observability/kube-prometheus-stack
