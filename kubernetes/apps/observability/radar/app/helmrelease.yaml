@@ -40,7 +40,6 @@ spec:
       create: true
       podExec: true
       portForward: true
-      secrets: true
       viewNodeRuntime: true
       viewRBAC: true
       viewWebhooks: true
