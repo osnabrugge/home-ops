@@ -3,7 +3,7 @@
 When `crane` is available, use it rather than `curl` for a container image
 or an OCI chart. It reads registries anonymously and prints JSON.
 
-- `crane ls <registry>/<repo>` lists tags. `sha256-...` tags are signatures
+- `crane ls <registry>/<repo>` lists tags. `sha256-…` tags are signatures
   and attestations, not versions.
 - `crane digest <image>:<tag>` resolves a tag to its digest.
 - `crane manifest <image>:<tag>` shows a multi-platform image's platforms.

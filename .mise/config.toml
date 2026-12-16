@@ -29,10 +29,8 @@ arg "<file>" help="Template path, or - for stdin"
 arg "[args]" var=#true help="Extra arguments for minijinja-cli"
 '''
 run = '''
-args=()
 eval "args=(${usage_args:-})"
-rendered="$(minijinja-cli "$usage_file" "${args[@]}")"
-printf '%s\n' "$rendered" | "{{config_root}}/scripts/akv-inject.sh"
+minijinja-cli "$usage_file" "${args[@]}" | "{{config_root}}/scripts/akv-inject.sh"
 '''
 
 [task_config]
@@ -41,26 +39,6 @@ shell = "bash -euo pipefail -c"
 
 [monorepo]
 config_roots = ["bootstrap", "infrastructure", "kubernetes", "talos"]
-lockfile = true
 
 [settings]
 task.quiet = true
-
-[tools]
-actionlint = "1.7.12"
-crane = "0.22.1"
-"aqua:kubernetes-sigs/krew" = "latest"
-"github:home-operations/flate" = "v0.8.2"
-"github:mitsuhiko/minijinja" = "3.1.0"
-gum = "2.0.2"
-jq = "1.8.2"
-just = "1.59.0"
-lefthook = "2.3.3"
-node = "26.15.0"
-oxfmt = "0.83.0"
-python = "3.15.3"
-shellcheck = "0.12.0"
-talosctl = "1.14.8"
-usage = "7.6.0"
-yq = "4.55.1"
-zizmor = "1.33.1"

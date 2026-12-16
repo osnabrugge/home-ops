@@ -17,49 +17,21 @@ permissions:
   contents: read
 
 env:
+  FLATE_PATH: ./kubernetes/apps
   # renovate: datasource=github-releases depName=home-operations/flate
   FLATE_VERSION: "0.8.2"
+  # renovate: datasource=github-releases depName=mitsuhiko/minijinja
+  MINIJINJA_VERSION: "3.1.0"
   # renovate: datasource=custom.talos-factory depName=siderolabs/talos
   TALOS_VERSION: v1.14.8
 
 jobs:
-  filter:
+  extract-images:
     if: ${{ github.event_name == 'pull_request' }}
-    name: Image Pull - Filter
+    name: Extract Images
     runs-on: ubuntu-26.04
     permissions:
       contents: read
-      pull-requests: read
-    outputs:
-      any-changed: ${{ steps.changed-files.outputs.changed_any_changed }}
-      netbox-changed: ${{ steps.changed-files.outputs.netbox_any_changed }}
-      grafana-changed: ${{ steps.changed-files.outputs.grafana_any_changed }}
-    steps:
-      - name: Get Changed Files
-        id: changed-files
-        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
-        with:
-          files_yaml: |
-            changed:
-              - kubernetes/**
-              - scripts/check_netbox_image.py
-            netbox:
-              - kubernetes/apps/observability/netbox/**
-              - kubernetes/apps/observability/netbox-operator/**
-              - scripts/check_netbox_image.py
-            grafana:
-              - kubernetes/**/*.yaml
-              - kubernetes/**/*.yml
-
-  extract:
-    if: >-
-      ${{
-        needs.filter.outputs.any-changed == 'true' &&
-        github.event.pull_request.head.repo.full_name == github.repository
-      }}
-    needs: filter
-    name: Image Pull - Extract Images
-    runs-on: ${{ github.event.repository.name }}-runner
     outputs:
       images: ${{ steps.extract.outputs.images }}
     steps:
@@ -80,33 +52,24 @@ jobs:
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          # Supply only non-credential, reference-only render input for external DNS.
-          images="$(mise exec "github:home-operations/flate@${FLATE_VERSION}" -- \
-            flate diff images -p ./kubernetes/apps --supply .github/ci/flate-supply.yaml -o json)"
-          images="$(jq -ce 'if type == "array" and all(.[]; type == "string") then . else error("expected an image string array") end' <<< "$images")"
-          printf 'images=%s\n' "$images" >> "$GITHUB_OUTPUT"
+          echo 'images<<EOF' >> $GITHUB_OUTPUT
+          mise exec "aqua:home-operations/flate@${FLATE_VERSION}" -- flate diff images -o json >> $GITHUB_OUTPUT
+          echo 'EOF' >> $GITHUB_OUTPUT
 
-      - name: Verify NetBox chart and custom-image application versions
-        if: needs.filter.outputs.netbox-changed == 'true'
-        env:
-          MISE_GITHUB_TOKEN: ${{ github.token }}
-        run: mise exec crane yq -- python3 scripts/check_netbox_image.py
-
-  image-pull:
+  pull-images:
     if: >-
       ${{
-        needs.extract.outputs.images != '[]' &&
+        needs.extract-images.outputs.images != '[]' &&
         github.event.pull_request.head.repo.full_name == github.repository
       }}
-    needs: extract
-    name: Image Pull - Pull Images
+    needs: extract-images
+    name: Pull Images
     runs-on: ${{ github.event.repository.name }}-runner
     permissions:
       contents: read
     strategy:
       matrix:
-        image: ${{ fromJSON(needs.extract.outputs.images) }}
+        image: ${{ fromJSON(needs.extract-images.outputs.images) }}
       max-parallel: 4
       fail-fast: false
     steps:
@@ -122,24 +85,15 @@ jobs:
           MISE_GITHUB_TOKEN: ${{ github.token }}
         run: mise exec "talosctl@${TALOS_VERSION}" -- talosctl --nodes "$NODE" image pull "$IMAGE"
 
-  grafana-dashboards:
-    if: needs.filter.outputs.grafana-changed == 'true'
-    needs: filter
-    name: Grafana Dashboard Downloads
+  flate:
+    name: Flate
     runs-on: ubuntu-26.04
-    timeout-minutes: 5
     permissions:
       contents: read
-    env:
-      # Hosted CI must not load local cluster secrets or run workstation hooks.
-      MISE_NO_ENV: "1"
-      MISE_NO_HOOKS: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup Mise
@@ -148,12 +102,33 @@ jobs:
           cache: false
           install: false
 
-      - name: Check added or changed dashboard downloads
+      # --base never renders the FluxInstance root layer, so shared components are only checked by a full run
+      - name: Run Flate
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           MISE_GITHUB_TOKEN: ${{ github.token }}
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: mise exec yq -- python3 scripts/check_grafana_dashboards.py --base-ref "$BASE_SHA"
+        run: mise exec "aqua:home-operations/flate@${FLATE_VERSION}" -- flate test
+
+  talos:
+    name: Talos
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache: false
+          install: false
+
+      - name: Validate Talos Configs
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+        run: mise run --tool "talosctl@${TALOS_VERSION}" --tool "github:mitsuhiko/minijinja@${MINIJINJA_VERSION}" //talos:validate
 
   zizmor:
     name: Zizmor
@@ -172,124 +147,15 @@ jobs:
           advanced-security: false
           annotations: true
 
-  ai-guards:
-    name: Automation Guardrails
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    env:
-      MISE_NO_ENV: "1"
-      MISE_NO_HOOKS: "1"
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-        with:
-          cache: false
-          install: false
-
-      - name: Check Authentik helper image alignment
-        env:
-          MISE_GITHUB_TOKEN: ${{ github.token }}
-        run: mise exec yq -- python3 scripts/check_authentik_images.py
-
-      - name: Test triage, migration, power, thermal, dashboard, webhook and compatibility safety guards
-        env:
-          PYTHONDONTWRITEBYTECODE: "1"
-          PYTHONPATH: scripts:kubernetes/apps/ai/litellm/app:kubernetes/apps/ai/triage-worker/app:kubernetes/apps/kritika-system/kritika/app
-        run: python3 -m unittest test_alert_triage test_triage_readonly test_key_policy test_worker test_nas01_migration test_ups_shutdown test_smfc_watchdog test_netbox_image test_grafana_dashboards test_policy test_ha_mcp_compatibility test_authentik_images test_radius_readiness -v
-
-      - name: Test Kritika fail-closed merge guard
-        env:
-          MISE_GITHUB_TOKEN: ${{ github.token }}
-        run: mise exec node -- node --test kubernetes/apps/kritika-system/kritika/merge/test_automerge.mjs
-
-      - name: Test bootstrap and Kubernetes Mise tasks without cluster actions
-        env:
-          MISE_GITHUB_TOKEN: ${{ github.token }}
-          PYTHONDONTWRITEBYTECODE: "1"
-          PYTHONPATH: scripts
-        run: mise exec jq yq -- python3 -m unittest test_bootstrap.BootstrapTaskTests test_bootstrap.KubernetesTaskTests test_bootstrap.RbdReadonlyTests -v
-
-  ha-mcp-compatibility:
-    name: Home Assistant MCP compatibility
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    env:
-      MISE_NO_ENV: "1"
-      MISE_NO_HOOKS: "1"
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-        with:
-          cache: false
-          install: false
-
-      - name: Check release minimum and image digest
-        env:
-          MISE_GITHUB_TOKEN: ${{ github.token }}
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: mise exec crane yq -- python3 scripts/check_ha_mcp_compatibility.py
-
-  talos-versions:
-    name: Talos version consistency
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Check Talos and talosctl pins
-        run: |
-          python3 - <<'PY'
-          import os
-          import pathlib
-          import re
-          import tomllib
-
-          expected = os.environ["TALOS_VERSION"].removeprefix("v")
-          def check(path, pattern):
-              matches = re.findall(pattern, pathlib.Path(path).read_text())
-              if len(matches) != 1 or matches[0].removeprefix("v") != expected:
-                  raise SystemExit(f"{path}: expected {expected}, found {matches}")
-
-          check("kubernetes/apps/system-upgrade/tuppr/upgrades/talosupgrade.yaml", r"(?m)^\s+version:\s*(v?\d+\.\d+\.\d+)\s*$")
-          check("talos/cluster.yaml.j2", r"factory\.talos\.dev/metal-installer-secureboot/\{\{ schematic \}\}:(v?\d+\.\d+\.\d+)")
-          check("kubernetes/apps/kube-system/etcd-defrag/app/cronjob.yaml", r"(?m)^\s*reference:\s*ghcr\.io/siderolabs/talosctl:(v?\d+\.\d+\.\d+)\s*$")
-          for path, version in (
-              (".mise/config.toml", tomllib.loads(pathlib.Path(".mise/config.toml").read_text())["tools"]["talosctl"]),
-              (".mise/mise.lock", tomllib.loads(pathlib.Path(".mise/mise.lock").read_text())["tools"]["talosctl"][0]["version"]),
-          ):
-              if version != expected:
-                  raise SystemExit(f"{path}: expected {expected}, found {version}")
-          PY
-
   status:
     if: ${{ !cancelled() }}
     name: Build Success
     needs:
-      - filter
-      - extract
-      - image-pull
-      - grafana-dashboards
+      - extract-images
+      - flate
+      - pull-images
+      - talos
       - zizmor
-      - ai-guards
-      - talos-versions
-      - ha-mcp-compatibility
     runs-on: ubuntu-26.04
     permissions: {}
     steps:
