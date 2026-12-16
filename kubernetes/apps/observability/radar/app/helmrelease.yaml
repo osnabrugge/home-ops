@@ -6,20 +6,16 @@ metadata:
   name: radar
 spec:
   chart:
-    kind: OCIRepository
-    metadata:
-      annotations:
-        helm-chart-version: "1.23.1"
     spec:
-      interval: 15m
-      # ocharted serves this chart by tag, but digest-addressed fetches return 404.
-      ref:
-        tag: 1.23.1
-      url: oci://ocharted.homeops.ca/skyhook-io.github.io/helm-charts/radar
-      secretRef:
-        name: ocharted-pull
+      chart: radar
+      version: 1.23.1
+      sourceRef:
+        kind: HelmRepository
+        name: radar
   interval: 1h
   values:
+    podAnnotations:
+      reloader.stakater.com/auto: "true"
     replicaCount: 1
     image:
       pullPolicy: IfNotPresent
