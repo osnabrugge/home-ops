@@ -39,6 +39,7 @@ shell = "bash -euo pipefail -c"
 
 [monorepo]
 config_roots = ["bootstrap", "infrastructure", "kubernetes", "talos"]
+lockfile = false
 
 [settings]
 task.quiet = true
