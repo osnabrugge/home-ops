@@ -208,12 +208,12 @@ jobs:
           MISE_GITHUB_TOKEN: ${{ github.token }}
         run: mise exec node -- node --test kubernetes/apps/kritika-system/kritika/merge/test_automerge.mjs
 
-      - name: Test Kubernetes task compatibility without cluster actions
+      - name: Test bootstrap and Kubernetes Mise tasks without cluster actions
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
           PYTHONDONTWRITEBYTECODE: "1"
           PYTHONPATH: scripts
-        run: mise exec just jq -- python3 -m unittest test_bootstrap.JustCompatibilityTests test_bootstrap.KubernetesTaskTests test_bootstrap.RbdReadonlyTests -v
+        run: mise exec jq yq -- python3 -m unittest test_bootstrap.BootstrapTaskTests test_bootstrap.KubernetesTaskTests test_bootstrap.RbdReadonlyTests -v
 
   ha-mcp-compatibility:
     name: Home Assistant MCP compatibility
