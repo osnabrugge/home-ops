@@ -6,7 +6,7 @@ metadata:
   name: proxmox-mcp
 spec:
   # The publisher moved namespaces to im-xiangda-li; using verified image from new namespace.
-  image: ghcr.io/im-xiangda-li/proxmoxmcp-plus:v0.7.8@sha256:1eab5be22eac7c7f6d20b9372d52d3cef5ace8c61ceb5616fd0aa1d999ade2e8
+  image: ghcr.io/im-xiangda-li/proxmoxmcp-plus:v0.8.1@sha256:00ca63915a66a89cabdd42c803a5900e14f4eb431ae8376e7731129464091b8f
   transport: streamable-http
   proxyMode: streamable-http
   proxyPort: 8080
