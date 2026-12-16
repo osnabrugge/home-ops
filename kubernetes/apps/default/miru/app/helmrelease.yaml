@@ -14,7 +14,7 @@ spec:
   interval: 1h
   values:
     image:
-      digest: sha256:092c189182b1d602f9ef43761f1a97ad2cdbf1adf7869012ad5710d13d5e2e34
+      digest: sha256:cdf3882107259299ffba27dbba5307e2d04444087a4e8067725df0e72f90f569
     workload:
       kind: StatefulSet
       annotations:
@@ -42,6 +42,8 @@ spec:
           type: plex
           url: http://plex.default.svc.cluster.local:32400
     updateCheck:
+      enabled: false
+    telemetry:
       enabled: false
     persistence:
       storageClassName: ceph-block
