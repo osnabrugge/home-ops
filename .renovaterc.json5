@@ -6,22 +6,6 @@
     "github>home-operations/renovate-presets//apps/talosFactory.json5#12.0.0",
     ":timezone(America/Toronto)",
   ],
-  lockFileMaintenance: {
-    enabled: true,
-    schedule: ["before 3am on the first day of the month"],
-    commitMessageExtra: "({{manager}})",
-    additionalBranchPrefix: "{{manager}}-",
-  },
-  hostRules: [
-    {
-      description: "Authenticate against the ocharted OCI registry",
-      matchHost: "ocharted.homeops.ca",
-      hostType: "docker",
-      username: "{{ secrets.OCHARTED_USERNAME }}",
-      password: "{{ secrets.OCHARTED_PASSWORD }}",
-    },
-  ],
-  ignorePaths: ["kubernetes/apps/observability/librenms/**"],
   // The Main ruleset does not require up-to-date branches, and `auto` would
   // still rebase every automerge PR each time main moves
   rebaseWhen: "conflicted",
@@ -35,13 +19,6 @@
       ],
       datasourceTemplate: "docker",
     },
-    {
-      customType: "regex",
-      managerFilePatterns: ["/^kubernetes/apps/observability/radar/app/helmrelease\\.yaml$/"],
-      matchStrings: ["helm-chart-version:\\s*[\"']?(?<currentValue>[^\"'\\s]+)[\"']?"],
-      depNameTemplate: "ocharted.homeops.ca/skyhook-io.github.io/helm-charts/radar",
-      datasourceTemplate: "docker",
-    },
   ],
   packageRules: [
     {
@@ -51,12 +28,6 @@
       versioning: "regex:^beta-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
       ignoreUnstable: false,
       automerge: false,
-    },
-    {
-      description: "ocharted serves by tag only - never pin digests on it",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ocharted.homeops.ca/**"],
-      pinDigests: false,
     },
     // Auto-merge rules
     {
