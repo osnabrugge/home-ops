@@ -41,6 +41,7 @@ shell = "bash -euo pipefail -c"
 
 [monorepo]
 config_roots = ["bootstrap", "infrastructure", "kubernetes", "talos"]
+lockfile = true
 
 [settings]
 task.quiet = true
@@ -56,7 +57,7 @@ jq = "1.8.2"
 just = "1.59.0"
 lefthook = "2.3.3"
 node = "26.15.0"
-oxfmt = "0.82.0"
+oxfmt = "0.83.0"
 python = "3.15.3"
 shellcheck = "0.12.0"
 talosctl = "1.14.8"
