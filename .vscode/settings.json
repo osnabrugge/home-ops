@@ -43,7 +43,7 @@
     "openebs-system": "base",
     "printing": "tools",
     "rook-ceph": "dump",
-    "system-upgrade": "update",
+    "tuppr-system": "update",
     "kopiur-system": "aws"
   },
   "terminal.integrated.fontSize": 14,
@@ -55,9 +55,6 @@
   "yaml.schemaStore.enable": true,
   "yaml.schemas": {
     "kubernetes": "./kubernetes/**/*.yaml"
-  },
-  "[just]": {
-    "editor.defaultFormatter": "nefrob.vscode-just-syntax"
   },
   "[yaml]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
@@ -73,40 +70,5 @@
   },
   "[markdown]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
-  },
-  "python-envs.pythonProjects": [
-    {
-      "path": ".",
-      "envManager": "ms-python.python:system",
-      "packageManager": "ms-python.python:pip"
-    }
-  ],
-  "workbench.colorCustomizations": {
-    "activityBar.activeBackground": "#1f6fd0",
-    "activityBar.background": "#1f6fd0",
-    "activityBar.foreground": "#e7e7e7",
-    "activityBar.inactiveForeground": "#e7e7e799",
-    "activityBarBadge.background": "#ee90bb",
-    "activityBarBadge.foreground": "#15202b",
-    "activityBarTop.activeBackground": "#1f6fd0",
-    "activityBarTop.background": "#1f6fd0",
-    "activityBarTop.foreground": "#e7e7e7",
-    "activityBarTop.inactiveForeground": "#e7e7e799",
-    "commandCenter.border": "#e7e7e799",
-    "commandCenter.foreground": "#e7e7e7",
-    "sash.hoverBorder": "#1f6fd0",
-    "statusBar.background": "#1857a4",
-    "statusBar.debuggingBackground": "#1857a4",
-    "statusBar.debuggingForeground": "#e7e7e7",
-    "statusBar.foreground": "#e7e7e7",
-    "statusBarItem.hoverBackground": "#1f6fd0",
-    "statusBarItem.remoteBackground": "#530c2c",
-    "statusBarItem.remoteForeground": "#e7e7e7",
-    "titleBar.activeBackground": "#1857a4",
-    "titleBar.activeForeground": "#e7e7e7",
-    "titleBar.inactiveBackground": "#1857a499",
-    "titleBar.inactiveForeground": "#e7e7e799"
-  },
-  "peacock.remoteColor": "#1857a4",
-  "python.terminal.useEnvFile": true
+  }
 }
