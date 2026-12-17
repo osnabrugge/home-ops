@@ -45,7 +45,7 @@ spec:
           app:
             image:
               repository: docker.io/mbentley/omada-controller
-              tag: beta-6.4.0.53@sha256:bdcdbf6240b4a71952d876aa9d4efc6696a8164cb7819eb1f4321e7a6701d73a
+              tag: beta-6.4.0.53@sha256:b53d7125d38b831b7e872ceb372ed95182921c44c4758d36af902495850fe4fd
             env:
               ROOTLESS: "true"
               MANAGE_HTTP_PORT: &http_port 8088
