@@ -10,7 +10,7 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: v0.7.46
+        tag: v0.7.47
       url: oci://ghcr.io/eleboucher/charts/memini
   interval: 1h
   values:
