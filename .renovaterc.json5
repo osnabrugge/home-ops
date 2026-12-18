@@ -76,6 +76,15 @@
     },
     // Grouping rules
     {
+      description: "Keep Authentik chart and server images in sync",
+      groupName: "authentik",
+      matchPackageNames: ["authentik", "ghcr.io/goauthentik/server"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      minimumGroupSize: 2,
+    },
+    {
       description: "NetBox chart and tested plugin-enabled application image",
       groupName: "netbox-application",
       matchDatasources: ["docker"],
