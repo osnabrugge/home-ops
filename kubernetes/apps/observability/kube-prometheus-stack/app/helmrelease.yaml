@@ -85,6 +85,10 @@ spec:
         # Replaced by NodeMemoryHighUtilizationZFSAware in home-ops-selfcheck.
         NodeMemoryHighUtilization: true
     alertmanager:
+      service:
+        enabled: false
+      serviceMonitor:
+        selfMonitor: false
       route:
         main:
           enabled: true
@@ -111,6 +115,10 @@ spec:
     kubeProxy:
       enabled: false
     prometheus:
+      service:
+        enabled: false
+      serviceMonitor:
+        selfMonitor: false
       route:
         main:
           enabled: true
@@ -121,7 +129,6 @@ spec:
               namespace: network
       prometheusSpec:
         externalUrl: https://prometheus.homeops.ca
-        # Keep the existing evaluator while handing notification delivery to the native backend.
         alertingEndpoints:
           - name: vmalertmanager-victoria-metrics
             namespace: observability

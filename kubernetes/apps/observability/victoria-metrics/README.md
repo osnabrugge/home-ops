@@ -5,6 +5,11 @@ VMAlert and VMAlertmanager. Application-owned resources live in
 [app/](./app/); the shared Authentik proxy component is referenced from
 [identity/](./identity/).
 
+The [legacy release](../kube-prometheus-stack/app/helmrelease.yaml) still supplies
+compatible rules, dashboards, and control-plane scrape configuration. Its unused
+Services and self-monitors are disabled; the existing routes still go through
+Authentik.
+
 The app also owns the existing Alertmanager ExternalSecret, Grafana dashboards,
 external-host ScrapeConfigs and Flux custom-resource metrics ConfigMap. Keep their
 resource names, namespaces, dashboard identities and generated payload bytes when
