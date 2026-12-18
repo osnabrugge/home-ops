@@ -193,6 +193,12 @@
       enabled: false,
     },
     {
+      description: "Keep completed metrics migration Job templates immutable",
+      matchDatasources: ["docker"],
+      matchFileNames: ["kubernetes/apps/observability/victoria-metrics/app/history-backfill.yaml"],
+      enabled: false,
+    },
+    {
       description: "Database extension versions omit the Postgres major suffix of the pgsty tags",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/pgsty/cnpg/vchord"],
