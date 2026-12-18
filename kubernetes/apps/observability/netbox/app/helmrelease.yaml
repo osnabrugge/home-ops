@@ -10,7 +10,7 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 8.4.7
+        tag: 8.5.0
       url: oci://ghcr.io/netbox-community/netbox-chart/netbox
   interval: 1h
   values:
