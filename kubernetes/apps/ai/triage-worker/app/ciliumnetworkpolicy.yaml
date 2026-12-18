@@ -16,12 +16,15 @@ spec:
         - ports:
             - port: "4000"
               protocol: TCP
+    # Match the VictoriaMetrics query endpoint used by the CronJob.
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: vmauth
+            k8s:app.kubernetes.io/instance: victoria-metrics-internal
       toPorts:
         - ports:
-            - port: "9090"
+            - port: "8427"
               protocol: TCP
     - toEndpoints:
         - matchLabels:
