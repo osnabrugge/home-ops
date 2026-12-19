@@ -70,7 +70,7 @@ spec:
           app:
             image:
               repository: docker.io/library/nginx
-              tag: 1.31.11@sha256:cacb487b866d9ff19a3c0080eff3cd5279eb9fdf7cb87a8d7b2a48670c558d05
+              tag: 1.31.11@sha256:2170d9f5a3a9cf922bf9cf02f3fb5581343b331448594dbc305e0fa73dc10458
             command: [nginx, -c, /etc/diode/nginx.conf, -g, "daemon off;"]
             probes:
               readiness:
