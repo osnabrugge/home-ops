@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pull
-          image: docker.io/ollama/ollama:0.40.24
+          image: docker.io/ollama/ollama:0.40.25
           command: ["/bin/sh", "-ec"]
           args:
             - |
