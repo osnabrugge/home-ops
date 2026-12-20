@@ -14,7 +14,7 @@ spec:
   interval: 1h
   values:
     image:
-      digest: sha256:cdf3882107259299ffba27dbba5307e2d04444087a4e8067725df0e72f90f569
+      digest: sha256:51293f9139939fb1f63c80cc6460227ef9f1700c4dec6e3ed51cdcc6c44e20c9
     workload:
       kind: StatefulSet
       annotations:
