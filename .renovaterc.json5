@@ -19,8 +19,27 @@
       ],
       datasourceTemplate: "docker",
     },
+    {
+      description: "Update Miru's shared chart tag and application digest together",
+      customType: "regex",
+      managerFilePatterns: ["kubernetes/apps/default/miru/ks.yaml"],
+      matchStrings: [
+        "MIRU_RELEASE: (?<currentValue>\\d+\\.\\d+\\.\\d+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      depNameTemplate: "ghcr.io/hononeko/miru",
+      datasourceTemplate: "docker",
+      versioningTemplate: "semver",
+      autoReplaceStringTemplate: "MIRU_RELEASE: {{#if newDigest}}{{#if newValue}}{{newValue}}{{else}}{{currentValue}}{{/if}}@{{newDigest}}{{else}}{{currentValue}}@{{currentDigest}}{{/if}}",
+    },
   ],
   packageRules: [
+    {
+      description: "Let the shared Miru release pin own the chart version",
+      matchManagers: ["flux"],
+      matchPackageNames: ["ghcr.io/hononeko/charts/miru"],
+      matchFileNames: ["kubernetes/apps/default/miru/app/helmrelease.yaml"],
+      enabled: false,
+    },
     {
       description: "Omada's selected four-part beta tags without auto-deploying them",
       matchDatasources: ["docker"],

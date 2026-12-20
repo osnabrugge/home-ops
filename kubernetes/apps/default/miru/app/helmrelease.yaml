@@ -10,11 +10,11 @@ spec:
     spec:
       url: oci://ghcr.io/hononeko/charts/miru
       ref:
-        tag: 2.8.0
+        tag: ${MIRU_RELEASE%@*}
   interval: 1h
   values:
     image:
-      digest: sha256:cdf3882107259299ffba27dbba5307e2d04444087a4e8067725df0e72f90f569
+      digest: ${MIRU_RELEASE#*@}
     workload:
       kind: StatefulSet
       annotations:
