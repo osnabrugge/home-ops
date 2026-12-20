@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: ghcr.io/mainsail-crew/mainsail
-              tag: v2.19.0
+              tag: v2.20.0
             probes:
               liveness:
                 enabled: true
