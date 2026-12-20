@@ -5,3 +5,10 @@ kind: Kustomization
 namespace: auth
 components:
   - ../../../../components/authentik-proxy
+patches:
+  - target:
+      kind: AuthentikApplication
+    patch: |-
+      - op: add
+        path: /spec/launchURL
+        value: https://prometheus.homeops.ca/vmui/

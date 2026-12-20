@@ -12,7 +12,7 @@ from decimal import Decimal, InvalidOperation
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 
-MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
+MODEL = "z-ai/glm-5.3:free"
 REPOSITORY_OWNER = "osnabrugge"
 API = "https://openrouter.ai/api/v1"
 MAX_BODY = 4 * 1024 * 1024

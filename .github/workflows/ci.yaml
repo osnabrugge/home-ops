@@ -52,9 +52,11 @@ jobs:
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
         run: |
-          echo 'images<<EOF' >> $GITHUB_OUTPUT
-          mise exec "aqua:home-operations/flate@${FLATE_VERSION}" -- flate diff images -o json >> $GITHUB_OUTPUT
-          echo 'EOF' >> $GITHUB_OUTPUT
+          set -o pipefail
+          # Flate also finds Kritika's provider/model:tag strings in chart values.
+          images=$(mise exec "aqua:home-operations/flate@${FLATE_VERSION}" -- flate diff images -o json \
+            | jq -ce 'map(select(. != "free/z-ai/glm-5.3:free"))')
+          printf 'images=%s\n' "$images" >> "$GITHUB_OUTPUT"
 
   pull-images:
     if: >-

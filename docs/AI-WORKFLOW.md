@@ -770,16 +770,24 @@ and missing/forged callback state returned HTTP 400. Human MFA was not impersona
 
 The local model-policy gateway receives the real OpenRouter key; runners and
 Kritika receive only scoped gateway access. It permits exactly
-`nvidia/nemotron-3-ultra-550b-a55b:free`, rechecks live zero pricing/tool/context support,
-forces provider maximum prices to zero, disables provider fallbacks, and rejects
+`z-ai/glm-5.3:free`, checks live zero pricing/tool/context support, forces
+provider maximum prices to zero, disables provider fallbacks, and rejects
 aliases, routing overrides, paid models and embedding requests. Routine bot
 patch/digest reviews use native 5/5 confidence scoring through the same approved
 free model, not an independent vendor's second opinion. Paid embeddings remain
-unconfigured. A deployed synthetic fixture returned the expected
-`submit_review` tool and arguments using 798 tokens at reported zero API cost.
-This is contract smoke-test evidence, not production review-quality certification.
+unconfigured. With native `review.effort: low` and the standard gateway output
+bound, Kritika's pinned benchmark used tools, found a seeded port-name
+regression, and submitted without a forced stop at reported zero cost. A
+separate fixture verified structured confidence. These nonpublishing tests do
+not certify real PR coverage or show that the candidate has rolled out.
 Kritika usage appears in its own dashboard; its model calls are not routed
 through Bifrost.
+
+The pinned native OpenRouter adapter supports an explicit model and optional
+fallback, but has no request field for the provider maximum price and treats
+missing cost as unpriced rather than refusing the response. Native routing can
+replace the model gateway when equivalent price and reporting controls are
+verified; retain the signed public-repository webhook boundary separately.
 
 An empty tool result, such as a `grep` with no matches, is legitimate; the
 former Cohere route rejected an empty tool-message body. The gateway normalizes
