@@ -40,7 +40,7 @@ spec:
   postBuild:
     substitute:
       AUTHENTIK_APP: prometheus
-      AUTHENTIK_TITLE: Prometheus
+      AUTHENTIK_TITLE: VictoriaMetrics
       AUTHENTIK_HOST: prometheus.homeops.ca
       AUTHENTIK_BACKEND_NAMESPACE: observability
       AUTHENTIK_BACKEND_SERVICE: vmauth-victoria-metrics-internal
