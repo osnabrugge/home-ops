@@ -21,6 +21,8 @@ spec:
     substitute:
       APP: miru
       KOPIUR_CLAIM: data
+      # Miru publishes its chart and application under the same release tag.
+      MIRU_RELEASE: 2.9.0@sha256:51293f9139939fb1f63c80cc6460227ef9f1700c4dec6e3ed51cdcc6c44e20c9
   prune: true
   sourceRef:
     kind: ExternalArtifact
