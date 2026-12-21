@@ -38,6 +38,7 @@ spec:
       enabled: true
     rbac:
       create: true
+      helm: true
       podExec: true
       portForward: true
       viewNodeRuntime: true

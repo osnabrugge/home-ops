@@ -8,4 +8,4 @@ resources:
   - ./helmrepository.yaml
   - ./httproute.yaml
   - ./networkpolicy.yaml
-  - ./operational-rbac.yaml
+  - ./rbac.yaml
