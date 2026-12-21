@@ -5,8 +5,8 @@ kind: ClusterRoleBinding
 metadata:
   name: radar-cluster-admin
 subjects:
-  - kind: Group
-    name: radar-cluster-admin
+  - kind: User
+    name: sean
     apiGroup: rbac.authorization.k8s.io
 roleRef:
   kind: ClusterRole
