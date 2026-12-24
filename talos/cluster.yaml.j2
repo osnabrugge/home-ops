@@ -123,7 +123,7 @@ clusterSecret: {{ cluster.secret }}
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/metal-installer-secureboot/{{ schematic }}:v1.14.8
+  image: factory.talos.dev/metal-installer-secureboot/{{ schematic }}:v1.14.9
 provisioning:
   diskSelector:
     match: disk.model == "DOGFISH SSD 256G"
