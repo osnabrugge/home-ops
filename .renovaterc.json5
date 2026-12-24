@@ -195,7 +195,7 @@
       minimumGroupSize: 2,
     },
     {
-      // Keep Talos, talosctl, etcd-defrag and the factory installer image in the same update.
+      // Use the Talos Factory preset's patch branch for both packages.
       description: "Talos Group",
       groupName: "talos",
       matchPackageNames: ["siderolabs/talos", "ghcr.io/siderolabs/talosctl"],
@@ -203,6 +203,7 @@
         commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 2,
+      separateMinorPatch: true,
     },
     {
       description: "Each ClusterImageCatalog row is one Postgres major, so never move a row to the next major",
@@ -216,6 +217,13 @@
       matchDatasources: ["docker"],
       matchFileNames: ["kubernetes/apps/observability/victoria-metrics/app/history-backfill.yaml"],
       enabled: false,
+    },
+    {
+      description: "Look up VictoriaMetrics Alertmanager on the operator's Quay registry",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["prometheus/alertmanager"],
+      matchFileNames: ["kubernetes/apps/observability/victoria-metrics/app/helmrelease.yaml"],
+      overridePackageName: "quay.io/prometheus/alertmanager",
     },
     {
       description: "Database extension versions omit the Postgres major suffix of the pgsty tags",
@@ -237,9 +245,12 @@
       dependencyDashboardApproval: true,
     },
     {
-      description: "Talos image volumes require tags, not digests",
+      description: "Use the same Talos release list for the tag-only talosctl image volume",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/siderolabs/talosctl"],
+      overrideDatasource: "custom.talos-factory",
+      overridePackageName: "siderolabs/talos",
+      versioning: "semver",
       pinDigests: false,
     },
     {
@@ -270,7 +281,7 @@
       addLabels: ["type/digest"],
     },
     {
-      description: "Only the complete-review Kritika gate may automatically merge",
+      description: "Leave merge decisions to GitHub and the repository owner",
       matchPackageNames: ["/.*/"],
       automerge: false,
     },
