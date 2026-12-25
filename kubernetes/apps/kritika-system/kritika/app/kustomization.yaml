@@ -8,6 +8,7 @@ resources:
   - ./policy-deployment.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./httproute.yaml
+  - ./objectbucketclaim.yaml
 configMapGenerator:
   - name: kritika-policy-code
     files:
