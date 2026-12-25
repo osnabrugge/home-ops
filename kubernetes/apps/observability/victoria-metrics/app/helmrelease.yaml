@@ -366,7 +366,7 @@ spec:
       spec:
         image:
           repository: quay.io/victoriametrics/victoria-logs
-          tag: v1.56.0
+          tag: v1.57.0
         replicaCount: 1
         retentionPeriod: 90d
         # Preserve the existing headless client endpoint and its scrape identity.
