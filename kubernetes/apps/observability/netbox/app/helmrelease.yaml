@@ -17,7 +17,7 @@ spec:
     image:
       registry: ghcr.io
       repository: osnabrugge/netbox-diode
-      tag: "4.7.7"
+      tag: "4.7.8"
       digest: sha256:154c2d7999609dfc135ea078ed5b3d55180e6dbf540277611fe20dbc95a4a3e3
     plugins:
       - netbox_diode_plugin
