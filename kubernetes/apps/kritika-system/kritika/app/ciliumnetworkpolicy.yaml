@@ -71,9 +71,15 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
+    - toCIDR: [192.168.10.115/32]
+      toPorts:
+        - ports:
+            - port: "9931"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: kritika-policy
+            k8s:io.kubernetes.pod.namespace: rook-ceph
+            rook_object_store: ceph-objectstore
       toPorts:
         - ports:
             - port: "8080"
@@ -133,15 +139,6 @@ spec:
   ingress:
     - fromEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: kritika
-            app.kubernetes.io/instance: kritika
-            app.kubernetes.io/component: server
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: network
             gateway.envoyproxy.io/owning-gateway-name: envoy-external
       toPorts:
@@ -166,14 +163,7 @@ spec:
               protocol: TCP
           rules:
             dns:
-              - matchName: openrouter.ai
               - matchName: kritika-api-direct.kritika-system.svc.cluster.local
-    - toFQDNs:
-        - matchName: openrouter.ai
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
     - toEndpoints:
         - matchLabels:
             app.kubernetes.io/name: kritika
