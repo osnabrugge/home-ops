@@ -10,7 +10,7 @@ spec:
     spec:
       interval: 1h
       ref:
-        tag: 0.0.134
+        tag: 0.0.136
       url: oci://ghcr.io/home-operations/charts/kritika
   interval: 1h
   # Canonical lookups avoid learning public GitHub IPs under cluster search suffixes.
@@ -63,15 +63,15 @@ spec:
           privateKey: { env: KRITIKA_GITHUB_PRIVATE_KEY }
           webhookSecret: { env: KRITIKA_GITHUB_WEBHOOK_SECRET }
       providers:
-        free:
-          type: openrouter
-          baseUrl: http://kritika-policy-direct:8080/v1
-          # This is only the local gateway credential, not an OpenRouter key.
-          apiKey: { env: KRITIKA_GATEWAY_KEY }
+        desktop:
+          type: openai
+          baseUrl: http://192.168.10.115:9931/v1
+          apiKey: { env: KRITIKA_DESKTOP_KEY }
           concurrency: 1
-          # The upstream gateway expires first, leaving time to report its refusal.
           timeout: 90s
-          retries: 1
+          retries: 0
+          pricing:
+            qwen4-35b: { input: 0, output: 0 }
         local:
           type: openai
           baseUrl: http://ollama.ai.svc.cluster.local:11434/v1
@@ -88,14 +88,14 @@ spec:
         maxItemChars: 1200
         similarFloor: 0.3
       review:
-        model: &freeModel free/z-ai/glm-5.3:free
-        fallback: ""
+        model: desktop/qwen4-35b
         effort: low
         approve: false
         fixes: false
       confidence:
-        model: *freeModel
-        fallback: ""
+        model: desktop/qwen4-35b
+        effort: low
+        instructions: Send the verdict through the confidence tool call, not as JSON in message text.
         threshold: 5
         gate: true
         when:
@@ -121,44 +121,21 @@ spec:
             - "kubernetes/apps/kube-system/**"
             - "kubernetes/apps/rook-ceph/**"
             - "kubernetes/apps/system-upgrade/**"
-      # Instance rules also cover PRs whose merge base predates repository rules.
+      agent:
+        # Leave room for tool definitions and output in llama-server's 32k context.
+        prompt: 24000
+      tuning:
+        worker:
+          confidenceTimeout: 4m
+          confidenceMaxOutputTokens: 4096
       rules:
-        - id: reviewed-head-evidence
+        - id: run-tool-arguments
           rule: >-
-            Judge the reviewed head, not the removed side of a diff. Before reporting a
-            defect, read its current lines and the relevant consumer or producer.
-            Never request a version or configuration change already present in those
-            lines. Findings must be caused by this diff, not pre-existing choices or
-            generic hardening advice, unless changed behavior activates a concrete
-            regression. Anchor findings to changed lines and explain unchanged
-            dependencies separately. A dependency bump by itself is not a defect.
-            When carrying a prior finding forward, verify the offending literal or
-            behavior still exists in the current file; a previous review is not
-            evidence of the current contents.
-        - id: actionable-findings-only
-          rule: >-
-            Findings are unresolved defects introduced by this change, not a checklist
-            of observations. Never emit a finding to say a previous finding is fixed,
-            inapplicable or needs no action. Put passed checks, resolved prior findings,
-            cosmetic differences and post-deployment acceptance checks in the summary,
-            not the findings array. If no actionable defect remains, submit an empty
-            findings array; do not attach a severity to a confirmation of correctness.
-        - id: upstream-check-evidence
-          rule: >-
-            For a dependency update, verify upstream release and compatibility claims
-            from the actual old and new revisions. Follow tool-provided valid tags
-            instead of repeating an invalid bare tag. An inaccessible registry,
-            failed fetch or unexecuted check is a limitation to disclose, never proof
-            that an update is compatible. State material unfinished checks in the
-            summary and do not invent findings to compensate for missing evidence.
-            Missing visibility or unverified compatibility alone is not a finding.
-        - id: severity-evidence
-          rule: >-
-            Reserve P0 for unconditional critical harm, not an app-specific startup
-            failure. Do not claim data loss without an evidenced mechanism. Keep
-            severity and suggested fixes proportional to the verified consequence;
-            an unverified replacement tag is not a ready-to-apply fix.
-      # Only embeddings run locally; reviews and scoring stay free-only.
+            For run, give only the executable in command and each argument as
+            a separate element in args, for example
+            {"command":"find","args":["../upstream","-maxdepth","2","-type","f"]}.
+            Use the paths returned by fetch_repo. If a call is rejected,
+            correct it once, then use a different tool or report the gap.
       comments:
         dashboard: false
       trigger:
@@ -170,8 +147,6 @@ spec:
         settle: 90s
         exclude:
           - { name: forks, expr: pr.fork }
-      # Use the pinned application's native agent and account allowances.
-      # The gateway enforces zero-priced inference independently of work budgets.
       reviewWorkers: 1
       indexWorkers: 1
       threadWorkers: 1
@@ -197,7 +172,8 @@ spec:
           - 169.254.0.0/16
           - "*.internal"
     env:
-      # Ollama requires no credential; the OpenAI client requires a nonempty key.
+      # The private model servers use network access controls, not these placeholder keys.
+      KRITIKA_DESKTOP_KEY: local-network-only
       KRITIKA_EMBEDDING_KEY: local-only
     envFrom:
       - secretRef:
@@ -209,6 +185,14 @@ spec:
         existingSecret: kritika-db-app
       owner:
         existingSecret: kritika-db-owner
+    gatewayCache:
+      enabled: true
+      storage:
+        type: s3
+        endpoint: http://rook-ceph-rgw-ceph-objectstore.rook-ceph.svc
+        region: us-east-1
+        bucket: kritika-cache
+        existingSecret: kritika-cache
     runner:
       jobTemplate:
         spec:

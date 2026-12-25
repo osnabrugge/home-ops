@@ -32,7 +32,7 @@ Scheduled SMART advisory -> LiteLLM -> private Ollama generation model
                         -> one allowlisted existing Kubesearch MCP
 
 Kritika -> shared private Ollama embedding model -> its repository index
-        -> isolated per-run Jobs -> approved zero-price review gateway
+        -> isolated per-run Jobs -> native OpenAI adapter -> desktop Qwen4
         -> automatic current-head GitHub reviews; owner-requested reruns remain available
 
 Bifrost -> local Ollama evaluation only; not in the paths above
@@ -62,8 +62,8 @@ replacement here.
   a replacement: the restricted key, one allowlisted MCP tool, bounded local
   generation, strict evidence-derived JSON, and explicit failures. Both the
   `/mcp` transport and `/v1/chat/completions` path must work; an OpenAI-compatible
-  model response alone is not equivalence. Keep Kritika's free-only review
-  policy separate rather than silently routing it through the replacement.
+  model response alone is not equivalence. Kritika talks directly to the
+  desktop model, not through the LiteLLM gateway.
 - Do not promote Memini just to match upstream. First verify backup/restore and
   memory read/write round trips, then explicitly migrate the active memory
   connection. The working MiniLM service remains authoritative until then.
@@ -706,22 +706,22 @@ with queued, per-run Jobs, not a resident cluster-repair agent. Its dashboard is
 separate from Bifrost's gateway usage dashboard. Four account concurrency slots
 do not mean four models are continuously doing useful work while idle.
 
-### Kritika bounded free-only pilot
+### Kritika deployment
 
-Kritika 0.0.119 moved concurrency from `limits.concurrency` to each
-`providers.<name>.concurrency`. Both the free review provider and local embedder
-explicitly keep one slot. The removed account-level field prevents startup;
-a successful Helm render alone does not detect it. Validate the rendered
-configuration using the exact chart-pinned image's `config check` command before
-reconciling an upgrade. Review work allowances retain the pinned application's
-native defaults. The free provider has a 90-second request timeout and one
-additional retry; its model-policy gateway expires upstream calls at 60 seconds,
-leaving room for catalogue validation and an explicit HTTP 503 before the
-caller deadline. This prevents five-minute stalled calls from racing the caller
-and consuming the entire 20-minute agent budget. Recent successful calls took
-at most 17 seconds; a slow or unavailable free provider still fails explicitly,
-not as a clean review or a paid fallback. Free-only routing, disabled fallbacks
-and review/publication gates remain independent.
+The chart's native OpenAI adapter sends reviews and confidence scoring to the
+desktop's Qwen4 `llama-server`. Keep one concurrent request so review load is
+bounded. The 24,000-token prompt and 4,096-token scoring output budgets leave
+room in the server's 32k context. Kritika 0.0.136 retries an unusable scorer
+answer once; it does not count plain JSON text as a score or weaken the gate.
+The timeout, absent paid fallback and separate Granite embeddings keep
+desktop failures explicit. The current server runs only while the owner keeps
+it running; no automatic startup is configured by this deployment.
+
+Only the Kritika server can reach this destination through its egress policy;
+review runners use Kritika's internal endpoint. The model listener itself has
+no API authentication, so keep TCP 9931 restricted to the intended cluster
+sources on the private network. The OpenAI adapter's placeholder key is not a
+credential. Keep the existing Ceph S3 cache and its bound bucket.
 
 Kritika is deployed in `kritika-system`, with one service replica and
 a separate PostgreSQL 18.6 cluster, `kritika-db` (pgvector 0.8.7 and VectorChord
@@ -768,35 +768,10 @@ is still in Key Vault `keyvault-kube` → `kritika` →
 identity provider is unavailable. Real OIDC sign-in created an administrator session,
 and missing/forged callback state returned HTTP 400. Human MFA was not impersonated.
 
-The local model-policy gateway receives the real OpenRouter key; runners and
-Kritika receive only scoped gateway access. It permits exactly
-`z-ai/glm-5.3:free`, checks live zero pricing/tool/context support, forces
-provider maximum prices to zero, disables provider fallbacks, and rejects
-aliases, routing overrides, paid models and embedding requests. Routine bot
-patch/digest reviews use native 5/5 confidence scoring through the same approved
-free model, not an independent vendor's second opinion. Paid embeddings remain
-unconfigured. With native `review.effort: low` and the standard gateway output
-bound, Kritika's pinned benchmark used tools, found a seeded port-name
-regression, and submitted without a forced stop at reported zero cost. A
-separate fixture verified structured confidence. These nonpublishing tests do
-not certify real PR coverage or show that the candidate has rolled out.
-Kritika usage appears in its own dashboard; its model calls are not routed
-through Bifrost.
-
-The pinned native OpenRouter adapter supports an explicit model and optional
-fallback, but has no request field for the provider maximum price and treats
-missing cost as unpriced rather than refusing the response. Native routing can
-replace the model gateway when equivalent price and reporting controls are
-verified; retain the signed public-repository webhook boundary separately.
-
-An empty tool result, such as a `grep` with no matches, is legitimate; the
-former Cohere route rejected an empty tool-message body. The gateway normalizes
-only that empty body to an explicit no-output marker while preserving the tool
-call identity and all free-only checks. An HTTP 400 followed by submission
-timeouts is not evidence that funding, daily quota or token allowance must be
-increased. Validate this with the native nonpublishing tool/submission fixture
-and a bounded synthetic provider call; retrying a real public review is a
-separate owner-requested action.
+Keep the signed webhook filter for the owner's public repositories. It no
+longer handles inference or holds a model-provider credential. Verify tool
+calls, confidence and an unforced native review on the actual PR head; a
+successful model request alone is not review evidence.
 
 Forced final submission is not evidence that the planned checks finished.
 Native records can contain `forced_by: steps` while `partial` is false and the
@@ -1031,9 +1006,8 @@ Automatic, review-only operation uses the approved cohort
 `pr.baseRef == "main" && !pr.draft`, retaining the fork exclusion and 90-second
 push settle. `trigger.limit: 0` prevents automatic re-reviews from pausing after
 the first completed review; it does not enlarge any per-review work budget.
-Keep the free-only policy gateway, empty fallback, `review.approve: false`,
-`review.fixes: false`, monthly token cap and single-worker bounds. Funding
-OpenRouter does not change any of these controls or require a paid model.
+Keep the native desktop provider, no paid fallback, `review.approve: false`,
+`review.fixes: false`, monthly token cap and single-worker bounds.
 
 Automatic merging needs a separate completion gate. In 0.0.132 a forced
 `submitted` part can still be recorded with `partial=false`, because native

@@ -40,8 +40,6 @@ spec:
             - name: PYTHONUNBUFFERED
               value: "1"
           ports:
-            - name: models
-              containerPort: 8080
             - name: webhooks
               containerPort: 8081
           securityContext:
@@ -82,26 +80,9 @@ spec:
   selector:
     app.kubernetes.io/name: kritika-policy
   ports:
-    - name: models
-      port: 8080
-      targetPort: models
     - name: webhooks
       port: 8081
       targetPort: webhooks
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
-apiVersion: v1
-kind: Service
-metadata:
-  name: kritika-policy-direct
-spec:
-  clusterIP: None
-  selector:
-    app.kubernetes.io/name: kritika-policy
-  ports:
-    - name: models
-      port: 8080
-      targetPort: models
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
 apiVersion: v1
