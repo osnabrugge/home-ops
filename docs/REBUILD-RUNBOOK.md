@@ -1322,6 +1322,21 @@ against the actual API server, then restore the hold's exact prior field
 presence/value. Use the operational field manager and never leave an
 unrecorded suspended reconciler after acceptance.
 
+### Omada MCP v1 client migration
+
+Both internal servers use `OMADA_TOOLSETS=home`, which exposes only the
+Tier 1 read-only tools. Replace calls to v0.15 operation IDs with the v1
+intent tool names. The controller OAuth credentials are unchanged.
+
+External Secrets generates a separate HTTP bearer token per server and keeps
+existing values in Azure Key Vault. Configure each authorized client's `/mcp`
+requests with `Authorization: Bearer <token>` from its matching vault entry:
+`omada-controller-mcp-http-token` for `mcp-omada-controller.homeops.ca` and
+`omada-mcp-http-token` for `mcp-omada.homeops.ca`. Keep token values out of Git.
+After rollout, verify `/health` still succeeds without credentials, `/mcp`
+rejects unauthenticated requests, and authenticated `tools/list` shows only
+Tier 1 tools on both routes.
+
 ### Blackbox unprivileged ICMP
 
 The LAN exporter permits `net.ipv4.ping_group_range = 1000 1000`, matching its

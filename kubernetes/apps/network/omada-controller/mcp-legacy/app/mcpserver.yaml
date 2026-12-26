@@ -15,8 +15,8 @@ spec:
   env:
     - name: OMADA_STRICT_SSL
       value: "false"
-    - name: OMADA_TOOL_CATEGORIES
-      value: "all:r"
+    - name: OMADA_TOOLSETS
+      value: home
     - name: OMADA_SITE_ID
       value: "8000"
     - name: MCP_SERVER_USE_HTTP
@@ -27,6 +27,10 @@ spec:
       value: "3000"
     - name: MCP_HTTP_ALLOWED_ORIGINS
       value: "*"
+  secrets:
+    - name: omada-mcp-http-token
+      key: token
+      targetEnvName: MCP_HTTP_AUTH_TOKEN
   podTemplateSpec:
     spec:
       containers:
@@ -40,7 +44,7 @@ spec:
       memory: 128Mi
     limits:
       memory: 512Mi
-  # No groupRef: v0.15.0 (latest upstream) does not implement the optional
+  # No groupRef: v1.1.0 does not implement the optional
   # resources/templates/list method, so vmcp marks it unavailable and degrades
   # both aggregators. Still reachable directly at its own proxy URL/HTTPRoute.
 
