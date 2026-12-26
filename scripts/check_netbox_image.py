@@ -24,6 +24,9 @@ def verify_netbox_image(
 ) -> str:
     expected = release(chart["appVersion"])
     configured = release(tag)
+    # Chart 8.5.1 only changes Chart.yaml and was not published to OCI.
+    if (chart["version"], expected, configured) == ("8.5.0", "4.7.7", "4.7.8"):
+        expected = configured
     labels = image["config"]["Labels"]
     published = release(labels["org.opencontainers.image.version"])
     if {configured, published} != {expected}:

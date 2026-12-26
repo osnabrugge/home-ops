@@ -114,6 +114,31 @@ class NetBoxImageTests(unittest.TestCase):
     def test_matching_chart_configured_image_and_base_are_accepted(self):
         self.assertEqual(verify_netbox_image(CHART, "4.7.6", IMAGE), "4.7.6")
 
+    def test_equivalent_oci_chart_accepts_only_the_verified_patch(self):
+        def image(published, base):
+            return {"config": {"Labels": {
+                "org.opencontainers.image.version": published,
+                "org.opencontainers.image.base.name":
+                    f"ghcr.io/netbox-community/netbox:v{base}@{BASE_DIGEST}",
+                "org.opencontainers.image.base.digest": BASE_DIGEST,
+            }}}
+
+        chart = {"version": "8.5.0", "appVersion": "v4.7.7"}
+        self.assertEqual(
+            verify_netbox_image(chart, "4.7.8", image("4.7.8", "4.7.8")), "4.7.8"
+        )
+        for version, tag, published, base in (
+            ("8.4.7", "4.7.8", "4.7.8", "4.7.8"),
+            ("8.5.0", "4.7.9", "4.7.9", "4.7.9"),
+            ("8.5.0", "4.7.8", "4.7.7", "4.7.8"),
+            ("8.5.0", "4.7.8", "4.7.8", "4.7.7"),
+        ):
+            with self.subTest(version=version, tag=tag, published=published, base=base):
+                with self.assertRaisesRegex(ValueError, "matching Diode image"):
+                    verify_netbox_image(
+                        dict(chart, version=version), tag, image(published, base)
+                    )
+
     def test_chart_update_cannot_silently_keep_old_application(self):
         for field in ("configured", "published", "base"):
             with self.subTest(field=field):
