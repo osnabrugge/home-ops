@@ -7,6 +7,8 @@ metadata:
 spec:
   schedule: "30 3 * * *"
   timeZone: America/Toronto
+  # Resume after every control plane runs the Talos version pinned below.
+  suspend: true
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3

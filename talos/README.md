@@ -36,8 +36,10 @@ The pinned installer, running nodes and local `talosctl` must support the
 document kinds used here. A template that renders successfully is not
 necessarily a valid machine configuration. Validate every role; do not apply
 unsupported documents just because they came from the reference repository.
-Talos 1.14 keeps etcd CA/member settings under `cluster.etcd`; the newer
-`EtcdCAConfig` and `EtcdMemberConfig` types are not supported by the pinned client.
+Talos 1.15 supports `EtcdCAConfig` and `EtcdMemberConfig` on control planes.
+The legacy `cluster.etcd` settings are deprecated but remain supported and
+cannot be combined with the new documents. This upgrade does not migrate etcd
+configuration or rotate any CA.
 All nodes receive the accepted Kubernetes CA, while only control planes receive
 its issuing key and the etcd CA key.
 
@@ -126,3 +128,37 @@ Apply and upgrade one controlled step at a time. Verify all control-plane/etcd
 members, node readiness, storage and workloads afterward. Never use reset,
 insecure bootstrap or regenerated secrets to force an already-configured node
 through a template migration.
+
+## Talos 1.15 rollout
+
+[Talos 1.15](https://github.com/siderolabs/talos/releases/tag/v1.15.0) changes
+boot/system disk detection. CRI and kubelet now wait for PCR 11 to lock, even
+without a TPM: `STATE`, `EPHEMERAL`, and TPM-keyed volumes must be ready, and
+`STATE` key slots must be in sync. The installer model selector does not verify
+these runtime volumes.
+
+1. Before approving the canary merge, record `talosctl get systemdisk` and
+   `talosctl get volumestatus` on each node. Confirm system volumes are ready,
+   etcd and Ceph are healthy, and a current etcd backup is available. Check
+   live image filesystem usage and registry reachability. Make sure no
+   `etcd-defrag` Job is running and the `kubernetes.io/hostname=k8s01` selector
+   matches only `node/k8s01`.
+2. The [Tuppr plan](../kubernetes/apps/system-upgrade/tuppr/upgrades/talosupgrade.yaml)
+   upgrades only `k8s01`, keeping its health, drain and volume-detach checks.
+   After reboot, require a PCR 11 lock resource from
+   `talosctl -n k8s01 get pcrlockstatus 11` and a running CRI from
+   `talosctl -n k8s01 service cri`. Compare `bootdisk`, `systemdisk` and
+   `volumestatus` against the baseline, confirm the node is Ready on v1.15.0,
+   and verify etcd, Ceph and workload recovery. If any check fails, stop
+   without widening the selector.
+3. This rollout adopts the new default image GC thresholds, **75% high / 65%
+   low** instead of 85% / 80%, unless explicitly overridden on a node. Image GC
+   can run immediately above 75% usage; it frees unused images before the
+   default `DiskPressure` threshold. On the canary, confirm the effective
+   thresholds through the kubelet `configz` endpoint, check for `DiskPressure`
+   or image-pull failures, and verify workloads can pull images and restart.
+4. Only after the canary passes, approve a separate Git change removing the
+   selector to roll the remaining nodes. Keep `etcd-defrag` suspended across
+   the mixed-version window; resume it through Git once all control planes
+   run v1.15.0 and etcd is healthy. Do not bundle a Kubernetes version bump
+   into either stage.
