@@ -37,6 +37,11 @@ spec:
     server:
       trustProxyHeaders: true
     mediaServers:
+      features:
+        music:
+          enabled: true
+        liveTv:
+          enabled: true
       servers:
         - key: PLEX
           type: plex
