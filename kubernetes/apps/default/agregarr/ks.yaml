@@ -6,8 +6,7 @@ metadata:
   name: agregarr
 spec:
   components:
-    - ../../../../components/kopiur/backup
-    - ../../../../components/zeroscaler
+    - ../../../../components/kopiur/statefulset
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
@@ -21,4 +20,3 @@ spec:
     kind: ExternalArtifact
     name: agregarr
   targetNamespace: default
-  wait: false
