@@ -14,7 +14,6 @@ run = [
 description = "Replace the Talos secrets bundle in Azure Key Vault with a new one"
 confirm = { message = "Replace keyvault-kube/talos-secrets? It no longer matches the running cluster afterwards.", default = "no" }
 run = '''
-set -e
 secrets="$(talosctl gen secrets -o -)"
 az keyvault secret set \
     --vault-name keyvault-kube \
@@ -30,15 +29,14 @@ az keyvault secret set \
 hide = true
 run = '''
 mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
-for node in "$MISE_MONOREPO_ROOT"/talos/nodes/*/*.yaml.j2; do
-    n="$(basename "$node" .yaml.j2)"
+nodes="$(talosctl config info -o yaml | yq -r -e '.nodes | join (" ")')"
+for n in $nodes; do
     if ! output=$(mise --yes run //talos:apply-node "$n" --insecure 2>&1); then
         if [[ "$output" == *"certificate required"* ]]; then
             mise run //:log info "Talos already configured, skipping apply of config" stage "$MISE_TASK_NAME" node "$n"
             continue
         fi
         mise run //:log fatal "Failed to apply Talos configuration" stage "$MISE_TASK_NAME" node "$n" output "$output"
-        exit 1
     fi
 done
 '''
@@ -48,14 +46,10 @@ hide = true
 run = '''
 mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
 controller="$(talosctl config info -o yaml | yq -r -e '.endpoints[0]')"
-if output=$(talosctl -n "$controller" bootstrap 2>&1); then
-    mise run //:log info "Kubernetes bootstrap completed" stage "$MISE_TASK_NAME"
-elif [[ "$output" == *"AlreadyExists"* ]]; then
-    mise run //:log info "Kubernetes already bootstrapped" stage "$MISE_TASK_NAME"
-else
-    mise run //:log fatal "Failed to bootstrap Kubernetes" stage "$MISE_TASK_NAME" output "$output"
-    exit 1
-fi
+until output=$(talosctl -n "$controller" bootstrap 2>&1 || true) && [[ "$output" == *"AlreadyExists"* ]]; do
+    mise run //:log info "Kubernetes bootstrap in progress. Retrying in 5 seconds..." stage "$MISE_TASK_NAME"
+    sleep 5
+done
 '''
 
 [tasks.kubeconfig]
@@ -78,23 +72,12 @@ fi
 hide = true
 depends = [":nodes-ready"]
 run = '''
-set -euo pipefail
 mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
-if ! manifests="$(kustomize build kustomize/personal | mise run //:template -)"; then
-    mise run //:log fatal "Failed to render personal manifests" stage "$MISE_TASK_NAME"
-    exit 1
-fi
-if ! printf '%s\n' "$manifests" | kubectl apply --server-side --force-conflicts -f -; then
+if ! kustomize build kustomize/personal | mise run //:template - | kubectl apply --server-side --force-conflicts -f -; then
     mise run //:log fatal "Failed to apply personal manifests" stage "$MISE_TASK_NAME"
-    exit 1
 fi
-if ! crds="$(helmfile -f helmfile/crds.yaml template -q | yq ea -r -e 'select(.kind == "CustomResourceDefinition")')"; then
-    mise run //:log fatal "Failed to render base crds" stage "$MISE_TASK_NAME"
-    exit 1
-fi
-if ! printf '%s\n' "$crds" | kubectl apply --server-side --force-conflicts -f -; then
+if ! helmfile -f helmfile/crds.yaml template -q | yq ea -r -e 'select(.kind == "CustomResourceDefinition")' | kubectl apply --server-side --force-conflicts -f -; then
     mise run //:log fatal "Failed to apply base crds" stage "$MISE_TASK_NAME"
-    exit 1
 fi
 '''
 
@@ -112,30 +95,24 @@ fi
 hide = true
 run = '''
 mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
-controllers="$(talosctl config info -o yaml | yq -r -e '.endpoints | select(length > 0) | join (" ")')"
-for n in $controllers; do
-    for ((attempt = 1; attempt <= 60; attempt++)); do
-        if [[ "$(curl -ks -o /dev/null -w '%{http_code}' --connect-timeout 2 --max-time 5 "https://${n}:6443/readyz")" == "200" ]]; then
-            break
-        fi
-        if ((attempt == 60)); then
-            mise run //:log fatal "Timed out waiting for kube-apiserver" stage "$MISE_TASK_NAME" node "$n"
-            exit 1
-        fi
+nodes="$(talosctl config info -o yaml | yq -r -e '.nodes | join (" ")')"
+for n in $nodes; do
+    until [[ "$(curl -ks -o /dev/null -w '%{http_code}' --connect-timeout 2 "https://${n}:6443/readyz")" == "200" ]]; do
         mise run //:log info "Waiting for kube-apiserver. Retrying in 5 seconds..." stage "$MISE_TASK_NAME" node "$n"
         sleep 5
     done
 done
 '''
 
-# Node registration does not require CNI readiness.
+# Wait until every node registers as Ready=False. They only become Ready=True once the CNI is healthy.
 [tasks.nodes-ready]
 hide = true
 depends = [":api-ready"]
 run = '''
 mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
-for node in "$MISE_MONOREPO_ROOT"/talos/nodes/*/*.yaml.j2; do
-    n="$(basename "$node" .yaml.j2)"
-    kubectl wait --for=create "node/$n" --timeout=5m
+until kubectl wait nodes --for=condition=Ready=True --all --timeout=10s &>/dev/null ||
+    kubectl wait nodes --for=condition=Ready=False --all --timeout=10s &>/dev/null; do
+    mise run //:log info "Nodes not available, waiting for nodes to be available. Retrying in 5 seconds..." stage "$MISE_TASK_NAME"
+    sleep 5
 done
 '''
