@@ -20,4 +20,3 @@ spec:
     kind: ExternalArtifact
     name: recyclarr
   targetNamespace: default
-  wait: false

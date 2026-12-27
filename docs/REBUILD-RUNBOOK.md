@@ -85,9 +85,9 @@ An application with an already-populated legacy PVC can retain a Kopiur
 `Restore` in `AwaitingPvcDataSourceRef`: it is a dormant populator, not a failed
 application restore. Home Assistant's original bound PVC still references its
 VolSync destination. Its Kustomization therefore checks the actual HelmRelease
-with `wait: false` and an explicit health check instead of waiting for every
-resource, including that unused populator. Do not recreate the PVC or remove
-restore protection to clear this dependency gate.
+with an explicit health check and leaves `wait` at its default of `false`
+instead of waiting for every resource, including that unused populator. Do not
+recreate the PVC or remove restore protection to clear this dependency gate.
 
 `kubectl kopiur doctor` 0.11.6 can report these `AwaitingClaim` populators as
 overdue despite `Stalled=False`. Check whether a claim actually references the

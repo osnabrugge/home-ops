@@ -21,4 +21,3 @@ spec:
     kind: ExternalArtifact
     name: sonarr
   targetNamespace: default
-  wait: false

@@ -29,4 +29,3 @@ spec:
     kind: ExternalArtifact
     name: tuppr
   targetNamespace: system-upgrade
-  wait: false

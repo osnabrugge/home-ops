@@ -20,4 +20,3 @@ spec:
     kind: ExternalArtifact
     name: atuin
   targetNamespace: default
-  wait: false

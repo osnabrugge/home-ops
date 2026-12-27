@@ -21,4 +21,3 @@ spec:
     kind: ExternalArtifact
     name: qui
   targetNamespace: default
-  wait: false

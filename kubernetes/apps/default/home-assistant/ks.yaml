@@ -27,4 +27,3 @@ spec:
     kind: ExternalArtifact
     name: home-assistant
   targetNamespace: default
-  wait: false

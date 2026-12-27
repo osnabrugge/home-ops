@@ -21,4 +21,3 @@ spec:
     kind: ExternalArtifact
     name: prowlarr
   targetNamespace: default
-  wait: false

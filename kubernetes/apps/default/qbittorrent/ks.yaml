@@ -22,4 +22,3 @@ spec:
     kind: ExternalArtifact
     name: qbittorrent
   targetNamespace: default
-  wait: false

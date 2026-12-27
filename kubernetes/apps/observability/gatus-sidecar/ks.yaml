@@ -12,7 +12,6 @@ spec:
     kind: ExternalArtifact
     name: gatus-sidecar
   targetNamespace: observability
-  wait: false
   components:
     - ../../../../components/kopiur/policy
   dependsOn:
