@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: ghcr.io/oliverbravery/printguard
-              tag: 3.1.1-intel@sha256:fadde8c99713cf99baa7f278e39d8f346ed8368ecc66663317e8db02d7f6af74
+              tag: 3.2.0-intel@sha256:fe1512268c3c6dad1ac388c6cd2b2ad27fa5ecb2b09efb61063c3f632aafbae4
             env:
               TZ: America/Toronto
               DATA_DIR: /data
