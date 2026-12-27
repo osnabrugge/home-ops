@@ -10,10 +10,12 @@ __pycache__/
 *.env
 *.iso
 *.key
+*.pub
 .decrypted~*
 .DS_Store
 Thumbs.db
 kubeconfig
+mise.local.toml
 talosconfig
 # kubectl writes its discovery/http cache here when KUBECONFIG points into the
 # repo; ~1 MB of churn that must never be committed (and would be swept up by

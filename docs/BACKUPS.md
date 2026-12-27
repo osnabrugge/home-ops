@@ -94,6 +94,12 @@ For an existing app, provision a separate restore target and verify its contents
 before an explicitly approved data cutover. Keep the original PVC and backups
 intact throughout verification.
 
+VictoriaLogs retained `server-volume-victoria-logs-0` during the writer handoff.
+Its proposed `vlsingle` backup and restore movers use UID 1000 and filesystem
+group 2000, not the metrics writer's 65534. The backup must read that retained
+claim; do not make a new claim just to match the upstream name. Prove a
+nonempty snapshot and an isolated restore before calling this backup usable.
+
 ## CNPG component prerequisites
 
 The reusable `components/cnpg` recipe is for explicitly provisioned app-owned
@@ -127,9 +133,11 @@ Before deploying any consumer:
 
 ## Repository credential ownership
 
-The shared credential definition lives with Kopiur in
+The single shared credential definition lives with Kopiur in
 `kubernetes/apps/kopiur-system/kopiur/credentials`. Namespace roots opt into
-that component while movers run in their workload namespace. The canonical
+that component while movers run in their workload namespace. Do not also render
+it in the repository Kustomization: both would own the same ExternalSecret in
+`kopiur-system`. The canonical
 `kopiur` password and `truenas-s3` credentials were verified against the existing
 Secret values before consolidating the definition; this is not a key rotation.
 

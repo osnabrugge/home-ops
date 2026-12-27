@@ -55,7 +55,7 @@ jobs:
           persist-credentials: false
 
       - name: Azure login via OIDC
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -79,24 +79,8 @@ jobs:
             echo "PEM_EOF"
           } >> $GITHUB_OUTPUT
 
-          # ocharted.homeops.ca is an authenticated OCI pull-through cache published on
-          # envoy-external. Renovate resolves chart versions through it, so CI needs the
-          # same credentials the cluster uses (ClusterSecretStore azurekv, key `ocharted`).
-          OCHARTED=$(az keyvault secret show \
-            --vault-name ${{ secrets.KEYVAULT_NAME }} \
-            --name ocharted \
-            --query value -o tsv)
-
-          OCHARTED_USERNAME=$(echo "$OCHARTED" | jq -r '.OCHARTED_USERNAME')
-          OCHARTED_PASSWORD=$(echo "$OCHARTED" | jq -r '.OCHARTED_PASSWORD')
-          echo "::add-mask::$OCHARTED_USERNAME"
-          echo "::add-mask::$OCHARTED_PASSWORD"
-
-          echo "OCHARTED_USERNAME=$OCHARTED_USERNAME" >> $GITHUB_OUTPUT
-          echo "OCHARTED_PASSWORD=$OCHARTED_PASSWORD" >> $GITHUB_OUTPUT
-
       - name: Generate Token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: app-token
         with:
           client-id: ${{ steps.load-secrets.outputs.GITHUB_BOT_APP_CLIENT_ID }}
@@ -116,7 +100,7 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
 
       - name: Run Renovate
-        uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
+        uses: renovatebot/github-action@6207c0d561960041bfbfef7521f6603c895b286a # v48.0.4
         env:
           LOG_LEVEL: ${{ inputs.logLevel || 'debug' }}
           RENOVATE_AUTODISCOVER: true
@@ -124,11 +108,6 @@ jobs:
           RENOVATE_DRY_RUN: ${{ inputs.dryRun }}
           RENOVATE_INTERNAL_CHECKS_FILTER: strict
           RENOVATE_PLATFORM: github
-          RENOVATE_SECRETS: |-
-            {
-              "OCHARTED_USERNAME": "${{ steps.load-secrets.outputs.OCHARTED_USERNAME }}",
-              "OCHARTED_PASSWORD": "${{ steps.load-secrets.outputs.OCHARTED_PASSWORD }}"
-            }
           RENOVATE_PLATFORM_COMMIT: true
         with:
           token: ${{ steps.app-token.outputs.token }}

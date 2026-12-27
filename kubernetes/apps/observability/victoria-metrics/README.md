@@ -5,6 +5,11 @@ VMAlert and VMAlertmanager. Application-owned resources live in
 [app/](./app/); the shared Authentik proxy component is referenced from
 [identity/](./identity/).
 
+The [legacy release](../kube-prometheus-stack/app/helmrelease.yaml) still supplies
+compatible rules, dashboards, and control-plane scrape configuration. Its unused
+Services and self-monitors are disabled; the existing routes still go through
+Authentik.
+
 The app also owns the existing Alertmanager ExternalSecret, Grafana dashboards,
 external-host ScrapeConfigs and Flux custom-resource metrics ConfigMap. Keep their
 resource names, namespaces, dashboard identities and generated payload bytes when
@@ -30,6 +35,9 @@ target Secret.
 - Keep the original Prometheus history volume until historical queries have been
   verified against the replacement. Do not use a datasource URL change as a
   substitute for a history migration.
+- Retained Jobs in [history-backfill.yaml](./app/history-backfill.yaml) have
+  completed. Keep their images at the versions that ran; changing an immutable
+  Job template blocks Flux reconciliation. Do not recreate the Jobs to clear it.
 - The separate VictoriaLogs service retains its existing data volume, retention,
   authenticated access and syslog service identity until a qualified log
   migration. Do not copy upstream bootstrap/restore settings onto existing data.

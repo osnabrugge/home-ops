@@ -70,7 +70,7 @@ spec:
           app:
             image:
               repository: docker.io/library/nginx
-              tag: 1.31.11@sha256:cacb487b866d9ff19a3c0080eff3cd5279eb9fdf7cb87a8d7b2a48670c558d05
+              tag: 1.31.11@sha256:b7045cf4e8f06ed868be035be6769cf74868104a44c0f137edb65385c9ebbae1
             command: [nginx, -c, /etc/diode/nginx.conf, -g, "daemon off;"]
             probes:
               readiness:
@@ -183,7 +183,7 @@ spec:
           auth-clients:
             image:
               repository: docker.io/library/python
-              tag: 3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
+              tag: 3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
             command: [python, /bootstrap/auth-bootstrap.py]
             env:
               HYDRA_ADMIN_URL: http://netbox-diode-hydra.observability.svc.cluster.local:4445
@@ -233,7 +233,7 @@ spec:
           app:
             image:
               repository: netboxlabs/diode-auth
-              tag: 2.4.3
+              tag: 2.5.0
             env:
               TZ: America/Toronto
               HTTP_PORT: &auth-port 8082
@@ -280,7 +280,7 @@ spec:
           app:
             image:
               repository: netboxlabs/diode-ingester
-              tag: 2.4.3
+              tag: 2.5.0
             env:
               TZ: America/Toronto
               REDIS_HOST: dragonfly-diode.database.svc.cluster.local
@@ -335,7 +335,7 @@ spec:
           app:
             image:
               repository: netboxlabs/diode-reconciler
-              tag: 2.4.3
+              tag: 2.5.0
             env:
               TZ: America/Toronto
               REDIS_HOST: dragonfly-diode.database.svc.cluster.local

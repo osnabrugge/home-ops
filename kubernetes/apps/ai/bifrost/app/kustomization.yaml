@@ -2,15 +2,4 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-resources:
-  - ./ciliumnetworkpolicy.yaml
-  - ./externalsecret.yaml
-  - ./helmrelease.yaml
-  - ./httproute.yaml
-configMapGenerator:
-  - name: bifrost-settings
-    files:
-      - config.json=./resources/config.json
-      - catalog.json=./resources/catalog.json
-generatorOptions:
-  disableNameSuffixHash: true
+# Keep the existing SQLite claim and backups through the Flux Kopiur component.

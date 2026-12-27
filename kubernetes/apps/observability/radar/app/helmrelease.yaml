@@ -6,20 +6,16 @@ metadata:
   name: radar
 spec:
   chart:
-    kind: OCIRepository
-    metadata:
-      annotations:
-        helm-chart-version: "1.23.1"
     spec:
-      interval: 15m
-      # ocharted serves this chart by tag, but digest-addressed fetches return 404.
-      ref:
-        tag: 1.23.1
-      url: oci://ocharted.homeops.ca/skyhook-io.github.io/helm-charts/radar
-      secretRef:
-        name: ocharted-pull
+      chart: radar
+      version: 1.25.0
+      sourceRef:
+        kind: HelmRepository
+        name: radar
   interval: 1h
   values:
+    podAnnotations:
+      reloader.stakater.com/auto: "true"
     replicaCount: 1
     image:
       pullPolicy: IfNotPresent
@@ -44,7 +40,6 @@ spec:
       create: true
       podExec: true
       portForward: true
-      secrets: true
       viewNodeRuntime: true
       viewRBAC: true
       viewWebhooks: true
@@ -54,6 +49,15 @@ spec:
       port: 9280
     traffic:
       prometheusUrl: http://vmauth-victoria-metrics-internal.observability.svc.cluster.local:8427
+    # Cilium drops same-node replies from the VMAuth Service VIP.
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app.kubernetes.io/instance: victoria-metrics-internal
+                app.kubernetes.io/name: vmauth
+            topologyKey: kubernetes.io/hostname
     # Radar 1.23.0 cannot be rolled back against the same timeline store.
     # Test upgrades with a disposable store before production; don't downgrade this database.
     timeline:

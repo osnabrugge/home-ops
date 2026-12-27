@@ -36,8 +36,10 @@ The pinned installer, running nodes and local `talosctl` must support the
 document kinds used here. A template that renders successfully is not
 necessarily a valid machine configuration. Validate every role; do not apply
 unsupported documents just because they came from the reference repository.
-Talos 1.14 keeps etcd CA/member settings under `cluster.etcd`; the newer
-`EtcdCAConfig` and `EtcdMemberConfig` types are not supported by the pinned client.
+Talos 1.15 supports `EtcdCAConfig` and `EtcdMemberConfig` on control planes.
+The legacy `cluster.etcd` settings are deprecated but remain supported and
+cannot be combined with the new documents. This upgrade does not migrate etcd
+configuration or rotate any CA.
 All nodes receive the accepted Kubernetes CA, while only control planes receive
 its issuing key and the etcd CA key.
 
@@ -126,3 +128,71 @@ Apply and upgrade one controlled step at a time. Verify all control-plane/etcd
 members, node readiness, storage and workloads afterward. Never use reset,
 insecure bootstrap or regenerated secrets to force an already-configured node
 through a template migration.
+
+## Talos 1.15 rollout
+
+[Talos 1.15](https://github.com/siderolabs/talos/releases/tag/v1.15.0) changes
+boot/system disk detection. CRI and kubelet now wait for PCR 11 to lock, even
+without a TPM: `STATE`, `EPHEMERAL`, and TPM-keyed volumes must be ready, and
+`STATE` key slots must be in sync. The installer model selector does not verify
+these runtime volumes.
+
+1. Suspend `etcd-defrag` first. The [Tuppr plan](../kubernetes/apps/system-upgrade/tuppr/upgrades/talosupgrade.yaml)
+   starts suspended, so the canary cannot run regardless of which manifest
+   Flux reconciles first. Confirm both manifests have reconciled and Tuppr
+   reports the upgrade as suspended. Wait for any pending or running defrag
+   Job to finish. Both checks below must return `true`; do not run defrag
+   manually while its schedule is suspended.
+
+    ```sh
+    kubectl -n kube-system get cronjob etcd-defrag -o json |
+      jq -e '.spec.suspend == true and ((.status.active // []) | length == 0)'
+    kubectl -n kube-system get jobs -o json |
+      jq -e 'all(
+        .items[] | select(any(.metadata.ownerReferences[]?;
+          .kind == "CronJob" and .name == "etcd-defrag"));
+        any(.status.conditions[]?;
+          .status == "True" and (.type == "Complete" or .type == "Failed"))
+      )'
+    ```
+
+2. Before enabling the canary, record `talosctl get systemdisk` and
+   `talosctl get volumestatus` on each node. Confirm system volumes are ready,
+   etcd and Ceph are healthy, and a current etcd backup is available. Check
+   image filesystem usage and registry reachability. Verify that the
+   `kubernetes.io/hostname=k8s01` selector matches only `node/k8s01`. After
+   these checks and the defrag checks pass, approve a separate Git change
+   removing only `tuppr.home-operations.com/suspend` from the TalosUpgrade.
+   This enables only `k8s01` and keeps Tuppr's health, drain, and
+   volume-detach checks.
+
+    Tuppr 0.5.16 can retain the previous campaign's `Completed` state when
+    the target changes while suspended. Check the actual node version and
+    the target of the recorded pre-pulls. If no upgrade job or reboot is
+    active and the same canary and etcd guards still hold, clear the stale
+    progress with the controller's one-shot reset:
+
+    ```sh
+    kubectl annotate talosupgrade/talos \
+      tuppr.home-operations.com/reset="$(date -u +%FT%TZ)"
+    ```
+
+    Tuppr consumes the annotation. Do not put it in Git.
+
+3. After reboot, require a PCR 11 lock resource from
+   `talosctl -n k8s01 get pcrlockstatus 11` and a running CRI from
+   `talosctl -n k8s01 service cri`. Compare `bootdisk`, `systemdisk` and
+   `volumestatus` against the baseline, confirm the node is Ready on v1.15.0,
+   and verify etcd, Ceph and workload recovery. If any check fails, stop
+   without widening the selector.
+4. This rollout adopts the new default image GC thresholds, **75% high / 65%
+   low** instead of 85% / 80%, unless explicitly overridden on a node. Image GC
+   can run immediately above 75% usage; it frees unused images before the
+   default `DiskPressure` threshold. On the canary, confirm the effective
+   thresholds through the kubelet `configz` endpoint, check for `DiskPressure`
+   or image-pull failures, and verify workloads can pull images and restart.
+5. Only after the canary passes, approve a separate Git change removing the
+   selector to roll the remaining nodes. Keep `etcd-defrag` suspended across
+   the mixed-version window; resume it through Git once all control planes
+   run v1.15.0 and etcd is healthy. Do not bundle a Kubernetes version bump
+   into any rollout stage.

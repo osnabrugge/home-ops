@@ -89,6 +89,18 @@ with `wait: false` and an explicit health check instead of waiting for every
 resource, including that unused populator. Do not recreate the PVC or remove
 restore protection to clear this dependency gate.
 
+`kubectl kopiur doctor` 0.11.6 can report these `AwaitingClaim` populators as
+overdue despite `Stalled=False`. Check whether a claim actually references the
+Restore before diagnosing a stuck mover. Agregarr retains its 5 GiB
+OpenEBS cache because that StorageClass cannot grow the existing claim.
+
+The Rook operator overrides the Ceph-CSI image to include the
+[RBD `DeleteVolume` retry fix](https://github.com/ceph/ceph-csi/pull/6599).
+For an `image ID is empty` warning, correlate the event with the exact PV and
+check both active RBD images and trash before intervening. A PV and image that
+are already gone do not need manual cleanup. After a CSI change, verify a
+scheduled Kopiur backup succeeds and its temporary claim and PV are removed.
+
 ### Prerequisites
 
 Use the [pinned tools](../.mise/config.toml) and the complete
@@ -1322,6 +1334,22 @@ against the actual API server, then restore the hold's exact prior field
 presence/value. Use the operational field manager and never leave an
 unrecorded suspended reconciler after acceptance.
 
+### Omada MCP v1 client migration
+
+Use the in-cluster controller's MCP endpoint. It exposes Tier 1 read-only
+tools with `OMADA_TOOLSETS=home`. Replace v0.15 operation IDs with the v1
+intent tool names. The controller OAuth credentials are unchanged.
+ToolHive declares `streamable-http`; pass Omada's native `--http` argument
+because Omada rejects ToolHive's transport name in `MCP_TRANSPORT`.
+
+Configure authorized clients at `https://mcp-omada-controller.homeops.ca/mcp`
+with `Authorization: Bearer <token>` from `omada-controller-mcp-http-token`
+in Azure Key Vault. Keep token values out of Git. The legacy connector for
+the old controller is retired.
+After rollout, verify `/health` still succeeds without credentials, `/mcp`
+rejects unauthenticated requests, and authenticated `tools/list` shows only
+Tier 1 tools. Verify a controller-backed read, not just a successful listing.
+
 ### Blackbox unprivileged ICMP
 
 The LAN exporter permits `net.ipv4.ping_group_range = 1000 1000`, matching its
@@ -1569,14 +1597,17 @@ recipe and container tests live in the `containers` fork; the
 The chart pins the published image digest, and plugin OAuth settings come from
 the existing Key Vault data through a separate ExternalSecret.
 
-Chart and custom-image updates are grouped by Renovate. CI uses the exact OCI
-chart appVersion and the custom image's version/base labels to reject drift.
-It also requires the standalone chart to satisfy the operator chart's declared
-NetBox dependency range. This is a conservative repository coordination gate,
-not a claim that the disabled subchart enforces an upstream API compatibility
-contract. Compatible patch releases need not match an exact dependency pin.
-Operator-chart and compatibility-check changes run the same CI gate, so they
-cannot silently bypass the application/image checks.
+Chart and custom-image updates are grouped by Renovate. Run
+`python3 scripts/check_netbox_image.py` to verify the OCI chart appVersion against
+the custom image's version/base labels and the standalone chart against the
+operator chart's declared NetBox dependency range. This is a repository
+coordination check, not an upstream API compatibility contract.
+
+The check permits NetBox 4.7.8 on chart 8.5.0: the 8.5.1 chart package differs
+only in `Chart.yaml`, and its OCI publication failed. The published image and
+its immutable base must still match 4.7.8. The check reports this waiver on
+stderr. Remove the exception when updating the chart.
+
 The existing flate image-extraction job already renders the chart with repository
 values; a successful render does not imply the pinned application moved to the
 chart's newer default image. Verify both.

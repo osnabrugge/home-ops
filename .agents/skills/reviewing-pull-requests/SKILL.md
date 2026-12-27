@@ -81,7 +81,7 @@ read every intermediate release, breaking changes land in the middle.
 
 ### What breaks
 
-Flag in each release: `BREAKING CHANGE`, warning or `!:` markers; removed or
+Flag in each release: `BREAKING CHANGE`, `⚠` or `!:` markers; removed or
 renamed Helm values, CRD fields, environment variables and flags; a
 required Kubernetes, Flux, Talos or kernel version; one-way schema or
 data migrations; changed defaults (authentication, storage class, ports,

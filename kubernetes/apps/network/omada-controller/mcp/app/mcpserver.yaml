@@ -5,7 +5,7 @@ kind: MCPServer
 metadata:
   name: omada-controller-mcp
 spec:
-  image: ghcr.io/migueltvms/tplink-omada-mcp:v0.15.0@sha256:46bc8d69bcd3cd44583d7359fb7c1c5875fb199ecda7191c25059f7e734401ab
+  image: ghcr.io/migueltvms/tplink-omada-mcp:v1.1.0@sha256:8e46d4d54a6dfb6246382346f0a61b51417efbea6fa98163e68c69253710a9f1
   transport: streamable-http
   mcpPort: 3000
   proxyPort: 8080
@@ -15,22 +15,26 @@ spec:
   env:
     - name: OMADA_STRICT_SSL
       value: "true"
-    - name: OMADA_TOOL_CATEGORIES
-      value: "all:r"
+    - name: OMADA_TOOLSETS
+      value: home
     - name: OMADA_SITE_ID
       value: "6a019344fa47ff44e14dc383"
-    - name: MCP_SERVER_USE_HTTP
-      value: "true"
     - name: MCP_HTTP_BIND_ADDR
       value: "0.0.0.0"
     - name: MCP_HTTP_PORT
       value: "3000"
     - name: MCP_HTTP_ALLOWED_ORIGINS
       value: "*"
+  secrets:
+    - name: omada-controller-mcp-http-token
+      key: token
+      targetEnvName: MCP_HTTP_AUTH_TOKEN
   podTemplateSpec:
     spec:
       containers:
         - name: mcp
+          # Omada expects http, not ToolHive's streamable-http environment value.
+          args: [node, dist/index.js, --http]
           envFrom:
             - secretRef:
                 name: omada-controller-mcp-secret
@@ -40,7 +44,7 @@ spec:
       memory: 128Mi
     limits:
       memory: 512Mi
-  # No groupRef: v0.15.0 (latest upstream) does not implement the optional
+  # No groupRef: v1.1.0 does not implement the optional
   # resources/templates/list method, so vmcp marks it unavailable and degrades
   # both aggregators. Still reachable directly at its own proxy URL/HTTPRoute.
 

@@ -33,7 +33,7 @@ services:
       start_period: 120s
       retries: 3
   watchdog:
-    image: docker.io/petersulyok/smfc:6.5.0@sha256:2256941cedd39cf3832ccc95dbd1dacfff76ca83b074aceab43c3e80822ae9ac
+    image: docker.io/petersulyok/smfc:6.6.0@sha256:84cc028d252448ca494b8c2b6456d8ae47bb57fb634535b8c081292dfafcd19d
     entrypoint: ["python3", "/opt/smfc/watchdog.py"]
     cap_drop: [ALL]
     cap_add: [SYS_RAWIO]

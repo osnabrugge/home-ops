@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: policy
-          image: docker.io/library/python:3.15-alpine@sha256:93eab76ffab2e66f6de1d23462282416ab6f0d99938f18d5f2d2ba4fc3845b23
+          image: docker.io/library/python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
           command: [python3, -B, /policy/policy.py]
           envFrom:
             - secretRef:
@@ -40,8 +40,6 @@ spec:
             - name: PYTHONUNBUFFERED
               value: "1"
           ports:
-            - name: models
-              containerPort: 8080
             - name: webhooks
               containerPort: 8081
           securityContext:
@@ -82,26 +80,9 @@ spec:
   selector:
     app.kubernetes.io/name: kritika-policy
   ports:
-    - name: models
-      port: 8080
-      targetPort: models
     - name: webhooks
       port: 8081
       targetPort: webhooks
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
-apiVersion: v1
-kind: Service
-metadata:
-  name: kritika-policy-direct
-spec:
-  clusterIP: None
-  selector:
-    app.kubernetes.io/name: kritika-policy
-  ports:
-    - name: models
-      port: 8080
-      targetPort: models
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
 apiVersion: v1

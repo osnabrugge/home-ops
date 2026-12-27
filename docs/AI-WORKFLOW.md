@@ -15,7 +15,7 @@ is not a completed PR review.
 | Kritika               | Repository indexing and automatic main-branch PR reviews for owner-enabled public repositories                   | It does not autonomously create fix PRs; approvals and merges still require completion safeguards |
 | LiteLLM               | The active local advisory's model/MCP gateway, with scoped keys and request limits                               | Its gateway and optional admin UI do not themselves run an agent loop                             |
 | LiteLLM Operator      | An inactive draft, not a deployed controller                                                                     | It is not required to run the current chart-managed LiteLLM proxy                                 |
-| Bifrost               | A separate local-only gateway evaluation                                                                         | No scheduled production client is routed through it; old test activity is not ongoing agent work  |
+| Bifrost               | Retired evaluation; its SQLite claim and backups are retained                                                    | No active gateway, route or dashboard entry                                                       |
 | Ollama                | Shared local model serving for the advisory's Qwen model and Kritika's Granite embeddings                        | It is not a PR reviewer, MCP lifecycle controller or task scheduler                               |
 | memory-service        | The active semantic memory MCP, using local MiniLM embeddings; the legacy graph remains available for comparison | It is used by explicit memory-tool calls, not automatically by the inference gateways             |
 | Memini                | A staged alternative memory application, excluded from the AI namespace Kustomization                            | It is not deployed, does not back the current memory-service connection and has no live dashboard |
@@ -32,19 +32,13 @@ Scheduled SMART advisory -> LiteLLM -> private Ollama generation model
                         -> one allowlisted existing Kubesearch MCP
 
 Kritika -> shared private Ollama embedding model -> its repository index
-        -> isolated per-run Jobs -> approved zero-price review gateway
+        -> isolated per-run Jobs -> native OpenAI adapter -> desktop Qwen4
         -> automatic current-head GitHub reviews; owner-requested reruns remain available
 
-Bifrost -> local Ollama evaluation only; not in the paths above
 ```
 
-LiteLLM and Bifrost overlap as inference gateways. LiteLLM remains the active
-gateway because the actual constrained advisory contract works there; the
-Bifrost attempt was rolled back after that contract failed. Keep Bifrost
-identified as an evaluation, not a required hop or a claim of useful continuous
-activity. Do not add another operator, model provider or gateway to resolve this
-confusion. Consolidation or retiring the evaluation is a separately reviewed
-change, not something to do by silently rerouting working clients.
+LiteLLM is the advisory's gateway. The Bifrost evaluation did not replace it.
+Keep the existing LiteLLM path rather than adding another inference gateway.
 
 ### Upstream alignment and consolidation
 
@@ -55,21 +49,17 @@ his current deployment uses the standalone Agent Gateway chart for keyed LLM
 and MCP routing. This is a migration candidate, not an already-commissioned
 replacement here.
 
-- Consolidate to one production inference gateway. Retire the unused Bifrost
-  evaluation before adding another permanent gateway; preserve its SQLite PVC
-  and configuration until an explicit data-retention decision.
 - Keep LiteLLM until its actual scheduled client passes the same contract against
   a replacement: the restricted key, one allowlisted MCP tool, bounded local
   generation, strict evidence-derived JSON, and explicit failures. Both the
   `/mcp` transport and `/v1/chat/completions` path must work; an OpenAI-compatible
-  model response alone is not equivalence. Keep Kritika's free-only review
-  policy separate rather than silently routing it through the replacement.
+  model response alone is not equivalence. Kritika talks directly to the
+  desktop model, not through the LiteLLM gateway.
 - Do not promote Memini just to match upstream. First verify backup/restore and
   memory read/write round trips, then explicitly migrate the active memory
   connection. The working MiniLM service remains authoritative until then.
-- Kritika reviews automatically. Routine Renovate patch/digest updates use the
-  completion guard described below; major, identity, storage and node upgrades
-  remain manual.
+- Kritika reviews automatically using desktop Qwen4. Merge through GitHub,
+  not an in-cluster job. Major, identity, storage and node upgrades remain manual.
 
 LiteLLM's machine endpoint publishes only keyed `/v1` and `/mcp` paths plus
 liveness, not `/ui` or its management APIs. The separate LAN-only
@@ -78,8 +68,7 @@ existing owner/administrator binding. Its identity and route reconcile
 independently; an identity-provider outage does not gate the working inference
 gateway. The native LiteLLM administrator login still applies after Authentik:
 this is protected dashboard access, not Enterprise OIDC or identity auto-linking.
-Bifrost has its own private native admin dashboard. Kritika has a separate
-review/index dashboard. ToolHive's MCP management facilities do not mean a
+Kritika has a separate review/index dashboard. ToolHive's MCP management facilities do not mean a
 cluster browser console has been deployed. Human login and machine API keys
 are separate concerns; see [the authentication strategy](AUTH-ARCHITECTURE.md).
 
@@ -96,16 +85,15 @@ are separate concerns; see [the authentication strategy](AUTH-ARCHITECTURE.md).
   Select **Authentik** for native sign-in, or use the **Kritika native login**
   portal entry; the existing Authentik session is reused without another password.
 - Open [LiteLLM administration](https://litellm-admin.homeops.ca/ui/) on the LAN,
-  then complete Authentik and the existing native administrator login. Use the
-  dashboard to inspect gateway requests, keys and budgets; Copilot and Kritika
+  then complete Authentik and the native `admin` login. If no separate
+  administrator password is set, use the existing Key Vault-backed master key.
+  Use the dashboard to inspect gateway requests, keys and budgets; Copilot and Kritika
   traffic still do not pass through LiteLLM. Local recovery access remains
   `kubectl -n ai port-forward --address 127.0.0.1 service/litellm 4000:4000`
   with the repository kubeconfig, then open `http://127.0.0.1:4000/ui/` and use
   approved administrator credentials, not the advisory's restricted key.
   This bypasses only the browser front door on a local authorized connection,
   not LiteLLM's native credentials. It does not commission native OIDC.
-- Bifrost remains an evaluation with no scheduled production client. Its idle
-  dashboard is expected; do not add another agent just to populate it.
 - Use [AI Operations in Grafana](https://grafana.homeops.ca/d/homeops-ai-operations)
   for available/missing replicas, CPU, memory, restarts and the actual time since
   the scheduled advisory last succeeded. Its links lead to the separate native
@@ -164,8 +152,7 @@ The existing Prometheus/Grafana and VictoriaLogs collection stack should remain
 the default. ToolHive has a Prometheus telemetry configuration, and Kritika and
 database metrics have their own monitoring resources. That does not establish
 complete inference metrics, request traces or healthy log storage for every AI
-app. Bifrost's telemetry plugin and retained SQLite usage records are not proof
-of an OpenTelemetry collector or distributed traces being wired.
+app.
 
 Use native scrape endpoints/ServiceMonitors for rate, errors, latency, tokens
 and queue status; retain application logs in the existing log pipeline. Restore
@@ -178,15 +165,13 @@ general telemetry by default.
 
 ### Operating contract and data protection
 
-- Interactive Copilot/MCP work does not appear in LiteLLM or Bifrost usage.
-  Their dashboards measure their own clients, not everything this assistant does.
+- Interactive Copilot/MCP work does not appear in LiteLLM usage.
+  The gateway dashboard measures its own clients, not everything this assistant does.
 - The scheduled advisory checks NAS SMART scrape transport and one fixed tool
   lookup. Its `NO_ACTIVE_FAILURE` result is scoped to those checks, not a clean
   bill of health for disks or the Kubernetes cluster. It cannot remediate alerts.
 - Kritika indexes repositories and reviews queued PRs; it is not an autonomous
   fix-PR author. Public review publication still needs owner approval.
-- LiteLLM is the commissioned gateway for the advisory. Bifrost remains an
-  evaluation, not a second production gateway or an obligatory hop.
 
 The application-owned database Kustomizations include
 [Kopiur PostgreSQL backups](../kubernetes/components/kopiur/postgresql/):
@@ -514,9 +499,9 @@ or stop a current failure from alerting.
 The internal HTTPRoute exposes `/v1`, `/mcp` and the non-sensitive liveness check,
 not the admin UI or management API. API/MCP calls require keys. Cilium policies
 bound the model, gateway, key reconciler and worker traffic; model downloads are
-limited to the Ollama registry and its verified R2 blob origin. The outside
-[AI Pilot Exposure workflow](../.github/workflows/ai-pilot-exposure.yaml) must prove
-the public gateway has no AI route before the pilot is declared usable.
+limited to the Ollama registry and its verified R2 blob origin. After a route
+change, check from outside the LAN that the AI hostname is not publicly
+reachable and that a known public endpoint still works from the same client.
 
 Packet-level testing on this cluster found the approved database Service's return
 SYN/ACK dropped at gateway ingress, while a direct backend connection worked.
@@ -641,12 +626,12 @@ This gateway/broker architecture is not yet a deployed universal identity.
 Cloudflare uses the official remote OAuth MCP directly; the inactive ToolHive
 proxy draft is not required for that connection. Reauthorize the normal OAuth
 connection when challenged rather than substituting a DNS-controller token.
-The [Infrastructure MCP Exposure workflow](../.github/workflows/infra-mcp-exposure.yaml)
-checks public A/AAAA absence from a GitHub-hosted runner with an outside HTTPS
-positive control. LAN resolution and the proxy's `/health` endpoint are not
-proof of public isolation or authenticated backend usability.
+After a route change, check public DNS (A and AAAA) and HTTPS from outside the
+LAN, using a known public endpoint as a positive control. Verify an authenticated
+MCP call separately: LAN resolution and `/health` alone do not prove either
+public isolation or backend authorization.
 
-## Bifrost gateway and Kritika activation
+## Gateway storage and Kritika activation
 
 The completed Ollama model-loader Job uses Flux's `IfNotPresent` SSA annotation.
 Image updates must not attempt to patch its immutable pod template. Change the
@@ -658,70 +643,33 @@ replica-only `-ro` Service. Both pilot databases explicitly disable CNPG-managed
 PDBs under the singleton-maintenance policy above; voluntary maintenance can
 interrupt them.
 
-[Bifrost](https://bifrost.homeops.ca) is the local-only gateway evaluation.
-Its management UI is behind Authentik's full proxy, the existing
-administrator-group binding and an app-specific binding for the regular owner
-account. This does not add that account to global administrator groups. Verify
-the intended human account is allowed as well as a service account being denied;
-an anonymous redirect alone does not establish usable access.
-The backend accepts only the Authentik server and
-node probes; do not create a direct dashboard route. The scoped inference key
-and database encryption key come from the `bifrost` Key Vault secret.
-
-The initial configuration allows only the existing `qwen3:0.6b` Ollama model:
-one concurrent call, four buffered requests, and an inference-key allowance of
-30 requests and 20,000 tokens per hour. This is not a paid-provider spending
-approval. Network policy permits only Ollama and DNS, and the gateway has no
-Kubernetes API token or production MCP tools. Authentik protects entry, and
-Bifrost's native admin login separately unlocks its management API. The
-`BIFROST_ADMIN_USERNAME` and `BIFROST_ADMIN_PASSWORD` fields are in the same Key
-Vault secret. This initial OSS setup has two login layers, not seamless SSO;
-native Bifrost OIDC is not claimed. A setup token is not used as a login bypass.
-The checked-in local model/pricing catalog avoids startup downloads. Its zero
-price describes external API charges, not electricity or hardware costs.
-
-One replica owns the retained Ceph-backed SQLite config/log volume. Content
-logging is disabled; usage metadata has 30-day retention. Do not scale multiple
-OSS replicas against the same SQLite volume or assume shared Postgres makes
-their in-memory governance counters consistent. UI changes to file-owned
-configuration are reconciled on restart. This evaluation does not replace the
-existing LiteLLM/MCP advisory worker or prove that the small local model is a
-reliable reviewer.
-
-In the UI, select a time range containing activity and inspect **LLM Logs**,
-**Models**, and the virtual-key filters. **Prompt Repository** provides a
-playground for saved prompts. An idle dashboard is not an agent failure:
-only clients routed through this gateway appear here. Interactive Copilot
-sessions are not automatically routed through Bifrost.
-
-The existing fixed-scope SMART advisory worker remains on its working LiteLLM
-model/MCP path. A Bifrost routing attempt was rolled back after the actual
-gateway failed constrained JSON, output-token and no-thinking checks that passed
-directly against Ollama. A successful free-form answer is not proof that these
-controls work. Do not route this worker or claim a constrained reviewer is
-commissioned until the exact gateway request contract passes those controls.
+The Bifrost evaluation has no production client. Its Helm release and route
+are removed, and the retained Authentik application is hidden. The original
+`ai/bifrost` SQLite PVC and Kopiur schedule stay under the same Flux owner;
+the encryption key stays in Key Vault. No data migration or deletion is part
+of retiring the gateway. The SMART advisory stays on its existing LiteLLM
+model/MCP path.
 
 [Kritika](https://github.com/home-operations/kritika) is a pull-request reviewer
-with queued, per-run Jobs, not a resident cluster-repair agent. Its dashboard is
-separate from Bifrost's gateway usage dashboard. Four account concurrency slots
-do not mean four models are continuously doing useful work while idle.
+with queued, per-run Jobs, not a resident cluster-repair agent. Idle model
+concurrency slots do not imply useful work is running.
 
-### Kritika bounded free-only pilot
+### Kritika deployment
 
-Kritika 0.0.119 moved concurrency from `limits.concurrency` to each
-`providers.<name>.concurrency`. Both the free review provider and local embedder
-explicitly keep one slot. The removed account-level field prevents startup;
-a successful Helm render alone does not detect it. Validate the rendered
-configuration using the exact chart-pinned image's `config check` command before
-reconciling an upgrade. Review work allowances retain the pinned application's
-native defaults. The free provider has a 90-second request timeout and one
-additional retry; its model-policy gateway expires upstream calls at 60 seconds,
-leaving room for catalogue validation and an explicit HTTP 503 before the
-caller deadline. This prevents five-minute stalled calls from racing the caller
-and consuming the entire 20-minute agent budget. Recent successful calls took
-at most 17 seconds; a slow or unavailable free provider still fails explicitly,
-not as a clean review or a paid fallback. Free-only routing, disabled fallbacks
-and review/publication gates remain independent.
+The chart's native OpenAI adapter sends reviews and confidence scoring to the
+desktop's Qwen4 `llama-server`. Keep one concurrent request so review load is
+bounded. The 24,000-token prompt and 4,096-token scoring output budgets leave
+room in the server's 32k context. Kritika 0.0.136 retries an unusable scorer
+answer once; it does not count plain JSON text as a score or weaken the gate.
+The timeout, absent paid fallback and separate Granite embeddings keep
+desktop failures explicit. The current server runs only while the owner keeps
+it running; no automatic startup is configured by this deployment.
+
+Only the Kritika server can reach this destination through its egress policy;
+review runners use Kritika's internal endpoint. The model listener itself has
+no API authentication, so keep TCP 9931 restricted to the intended cluster
+sources on the private network. The OpenAI adapter's placeholder key is not a
+credential. Keep the existing Ceph S3 cache and its bound bucket.
 
 Kritika is deployed in `kritika-system`, with one service replica and
 a separate PostgreSQL 18.6 cluster, `kritika-db` (pgvector 0.8.7 and VectorChord
@@ -768,27 +716,10 @@ is still in Key Vault `keyvault-kube` → `kritika` →
 identity provider is unavailable. Real OIDC sign-in created an administrator session,
 and missing/forged callback state returned HTTP 400. Human MFA was not impersonated.
 
-The local model-policy gateway receives the real OpenRouter key; runners and
-Kritika receive only scoped gateway access. It permits exactly
-`nvidia/nemotron-3-ultra-550b-a55b:free`, rechecks live zero pricing/tool/context support,
-forces provider maximum prices to zero, disables provider fallbacks, and rejects
-aliases, routing overrides, paid models and embedding requests. Routine bot
-patch/digest reviews use native 5/5 confidence scoring through the same approved
-free model, not an independent vendor's second opinion. Paid embeddings remain
-unconfigured. A deployed synthetic fixture returned the expected
-`submit_review` tool and arguments using 798 tokens at reported zero API cost.
-This is contract smoke-test evidence, not production review-quality certification.
-Kritika usage appears in its own dashboard; its model calls are not routed
-through Bifrost.
-
-An empty tool result, such as a `grep` with no matches, is legitimate; the
-former Cohere route rejected an empty tool-message body. The gateway normalizes
-only that empty body to an explicit no-output marker while preserving the tool
-call identity and all free-only checks. An HTTP 400 followed by submission
-timeouts is not evidence that funding, daily quota or token allowance must be
-increased. Validate this with the native nonpublishing tool/submission fixture
-and a bounded synthetic provider call; retrying a real public review is a
-separate owner-requested action.
+Keep the signed webhook filter for the owner's public repositories. It no
+longer handles inference or holds a model-provider credential. Verify tool
+calls, confidence and an unforced native review on the actual PR head; a
+successful model request alone is not review evidence.
 
 Forced final submission is not evidence that the planned checks finished.
 Native records can contain `forced_by: steps` while `partial` is false and the
@@ -1045,60 +976,15 @@ previous review's description. Correcting these rules does not retroactively
 validate an existing review: request a native rerun and verify its current-head
 evidence. Never edit stored findings or manufacture a successful check.
 
-### Guarded routine merging
+### GitHub reviews and merges
 
-The app-owned `kritika-automerge` CronJob checks every ten minutes and merges at
-most one PR per run. Commission with `AUTOMERGE_DRY_RUN: "true"`; enable writes
-only after the deployed reader, real eligibility decision and CI pass. Dry runs
-request a read-only GitHub installation token. Live runs request a short-lived,
-single-repository token with only contents/pull-request writes and check/status/
-Actions reads. No PR code, scripts, artifacts or dependencies are executed.
-
-Eligible PRs must be non-draft, same-repository Renovate bot patch/digest updates
-to existing HelmRelease/MCPServer YAML, changing only same-minor patch or
-same-tag digest pins without dropping existing digest pins. Majors/minors,
-identity/database/backup/node and core DNS/gateway infrastructure, shared components, the guard
-itself, resource additions/removals and outstanding change requests remain
-manual. The `no-automerge`, `do-not-merge` and `hold` labels also prevent merging.
-The owner's Flux **distribution patch** example is eligible; this does not
-authorize unattended Talos, Kubernetes, Ceph or Cilium upgrades.
-
-Every eligible head needs a fresh full review, zero findings, score **5/5**,
-low/medium risk, exit-zero runner, submitted/unforced agent and parts, no reused
-parts, complete changed-path coverage, recorded sources, and no command, model
-or tool errors/truncation/unpriced usage. Retained review/scoring calls must
-match the recorded agent steps and be under 23 hours old. Missing evidence holds
-the PR; green status or `partial=false` alone never suffices.
-
-Kritika's personal tokens authenticate its read-only `/mcp`, which deliberately
-omits runner/completion evidence; they do not authenticate the dashboard REST
-API. Instead of retaining an admin session, the guard uses
-`kritika_merge_reader`, with access only to the security-barrier
-`kritika_automerge_reviews` view for this public repository. The view projects
-completion flags/counts, not prompts, tool output, credentials or review text.
-The client verifies the database CA, uses read-only transactions and refuses
-base-table privileges. Existing application/database credentials are unchanged.
-The repository-policy Job installs the view; its generated ConfigMap hash
-reruns the idempotent installer when the SQL changes.
-
-GitHub `main` requires `Build Success` from GitHub Actions and `Kritika / Review`
-from the existing bot App. Up-to-date-branch enforcement stays off, matching
-`rebaseWhen: conflicted`; the owner's administrator override is preserved.
-These repository settings are not restored by Flux. The guard additionally
-verifies the latest actual CI workflow, current-head checks/status, live Gatus
-health and its own code against `main`, then rechecks the head/base/latest
-review and submits a SHA-bound squash merge. Confidence is not a guarantee of
-successful rollout. Renovate's final catch-all disables its independent
-automerger so it cannot bypass the completion guard.
-
-To pause, persist `AUTOMERGE_DRY_RUN: "true"` or suspend the CronJob in Git.
-Suspension does not stop an already running Job; identify and stop that Job as
-well if an immediate halt is needed. No maintenance/storage approval is waived.
+Kritika posts `Kritika / Review` for the exact PR head; use GitHub's normal
+merge controls with that check and `Build Success`. The cluster does not
+merge PRs. The reviewer, database, cache and required checks remain in place.
 
 ### Reusing the existing GitHub App
 
-The deployed Kritika service reuses the existing bot credential; Bifrost is a
-separate application.
+The deployed Kritika service reuses the existing bot credential.
 
 Like onedr0p's `bot-vila-bot` ExternalSecret, this installation already has a
 bot App credential. The `github-bot` Key Vault JSON supplies

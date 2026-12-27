@@ -6,22 +6,6 @@
     "github>home-operations/renovate-presets//apps/talosFactory.json5#12.0.0",
     ":timezone(America/Toronto)",
   ],
-  lockFileMaintenance: {
-    enabled: true,
-    schedule: ["before 3am on the first day of the month"],
-    commitMessageExtra: "({{manager}})",
-    additionalBranchPrefix: "{{manager}}-",
-  },
-  hostRules: [
-    {
-      description: "Authenticate against the ocharted OCI registry",
-      matchHost: "ocharted.homeops.ca",
-      hostType: "docker",
-      username: "{{ secrets.OCHARTED_USERNAME }}",
-      password: "{{ secrets.OCHARTED_PASSWORD }}",
-    },
-  ],
-  ignorePaths: ["kubernetes/apps/observability/librenms/**"],
   // The Main ruleset does not require up-to-date branches, and `auto` would
   // still rebase every automerge PR each time main moves
   rebaseWhen: "conflicted",
@@ -36,14 +20,26 @@
       datasourceTemplate: "docker",
     },
     {
+      description: "Update Miru's shared chart tag and application digest together",
       customType: "regex",
-      managerFilePatterns: ["/^kubernetes/apps/observability/radar/app/helmrelease\\.yaml$/"],
-      matchStrings: ["helm-chart-version:\\s*[\"']?(?<currentValue>[^\"'\\s]+)[\"']?"],
-      depNameTemplate: "ocharted.homeops.ca/skyhook-io.github.io/helm-charts/radar",
+      managerFilePatterns: ["kubernetes/apps/default/miru/ks.yaml"],
+      matchStrings: [
+        "MIRU_RELEASE: (?<currentValue>\\d+\\.\\d+\\.\\d+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      depNameTemplate: "ghcr.io/hononeko/miru",
       datasourceTemplate: "docker",
+      versioningTemplate: "semver",
+      autoReplaceStringTemplate: "MIRU_RELEASE: {{#if newDigest}}{{#if newValue}}{{newValue}}{{else}}{{currentValue}}{{/if}}@{{newDigest}}{{else}}{{currentValue}}@{{currentDigest}}{{/if}}",
     },
   ],
   packageRules: [
+    {
+      description: "Let the shared Miru release pin own the chart version",
+      matchManagers: ["flux"],
+      matchPackageNames: ["ghcr.io/hononeko/charts/miru"],
+      matchFileNames: ["kubernetes/apps/default/miru/app/helmrelease.yaml"],
+      enabled: false,
+    },
     {
       description: "Omada's selected four-part beta tags without auto-deploying them",
       matchDatasources: ["docker"],
@@ -51,12 +47,6 @@
       versioning: "regex:^beta-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
       ignoreUnstable: false,
       automerge: false,
-    },
-    {
-      description: "ocharted serves by tag only - never pin digests on it",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ocharted.homeops.ca/**"],
-      pinDigests: false,
     },
     // Auto-merge rules
     {
@@ -104,6 +94,15 @@
       ignoreTests: false,
     },
     // Grouping rules
+    {
+      description: "Keep Authentik chart and server images in sync",
+      groupName: "authentik",
+      matchPackageNames: ["authentik", "ghcr.io/goauthentik/server"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      minimumGroupSize: 2,
+    },
     {
       description: "NetBox chart and tested plugin-enabled application image",
       groupName: "netbox-application",
@@ -196,7 +195,7 @@
       minimumGroupSize: 2,
     },
     {
-      // Keep Talos, talosctl, etcd-defrag and the factory installer image in the same update.
+      // Use the Talos Factory preset's patch branch for both packages.
       description: "Talos Group",
       groupName: "talos",
       matchPackageNames: ["siderolabs/talos", "ghcr.io/siderolabs/talosctl"],
@@ -204,6 +203,7 @@
         commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 2,
+      separateMinorPatch: true,
     },
     {
       description: "Each ClusterImageCatalog row is one Postgres major, so never move a row to the next major",
@@ -211,6 +211,19 @@
       matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
       matchUpdateTypes: ["major"],
       enabled: false,
+    },
+    {
+      description: "Keep completed metrics migration Job templates immutable",
+      matchDatasources: ["docker"],
+      matchFileNames: ["kubernetes/apps/observability/victoria-metrics/app/history-backfill.yaml"],
+      enabled: false,
+    },
+    {
+      description: "Look up VictoriaMetrics Alertmanager on the operator's Quay registry",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["prometheus/alertmanager"],
+      matchFileNames: ["kubernetes/apps/observability/victoria-metrics/app/helmrelease.yaml"],
+      overridePackageName: "quay.io/prometheus/alertmanager",
     },
     {
       description: "Database extension versions omit the Postgres major suffix of the pgsty tags",
@@ -232,9 +245,12 @@
       dependencyDashboardApproval: true,
     },
     {
-      description: "Talos image volumes require tags, not digests",
+      description: "Use the same Talos release list for the tag-only talosctl image volume",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/siderolabs/talosctl"],
+      overrideDatasource: "custom.talos-factory",
+      overridePackageName: "siderolabs/talos",
+      versioning: "semver",
       pinDigests: false,
     },
     {
@@ -265,7 +281,7 @@
       addLabels: ["type/digest"],
     },
     {
-      description: "Only the complete-review Kritika gate may automatically merge",
+      description: "Leave merge decisions to GitHub and the repository owner",
       matchPackageNames: ["/.*/"],
       automerge: false,
     },

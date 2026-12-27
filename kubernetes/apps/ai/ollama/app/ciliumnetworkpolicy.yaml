@@ -13,8 +13,6 @@ spec:
         - matchLabels:
             ai.homeops.ca/role: gateway
         - matchLabels:
-            ai.homeops.ca/role: bifrost
-        - matchLabels:
             ai.homeops.ca/role: model-loader
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: kritika-system
