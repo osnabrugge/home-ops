@@ -135,9 +135,9 @@ Before deploying any consumer:
 
 The single shared credential definition lives with Kopiur in
 `kubernetes/apps/kopiur-system/kopiur/credentials`. Namespace roots opt into
-that component while movers run in their workload namespace. Do not also render
-it in the repository Kustomization: both would own the same ExternalSecret in
-`kopiur-system`. The canonical
+that component while movers run in their workload namespace. In `kopiur-system`,
+only the `kopiur-repository` Kustomization includes it. Do not add it to that
+namespace root as well: both would own the same ExternalSecret. The canonical
 `kopiur` password and `truenas-s3` credentials were verified against the existing
 Secret values before consolidating the definition; this is not a key rotation.
 
