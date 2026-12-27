@@ -8,10 +8,6 @@ spec:
   talos:
     # renovate: datasource=custom.talos-factory depName=siderolabs/talos
     version: v1.15.0
-  # Remove only after the Talos 1.15 canary checks in talos/README.md pass.
-  nodeSelector:
-    matchLabels:
-      kubernetes.io/hostname: k8s01
   policy:
     rebootMode: powercycle
     # Without this, nodes power-cycle with krbd sessions still open; the OSD
