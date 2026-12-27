@@ -24,6 +24,54 @@ rules:
       - storage.k8s.io
     resources: ["*"]
     verbs: ["get", "list", "watch"]
+  - apiGroups: ["certificates.k8s.io"]
+    resources: ["certificatesigningrequests", "clustertrustbundles", "podcertificaterequests"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingressclasses"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["flowcontrol.apiserver.k8s.io"]
+    resources: ["flowschemas", "prioritylevelconfigurations"]
+    verbs: ["list"]
+  - apiGroups: ["storagemigration.k8s.io"]
+    resources: ["storageversionmigrations"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["groupsnapshot.storage.k8s.io"]
+    resources: ["volumegroupsnapshotclasses", "volumegroupsnapshotcontents"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["tuppr.home-operations.com"]
+    resources: ["kubernetesupgrades", "talosupgrades"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["external-secrets.io"]
+    resources: ["clusterexternalsecrets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["gateway.networking.x-k8s.io"]
+    resources: ["xmeshes"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["monitoring.giantswarm.io", "observability.giantswarm.io"]
+    resources: ["silences"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["objectbucket.io"]
+    resources: ["objectbuckets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["postgresql.cnpg.io"]
+    resources:
+      - backups
+      - clusterimagecatalogs
+      - clusters
+      - databaseroles
+      - databases
+      - imagecatalogs
+      - poolers
+      - publications
+      - scheduledbackups
+      - subscriptions
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["barmancloud.cnpg.io"]
+    resources: ["objectstores"]
+    verbs: ["get", "list", "watch"]
+  - nonResourceURLs: ["/metrics"]
+    verbs: ["get"]
   - apiGroups: ["apps"]
     resources:
       - deployments
@@ -60,7 +108,7 @@ metadata:
   name: radar-read-kopiur
 rules:
   - apiGroups: ["kopiur.home-operations.com"]
-    resources: ["snapshots", "snapshotpolicies", "snapshotschedules"]
+    resources: ["clusterrepositories", "snapshots", "snapshotpolicies", "snapshotschedules"]
     verbs: ["get", "list", "watch"]
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/rbac.authorization.k8s.io/clusterrolebinding_v1.json

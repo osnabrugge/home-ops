@@ -1789,10 +1789,25 @@ cluster-wide, not just release records. Keep application admission restricted;
 this grant does not include Secret writes, RBAC changes or PVC deletion.
 
 The separate `radar-read-kopiur` role grants only `get/list/watch` on Kopiur
-Snapshots, SnapshotPolicies and SnapshotSchedules to both the `radar` group and
-the backend `observability/radar` ServiceAccount. Check both identities when
-diagnosing a forbidden read; chart values alone do not prove installed access.
-This grant does not permit backup mutations or volume operations.
+ClusterRepositories, Snapshots, SnapshotPolicies and SnapshotSchedules to both
+the `radar` group and the backend `observability/radar` ServiceAccount. Check both
+identities when diagnosing a forbidden read. The CNPG workspace reads its own
+CRDs and Barman ObjectStores without granting PostgreSQL or backup operations.
+
+Upgrade Impact checks use the signed-in identity. The `radar` group can list
+IngressClasses, FlowSchemas and PriorityLevelConfigurations and get the exact
+API server `/metrics` URL. Do not add `nodes/proxy` to this shared group: it
+cannot be limited to `/metrics` and allows access to other kubelet endpoints.
+Verify kubelet runtime evidence separately with the operator identity. No
+kube-proxy DaemonSet is expected with Cilium's kube-proxy replacement enabled;
+verify Cilium status rather than installing kube-proxy to satisfy the check.
+
+Radar reads Trivy Operator's `VulnerabilityReport` resources. The Trivy chart
+aggregates report reads into Kubernetes `view`, which Radar already uses. The
+printing pilot scans images only, with two concurrent jobs and no cluster-wide
+registry credential access. Verify completed scans and non-empty report
+coverage in Radar before expanding scope. Findings are advisory; this is not
+an admission policy.
 
 Grant application access in that application's `AuthentikApplication`
 `spec.access.rules`, referencing an existing user or a dedicated non-superuser

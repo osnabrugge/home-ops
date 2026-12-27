@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: trivy-operator
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/home-operations/charts-mirror/trivy-operator
+      ref:
+        tag: 0.39.0
+  interval: 1h
+  values:
+    targetNamespaces: printing
+    operator:
+      accessGlobalSecretsAndServiceAccount: false
+      scanJobsConcurrentLimit: 2
+      sbomGenerationEnabled: false
+      configAuditScannerEnabled: false
+      rbacAssessmentScannerEnabled: false
+      infraAssessmentScannerEnabled: false
+      clusterComplianceEnabled: false
+      exposedSecretScannerEnabled: false
+    compliance:
+      specs: []

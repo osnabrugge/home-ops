@@ -34,4 +34,5 @@ resources:
   - ./netbox-operator/ks.yaml
   - ./netbox/ks.yaml
   - ./netbox-diode/ks.yaml
+  - ./trivy-operator/ks.yaml
   - ./victoria-metrics/ks.yaml
