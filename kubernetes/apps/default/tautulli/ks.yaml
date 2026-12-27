@@ -21,4 +21,3 @@ spec:
     kind: ExternalArtifact
     name: tautulli
   targetNamespace: default
-  wait: false

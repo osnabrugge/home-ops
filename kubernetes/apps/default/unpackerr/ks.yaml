@@ -44,4 +44,3 @@ spec:
     kind: ExternalArtifact
     name: unpackerr
   targetNamespace: default
-  wait: false

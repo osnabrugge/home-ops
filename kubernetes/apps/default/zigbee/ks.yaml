@@ -22,4 +22,3 @@ spec:
     kind: ExternalArtifact
     name: zigbee
   targetNamespace: default
-  wait: false

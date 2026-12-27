@@ -25,4 +25,3 @@ spec:
     kind: ExternalArtifact
     name: matter-server
   targetNamespace: default
-  wait: false

@@ -74,4 +74,3 @@ spec:
     kind: ExternalArtifact
     name: dispatcharr
   targetNamespace: default
-  wait: false

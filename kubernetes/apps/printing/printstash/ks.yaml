@@ -46,4 +46,3 @@ spec:
     kind: ExternalArtifact
     name: printstash
   targetNamespace: printing
-  wait: false

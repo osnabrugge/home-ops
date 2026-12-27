@@ -26,4 +26,3 @@ spec:
     kind: ExternalArtifact
     name: printguard
   targetNamespace: printing
-  wait: false

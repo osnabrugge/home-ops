@@ -48,4 +48,3 @@ spec:
     kind: ExternalArtifact
     name: netbox
   targetNamespace: observability
-  wait: false

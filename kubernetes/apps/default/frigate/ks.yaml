@@ -27,4 +27,3 @@ spec:
     kind: ExternalArtifact
     name: frigate
   targetNamespace: default
-  wait: false

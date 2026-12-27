@@ -74,4 +74,3 @@ spec:
     kind: ExternalArtifact
     name: spoolman
   targetNamespace: printing
-  wait: false
