@@ -15,14 +15,6 @@ spec:
   postRenderers:
     - kustomize:
         patches:
-          # Generated URLs conflict with blackhole mode and the notifier-only label config.
-          - target:
-              group: operator.victoriametrics.com
-              kind: VMAlert
-              name: victoria-metrics
-            patch: |-
-              - op: remove
-                path: /spec/notifiers
           # The node chart hard-codes Release.Name into immutable selectors.
           - target:
               labelSelector: app.kubernetes.io/name=prometheus-node-exporter
@@ -283,13 +275,17 @@ spec:
                 requests:
                   storage: 1Gi
     vmalert:
+      additionalNotifierConfigs:
+        # Preserve legacy alert fingerprints without relabeling recording rules.
+        alert_relabel_configs:
+          - source_labels: [prometheus]
+            regex: ""
+            target_label: prometheus
+            replacement: observability/kube-prometheus-stack
       spec:
         evaluationInterval: 30s
-        configMaps:
-          - vmalert-notifier
         extraArgs:
           disableAlertgroupLabel: "true"
-          notifier.config: /etc/vm/configs/vmalert-notifier/notifier.yaml
         # A nonempty ruleSelector otherwise limits selection to this namespace.
         ruleNamespaceSelector: {}
         ruleSelector:
