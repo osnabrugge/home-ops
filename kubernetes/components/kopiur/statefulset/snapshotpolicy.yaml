@@ -9,7 +9,7 @@ spec:
     compressor: zstd
   mover:
     cache:
-      capacity: 15Gi
+      capacity: ${KOPIUR_CACHE_CAPACITY:=15Gi}
       mode: Persistent
       storageClassName: openebs-hostpath
     securityContext:

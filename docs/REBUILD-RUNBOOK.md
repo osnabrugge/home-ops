@@ -89,6 +89,11 @@ with `wait: false` and an explicit health check instead of waiting for every
 resource, including that unused populator. Do not recreate the PVC or remove
 restore protection to clear this dependency gate.
 
+`kubectl kopiur doctor` 0.11.6 can report these `AwaitingClaim` populators as
+overdue despite `Stalled=False`. Check whether a claim actually references the
+Restore before diagnosing a stuck mover. Agregarr retains its 5 GiB
+OpenEBS cache because that StorageClass cannot grow the existing claim.
+
 ### Prerequisites
 
 Use the [pinned tools](../.mise/config.toml) and the complete
@@ -1327,6 +1332,8 @@ unrecorded suspended reconciler after acceptance.
 Both internal servers use `OMADA_TOOLSETS=home`, which exposes only the
 Tier 1 read-only tools. Replace calls to v0.15 operation IDs with the v1
 intent tool names. The controller OAuth credentials are unchanged.
+ToolHive declares `streamable-http`; pass Omada's native `--http` argument
+because Omada rejects ToolHive's transport name in `MCP_TRANSPORT`.
 
 External Secrets generates a separate HTTP bearer token per server and keeps
 existing values in Azure Key Vault. Configure each authorized client's `/mcp`
