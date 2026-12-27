@@ -94,6 +94,13 @@ overdue despite `Stalled=False`. Check whether a claim actually references the
 Restore before diagnosing a stuck mover. Agregarr retains its 5 GiB
 OpenEBS cache because that StorageClass cannot grow the existing claim.
 
+The Rook operator overrides the Ceph-CSI image to include the
+[RBD `DeleteVolume` retry fix](https://github.com/ceph/ceph-csi/pull/6599).
+For an `image ID is empty` warning, correlate the event with the exact PV and
+check both active RBD images and trash before intervening. A PV and image that
+are already gone do not need manual cleanup. After a CSI change, verify a
+scheduled Kopiur backup succeeds and its temporary claim and PV are removed.
+
 ### Prerequisites
 
 Use the [pinned tools](../.mise/config.toml) and the complete
