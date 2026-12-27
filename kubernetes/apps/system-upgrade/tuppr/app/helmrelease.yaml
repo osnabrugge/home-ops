@@ -10,7 +10,7 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 0.5.16
+        tag: 0.5.18
       url: oci://ghcr.io/home-operations/charts/tuppr
   interval: 1h
   values:
