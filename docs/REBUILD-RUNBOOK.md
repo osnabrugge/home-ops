@@ -1803,11 +1803,11 @@ kube-proxy DaemonSet is expected with Cilium's kube-proxy replacement enabled;
 verify Cilium status rather than installing kube-proxy to satisfy the check.
 
 Radar reads Trivy Operator's `VulnerabilityReport` resources. The Trivy chart
-aggregates report reads into Kubernetes `view`, which Radar already uses. The
-printing pilot scans images only, with two concurrent jobs and no cluster-wide
-registry credential access. Verify completed scans and non-empty report
-coverage in Radar before expanding scope. Findings are advisory; this is not
-an admission policy.
+aggregates report reads into Kubernetes `view`, which Radar already uses. It
+scans images across namespaces, with two concurrent jobs and no cluster-wide
+registry credential access. Reports arrive as each scan completes; a missing
+report does not mean an image is clean. Findings are advisory, not an admission
+policy.
 
 Grant application access in that application's `AuthentikApplication`
 `spec.access.rules`, referencing an existing user or a dedicated non-superuser
