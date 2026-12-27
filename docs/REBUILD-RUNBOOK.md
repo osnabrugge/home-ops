@@ -1251,6 +1251,10 @@ metrics API paths to VMSingle. Keep that order: an explicit `targetRefs` list
 replaces the chart-generated routes, including log routing. This is an internal
 query router, not another SSO front door.
 
+Radar discovers the native VMSingle query Service without a manual URL.
+Keep VMAuth for the clients that need its combined query, targets and logs API.
+Validate Radar with real PromQL results, not just a Ready Pod.
+
 VMSingle can answer queries and metadata while reporting no scrape targets.
 Before moving the Prometheus MCP URL or retiring its original source, verify
 targets, metadata, range queries and historical acceptance separately; a healthy

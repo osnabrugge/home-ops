@@ -47,16 +47,14 @@ spec:
       create: true
     service:
       port: 9280
-    traffic:
-      prometheusUrl: http://vmauth-victoria-metrics-internal.observability.svc.cluster.local:8427
-    # Cilium drops same-node replies from the VMAuth Service VIP.
+    # Keep the query client away from its backend while Cilium's same-node Service issue is open.
     affinity:
       podAntiAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:
           - labelSelector:
               matchLabels:
-                app.kubernetes.io/instance: victoria-metrics-internal
-                app.kubernetes.io/name: vmauth
+                app.kubernetes.io/instance: victoria-metrics
+                app.kubernetes.io/name: vmsingle
             topologyKey: kubernetes.io/hostname
     # Radar 1.23.0 cannot be rolled back against the same timeline store.
     # Test upgrades with a disposable store before production; don't downgrade this database.
