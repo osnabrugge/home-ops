@@ -11,7 +11,6 @@ model_list:
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
   database_url: os.environ/DATABASE_URL
-  disable_env_credential_login: true
   store_model_in_db: false
 litellm_settings:
   drop_params: false

@@ -87,8 +87,9 @@ are separate concerns; see [the authentication strategy](AUTH-ARCHITECTURE.md).
   Select **Authentik** for native sign-in, or use the **Kritika native login**
   portal entry; the existing Authentik session is reused without another password.
 - Open [LiteLLM administration](https://litellm-admin.homeops.ca/ui/) on the LAN,
-  then complete Authentik and the existing native administrator login. Use the
-  dashboard to inspect gateway requests, keys and budgets; Copilot and Kritika
+  then complete Authentik and the native `admin` login. If no separate
+  administrator password is set, use the existing Key Vault-backed master key.
+  Use the dashboard to inspect gateway requests, keys and budgets; Copilot and Kritika
   traffic still do not pass through LiteLLM. Local recovery access remains
   `kubectl -n ai port-forward --address 127.0.0.1 service/litellm 4000:4000`
   with the repository kubeconfig, then open `http://127.0.0.1:4000/ui/` and use
