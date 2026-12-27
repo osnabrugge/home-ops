@@ -1584,14 +1584,17 @@ recipe and container tests live in the `containers` fork; the
 The chart pins the published image digest, and plugin OAuth settings come from
 the existing Key Vault data through a separate ExternalSecret.
 
-Chart and custom-image updates are grouped by Renovate. CI uses the exact OCI
-chart appVersion and the custom image's version/base labels to reject drift.
-It also requires the standalone chart to satisfy the operator chart's declared
-NetBox dependency range. This is a conservative repository coordination gate,
-not a claim that the disabled subchart enforces an upstream API compatibility
-contract. Compatible patch releases need not match an exact dependency pin.
-Operator-chart and compatibility-check changes run the same CI gate, so they
-cannot silently bypass the application/image checks.
+Chart and custom-image updates are grouped by Renovate. Run
+`python3 scripts/check_netbox_image.py` to verify the OCI chart appVersion against
+the custom image's version/base labels and the standalone chart against the
+operator chart's declared NetBox dependency range. This is a repository
+coordination check, not an upstream API compatibility contract.
+
+The check permits NetBox 4.7.8 on chart 8.5.0: the 8.5.1 chart package differs
+only in `Chart.yaml`, and its OCI publication failed. The published image and
+its immutable base must still match 4.7.8. The check reports this waiver on
+stderr. Remove the exception when updating the chart.
+
 The existing flate image-extraction job already renders the chart with repository
 values; a successful render does not imply the pinned application moved to the
 chart's newer default image. Verify both.
