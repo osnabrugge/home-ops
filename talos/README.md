@@ -144,17 +144,17 @@ these runtime volumes.
    Job to finish. Both checks below must return `true`; do not run defrag
    manually while its schedule is suspended.
 
-   ```sh
-   kubectl -n kube-system get cronjob etcd-defrag -o json |
-     jq -e '.spec.suspend == true and ((.status.active // []) | length == 0)'
-   kubectl -n kube-system get jobs -o json |
-     jq -e 'all(
-       .items[] | select(any(.metadata.ownerReferences[]?;
-         .kind == "CronJob" and .name == "etcd-defrag"));
-       any(.status.conditions[]?;
-         .status == "True" and (.type == "Complete" or .type == "Failed"))
-     )'
-   ```
+    ```sh
+    kubectl -n kube-system get cronjob etcd-defrag -o json |
+      jq -e '.spec.suspend == true and ((.status.active // []) | length == 0)'
+    kubectl -n kube-system get jobs -o json |
+      jq -e 'all(
+        .items[] | select(any(.metadata.ownerReferences[]?;
+          .kind == "CronJob" and .name == "etcd-defrag"));
+        any(.status.conditions[]?;
+          .status == "True" and (.type == "Complete" or .type == "Failed"))
+      )'
+    ```
 
 2. Before enabling the canary, record `talosctl get systemdisk` and
    `talosctl get volumestatus` on each node. Confirm system volumes are ready,
@@ -165,6 +165,20 @@ these runtime volumes.
    removing only `tuppr.home-operations.com/suspend` from the TalosUpgrade.
    This enables only `k8s01` and keeps Tuppr's health, drain, and
    volume-detach checks.
+
+    Tuppr 0.5.16 can retain the previous campaign's `Completed` state when
+    the target changes while suspended. Check the actual node version and
+    the target of the recorded pre-pulls. If no upgrade job or reboot is
+    active and the same canary and etcd guards still hold, clear the stale
+    progress with the controller's one-shot reset:
+
+    ```sh
+    kubectl annotate talosupgrade/talos \
+      tuppr.home-operations.com/reset="$(date -u +%FT%TZ)"
+    ```
+
+    Tuppr consumes the annotation. Do not put it in Git.
+
 3. After reboot, require a PCR 11 lock resource from
    `talosctl -n k8s01 get pcrlockstatus 11` and a running CRI from
    `talosctl -n k8s01 service cri`. Compare `bootdisk`, `systemdisk` and
