@@ -1,5 +1,5 @@
 import copy
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 from pathlib import Path
@@ -112,7 +112,10 @@ class NetBoxImageTests(unittest.TestCase):
             main()
 
     def test_matching_chart_configured_image_and_base_are_accepted(self):
-        self.assertEqual(verify_netbox_image(CHART, "4.7.6", IMAGE), "4.7.6")
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            self.assertEqual(verify_netbox_image(CHART, "4.7.6", IMAGE), "4.7.6")
+        self.assertEqual(stderr.getvalue(), "")
 
     def test_equivalent_oci_chart_accepts_only_the_verified_patch(self):
         def image(published, base):
@@ -124,8 +127,16 @@ class NetBoxImageTests(unittest.TestCase):
             }}}
 
         chart = {"version": "8.5.0", "appVersion": "v4.7.7"}
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            self.assertEqual(
+                verify_netbox_image(chart, "4.7.8", image("4.7.8", "4.7.8")),
+                "4.7.8",
+            )
         self.assertEqual(
-            verify_netbox_image(chart, "4.7.8", image("4.7.8", "4.7.8")), "4.7.8"
+            stderr.getvalue(),
+            "Waiver: chart 8.5.0 declares NetBox 4.7.7; "
+            "accepting the published 4.7.8 image until the chart moves.\n",
         )
         for version, tag, published, base in (
             ("8.4.7", "4.7.8", "4.7.8", "4.7.8"),
@@ -134,7 +145,9 @@ class NetBoxImageTests(unittest.TestCase):
             ("8.5.0", "4.7.8", "4.7.8", "4.7.7"),
         ):
             with self.subTest(version=version, tag=tag, published=published, base=base):
-                with self.assertRaisesRegex(ValueError, "matching Diode image"):
+                with redirect_stderr(io.StringIO()), self.assertRaisesRegex(
+                    ValueError, "matching Diode image",
+                ):
                     verify_netbox_image(
                         dict(chart, version=version), tag, image(published, base)
                     )

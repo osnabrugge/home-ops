@@ -26,6 +26,11 @@ def verify_netbox_image(
     configured = release(tag)
     # Chart 8.5.1 only changes Chart.yaml and was not published to OCI.
     if (chart["version"], expected, configured) == ("8.5.0", "4.7.7", "4.7.8"):
+        print(
+            f"Waiver: chart {chart['version']} declares NetBox {expected}; "
+            f"accepting the published {configured} image until the chart moves.",
+            file=sys.stderr,
+        )
         expected = configured
     labels = image["config"]["Labels"]
     published = release(labels["org.opencontainers.image.version"])

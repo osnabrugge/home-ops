@@ -1577,8 +1577,8 @@ coordination check, not an upstream API compatibility contract.
 
 The check permits NetBox 4.7.8 on chart 8.5.0: the 8.5.1 chart package differs
 only in `Chart.yaml`, and its OCI publication failed. The published image and
-its immutable base must still match 4.7.8. Remove the exception when updating
-the chart.
+its immutable base must still match 4.7.8. The check reports this waiver on
+stderr. Remove the exception when updating the chart.
 
 The existing flate image-extraction job already renders the chart with repository
 values; a successful render does not imply the pinned application moved to the
