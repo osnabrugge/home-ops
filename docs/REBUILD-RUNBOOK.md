@@ -1329,20 +1329,19 @@ unrecorded suspended reconciler after acceptance.
 
 ### Omada MCP v1 client migration
 
-Both internal servers use `OMADA_TOOLSETS=home`, which exposes only the
-Tier 1 read-only tools. Replace calls to v0.15 operation IDs with the v1
+Use the in-cluster controller's MCP endpoint. It exposes Tier 1 read-only
+tools with `OMADA_TOOLSETS=home`. Replace v0.15 operation IDs with the v1
 intent tool names. The controller OAuth credentials are unchanged.
 ToolHive declares `streamable-http`; pass Omada's native `--http` argument
 because Omada rejects ToolHive's transport name in `MCP_TRANSPORT`.
 
-External Secrets generates a separate HTTP bearer token per server and keeps
-existing values in Azure Key Vault. Configure each authorized client's `/mcp`
-requests with `Authorization: Bearer <token>` from its matching vault entry:
-`omada-controller-mcp-http-token` for `mcp-omada-controller.homeops.ca` and
-`omada-mcp-http-token` for `mcp-omada.homeops.ca`. Keep token values out of Git.
+Configure authorized clients at `https://mcp-omada-controller.homeops.ca/mcp`
+with `Authorization: Bearer <token>` from `omada-controller-mcp-http-token`
+in Azure Key Vault. Keep token values out of Git. The legacy connector for
+the old controller is retired.
 After rollout, verify `/health` still succeeds without credentials, `/mcp`
 rejects unauthenticated requests, and authenticated `tools/list` shows only
-Tier 1 tools on both routes.
+Tier 1 tools. Verify a controller-backed read, not just a successful listing.
 
 ### Blackbox unprivileged ICMP
 

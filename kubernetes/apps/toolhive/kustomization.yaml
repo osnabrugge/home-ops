@@ -22,7 +22,6 @@ resources:
   - ./memory-service/ks.yaml
   # - ./mikrotik-mcp/ks.yaml
   - ../observability/netbox/mcp
-  - ../network/omada-controller/mcp-legacy
   - ../network/omada-controller/mcp
   - ./onshape-mcp/ks.yaml
   - ./opnsense-mcp/ks.yaml
