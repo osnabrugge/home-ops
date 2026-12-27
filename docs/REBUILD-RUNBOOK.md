@@ -1264,15 +1264,15 @@ The [metrics MCP delivery](../kubernetes/apps/observability/victoria-metrics/met
 lives beside its owning application. Moving its Flux source/path must not
 silently switch its backend before those acceptance checks.
 
-The native evaluator mounts the non-secret `vmalert-notifier` ConfigMap and uses
-`notifier.config` to preserve the original `prometheus` notification label only
-when a rule does not already supply it. Retain the patch that removes
-chart-generated notifier URLs. The URL, config-file and blackhole notifier modes
-are mutually exclusive. Do not use global
-`external.label` for compatibility: it also changes recording-rule series.
-Native `vmalert -dryRun` validates rules, not notifier configuration; qualify
-serialized notifications with the pinned binary and a loopback-only receiver,
-then verify live delivery before retiring the original evaluator.
+Set notifier-only relabeling in `vmalert.additionalNotifierConfigs`. The chart
+creates a configuration Secret and includes the Alertmanager target, so do not
+add a duplicate target or combine this with notifier URLs or blackhole mode.
+The legacy `prometheus` label is added only when absent. Global `external.label`
+would also change recording-rule series. Native `vmalert -dryRun` validates
+rules, not notifier configuration; test actual notification payloads with the
+pinned binary and a loopback-only receiver, then check live delivery and
+fingerprints. Keep the previous configuration mounted or available until the
+new evaluator has delivered a live Watchdog update.
 
 ### Metrics exporter ownership and ingestion checks
 

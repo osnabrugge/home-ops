@@ -1,7 +1,7 @@
 # VictoriaMetrics
 
 The native stack chart manages the VictoriaMetrics operator, VMSingle, VMAgent,
-VMAlert and VMAlertmanager. Application-owned resources live in
+VMAlert, VMAlertmanager and VLSingle. Application-owned resources live in
 [app/](./app/); the shared Authentik proxy component is referenced from
 [identity/](./identity/).
 
@@ -25,10 +25,9 @@ target Secret.
 - Alert delivery, metric queries and log ingestion are independent handoffs.
   Keep the existing producers and consumers running until their replacement has
   passed its own acceptance checks.
-- VMAlert's `notifier.blackhole` cannot coexist with notifier URLs or a notifier
-  configuration. The staging-only Helm post-renderer suppresses the chart's
-  automatic Alertmanager connection; remove it only with the explicit
-  notification handoff.
+- Use the chart's `vmalert.additionalNotifierConfigs` to preserve the legacy
+  `prometheus` label on notifications without adding it to recording rules.
+  The chart supplies the Alertmanager target; do not declare it a second time.
 - Preserve effective Alertmanager routing, inhibition, receiver settings and
   active silences. Do not select converted legacy VMAlertmanagerConfigs in
   addition to the declared configuration.
@@ -38,9 +37,9 @@ target Secret.
 - The one-time history backfill Jobs have completed and are no longer deployed.
   Keep the [source claim](./app/pvc.yaml) and [recovery snapshots](./app/volumesnapshot.yaml)
   until separately approved cleanup. Do not rerun the import as a layout change.
-- The separate VictoriaLogs service retains its existing data volume, retention,
-  authenticated access and syslog service identity until a qualified log
-  migration. Do not copy upstream bootstrap/restore settings onto existing data.
+- VLSingle uses the original VictoriaLogs claim, retention, authenticated route
+  and syslog service. The standalone collector retains its host checkpoint and
+  queue. Do not copy upstream bootstrap/restore settings onto existing data.
 
 Host exporters are managed on their hosts, not deployed by this app. Keep the
 existing NAS01/NAS02/PVE01/PVE02 targets and KVM node-exporter port 9100; additional

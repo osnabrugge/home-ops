@@ -17,9 +17,6 @@ configMapGenerator:
   - name: flux-metrics-configmap
     files:
       - flux-metrics.yaml=./resources/flux-metrics.yaml
-  - name: vmalert-notifier
-    files:
-      - notifier.yaml=./resources/vmalert-notifier.yaml
 generatorOptions:
   disableNameSuffixHash: true
   annotations:

@@ -48,7 +48,6 @@ spec:
   values:
     # Keep the original data and application identities across native ownership.
     fullnameOverride: victoria-metrics
-    # Adopt existing exporters without changing Pods; query/evaluator retirement remains history-gated.
     prometheus-node-exporter:
       fullnameOverride: node-exporter
       image:
@@ -235,11 +234,6 @@ spec:
         enabled: false
       route:
         enabled: false
-        hostnames:
-          - alertmanager.homeops.ca
-        parentRefs:
-          - name: envoy-internal
-            namespace: network
       spec:
         # Use the declared config only; do not merge the converted legacy config.
         selectAllByDefault: false
@@ -324,11 +318,6 @@ spec:
     vmsingle:
       route:
         enabled: false
-        hostnames:
-          - vmsingle.homeops.ca
-        parentRefs:
-          - name: envoy-internal
-            namespace: network
       spec:
         extraArgs:
           # Deduplicate repeat imports without scrape-interval downsampling.
@@ -350,7 +339,6 @@ spec:
             name: vmsingle
         useStrictSecurity: true
     vlsingle:
-      # Stop the old writer and verify ingestion buffers before enabling claim reuse.
       enabled: true
       route:
         # Retain the existing Authentik-protected route, never expose the raw API.
