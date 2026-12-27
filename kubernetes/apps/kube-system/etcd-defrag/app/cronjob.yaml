@@ -7,6 +7,8 @@ metadata:
 spec:
   schedule: "30 3 * * *"
   timeZone: America/Toronto
+  # Resume after every control plane runs the Talos version pinned below.
+  suspend: true
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
@@ -72,7 +74,7 @@ spec:
             # MUST stay a tag - a pinned digest will fail to mount.
             - name: bin
               image:
-                reference: ghcr.io/siderolabs/talosctl:v1.14.9
+                reference: ghcr.io/siderolabs/talosctl:v1.15.0
                 pullPolicy: IfNotPresent
             - name: talosconfig
               secret:

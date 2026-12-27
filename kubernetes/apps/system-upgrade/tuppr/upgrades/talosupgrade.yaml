@@ -4,10 +4,17 @@ apiVersion: tuppr.home-operations.com/v1alpha1
 kind: TalosUpgrade
 metadata:
   name: talos
+  annotations:
+    # Keep the canary off until etcd-defrag is suspended and its Jobs have finished.
+    tuppr.home-operations.com/suspend: "true"
 spec:
   talos:
     # renovate: datasource=custom.talos-factory depName=siderolabs/talos
-    version: v1.14.9
+    version: v1.15.0
+  # Remove only after the Talos 1.15 canary checks in talos/README.md pass.
+  nodeSelector:
+    matchLabels:
+      kubernetes.io/hostname: k8s01
   policy:
     rebootMode: powercycle
     # Without this, nodes power-cycle with krbd sessions still open; the OSD
