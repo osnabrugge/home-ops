@@ -1,8 +1,0 @@
-{
-  "name": "home-ops-kritika-automerge",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "pg": "8.23.1"
-  }
-}

@@ -26,7 +26,6 @@ spec:
       "links": [
         {"title": "Kritika reviews", "type": "link", "url": "https://kritika.homeops.ca", "targetBlank": true},
         {"title": "LiteLLM administration", "type": "link", "url": "https://litellm-admin.homeops.ca/ui/", "targetBlank": true},
-        {"title": "Bifrost evaluation", "type": "link", "url": "https://bifrost.homeops.ca", "targetBlank": true},
         {"title": "Operating guide", "type": "link", "url": "https://github.com/osnabrugge/home-ops/blob/main/docs/AI-WORKFLOW.md", "targetBlank": true}
       ],
       "panels": [
@@ -37,7 +36,7 @@ spec:
           "gridPos": {"x": 0, "y": 0, "w": 24, "h": 4},
           "options": {
             "mode": "markdown",
-            "content": "**Scheduled advisory:** LiteLLM -> Ollama Qwen. **PR reviews:** Kritika -> its free-only policy gateway, with a separate local Granite embedder; not Bifrost.\n\nBifrost is an idle evaluation. Memini and LiteLLM Operator are not deployed. ToolHive manages MCP servers, not inference. This dashboard shows health/resources, not tokens, review quality or autonomous repairs."
+            "content": "**Scheduled advisory:** LiteLLM -> Ollama Qwen. **Automatic PR reviews:** Kritika -> private desktop Qwen4, with local Granite embeddings.\n\nToolHive manages MCP servers, not inference. This dashboard shows workload health, not tokens or review quality."
           }
         },
         {

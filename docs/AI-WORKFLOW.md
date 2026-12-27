@@ -12,7 +12,6 @@ is not a completed PR review.
 | Component             | Current role                                                                                                     | What it does not do                                                                               |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | VS Code / Copilot SDK | Interactive engineering through the selected Copilot model and authorized MCP tools                              | It is not automatically routed through either cluster model gateway                               |
-| GitHub Copilot review | Native PR reviews requested in GitHub by the repository owner                                                    | It does not emit the separate `Kritika / Review` status                                           |
 | Kritika               | Repository indexing and automatic main-branch PR reviews for owner-enabled public repositories                   | It does not autonomously create fix PRs; approvals and merges still require completion safeguards |
 | LiteLLM               | The active local advisory's model/MCP gateway, with scoped keys and request limits                               | Its gateway and optional admin UI do not themselves run an agent loop                             |
 | LiteLLM Operator      | An inactive draft, not a deployed controller                                                                     | It is not required to run the current chart-managed LiteLLM proxy                                 |
@@ -59,9 +58,8 @@ replacement here.
 - Do not promote Memini just to match upstream. First verify backup/restore and
   memory read/write round trips, then explicitly migrate the active memory
   connection. The working MiniLM service remains authoritative until then.
-- Request native Copilot reviews on GitHub instead of running review inference
-  on NAS01. Merge through GitHub, not an in-cluster job. Major, identity,
-  storage and node upgrades remain manual.
+- Kritika reviews automatically using desktop Qwen4. Merge through GitHub,
+  not an in-cluster job. Major, identity, storage and node upgrades remain manual.
 
 LiteLLM's machine endpoint publishes only keyed `/v1` and `/mcp` paths plus
 liveness, not `/ui` or its management APIs. The separate LAN-only
@@ -980,17 +978,9 @@ evidence. Never edit stored findings or manufacture a successful check.
 
 ### GitHub reviews and merges
 
-Request a native Copilot review from the pull request's Reviewers menu or
-[GitHub's code review API](https://docs.github.com/en/rest/pulls/copilot-code-review).
-A manual request uses the requester's Copilot entitlement. Do not assume the
-same billing for automatic reviews of Renovate's bot-authored PRs.
-
-Use GitHub's normal merge controls. The cluster no longer needs a job that
-reads the reviewer database and writes merges. Removing that job does not
-change GitHub's protected `Build Success` or `Kritika / Review` checks, and
-Copilot cannot post a status owned by the Kritika App. Review-policy changes
-are managed in GitHub, not Flux. No application database or volume is deleted
-by removing the custom job.
+Kritika posts `Kritika / Review` for the exact PR head; use GitHub's normal
+merge controls with that check and `Build Success`. The cluster does not
+merge PRs. The reviewer, database, cache and required checks remain in place.
 
 ### Reusing the existing GitHub App
 

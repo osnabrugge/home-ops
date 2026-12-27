@@ -29,9 +29,6 @@ metadata:
 spec:
   dependsOn:
     - name: bifrost-identity
-    - name: ollama
-    - name: azurekv
-      namespace: external-secrets
     - name: kopiur-repository
       namespace: kopiur-system
   interval: 1h
@@ -49,15 +46,7 @@ spec:
       KOPIUR_CAPACITY: 2Gi
       KOPIUR_CACHE_CAPACITY: 5Gi
   healthChecks:
-    - apiVersion: helm.toolkit.fluxcd.io/v2
-      kind: HelmRelease
-      name: bifrost
-      namespace: ai
     - apiVersion: v1
       kind: PersistentVolumeClaim
-      name: bifrost
-      namespace: ai
-    - apiVersion: external-secrets.io/v1
-      kind: ExternalSecret
       name: bifrost
       namespace: ai

@@ -8,6 +8,7 @@ spec:
   slug: bifrost
   name: Bifrost
   group: AI
+  hideFromApplicationDashboard: true
   deletionPolicy: Retain
   adopt: Never
   provider:

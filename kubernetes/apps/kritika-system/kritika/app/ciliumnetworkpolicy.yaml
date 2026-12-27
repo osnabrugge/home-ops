@@ -258,10 +258,6 @@ spec:
             app.kubernetes.io/name: kritika
             app.kubernetes.io/component: server
         - matchLabels:
-            app.kubernetes.io/name: kritika-repository-policy
-        - matchLabels:
-            app.kubernetes.io/name: kritika-automerge
-        - matchLabels:
             cnpg.io/cluster: kritika-db
       toPorts:
         - ports:
@@ -313,37 +309,4 @@ spec:
             - port: "443"
               protocol: TCP
             - port: "6443"
-              protocol: TCP
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: kritika-repository-policy
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/name: kritika-repository-policy
-  ingress:
-    - {}
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: UDP
-            - port: "53"
-              protocol: TCP
-          rules:
-            dns:
-              - matchPattern: "*.kritika-system.svc.cluster.local"
-    - toEndpoints:
-        - matchLabels:
-            cnpg.io/cluster: kritika-db
-      toPorts:
-        - ports:
-            - port: "5432"
               protocol: TCP
