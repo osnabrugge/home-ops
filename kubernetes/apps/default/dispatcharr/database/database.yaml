@@ -6,6 +6,6 @@ metadata:
   name: dispatcharr
 spec:
   cluster:
-    name: postgres16
+    name: ${CNPG_CLUSTER:=postgres16}
   name: dispatcharr
   owner: dispatcharr

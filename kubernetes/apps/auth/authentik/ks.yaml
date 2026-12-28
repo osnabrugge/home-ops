@@ -19,12 +19,46 @@ spec:
       current: status.applied == true
   interval: 1h
   path: ./kubernetes/apps/auth/authentik/database
+  postBuild:
+    substitute:
+      CNPG_CLUSTER: postgres16
   prune: true
   sourceRef:
     kind: ExternalArtifact
     name: authentik
   targetNamespace: database
   wait: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: authentik-postgres
+spec:
+  components:
+    - ../../../../components/cnpg
+    - ../../../../components/cnpg/initdb
+  dependsOn:
+    - name: cloudnative-pg-catalog
+      namespace: database
+    - name: cloudnative-pg-plugin
+      namespace: database
+    - name: azurekv
+      namespace: external-secrets
+  interval: 1h
+  path: ./kubernetes/apps/auth/authentik/database
+  postBuild:
+    substitute:
+      APP: authentik
+      CNPG_BOOTSTRAP_DATABASE: app
+      CNPG_CAPACITY: 10Gi
+      CNPG_CLUSTER: authentik-postgres
+      CNPG_MAJOR: "17"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: authentik
+  targetNamespace: auth
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1

@@ -4,13 +4,10 @@ kind: Kustomization
 metadata:
   name: cloudnative-pg-cluster
 spec:
-  # The existing initdb owner credential is needed before cluster creation.
   dependsOn:
     - name: cloudnative-pg
     - name: azurekv
       namespace: external-secrets
-    - name: netbox-database-credentials
-      namespace: observability
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster

@@ -6,7 +6,7 @@ metadata:
   name: diode
 spec:
   cluster:
-    name: postgres16
+    name: ${CNPG_CLUSTER:=postgres16}
   name: diode
   login: true
   password:
@@ -21,7 +21,7 @@ metadata:
   name: hydra
 spec:
   cluster:
-    name: postgres16
+    name: ${CNPG_CLUSTER:=postgres16}
   name: hydra
   login: true
   password:

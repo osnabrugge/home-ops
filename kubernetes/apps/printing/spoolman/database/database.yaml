@@ -6,6 +6,6 @@ metadata:
   name: spoolman
 spec:
   cluster:
-    name: postgres16
+    name: ${CNPG_CLUSTER:=postgres16}
   name: spoolman
   owner: spoolman
