@@ -22,7 +22,7 @@ spec:
   postBuild:
     substitute:
       CNPG_CLUSTER: postgres16
-  prune: true
+  prune: false
   sourceRef:
     kind: ExternalArtifact
     name: spoolman
