@@ -45,6 +45,15 @@ spec:
       namespace: database
     - name: azurekv
       namespace: external-secrets
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: authentik-postgres
+      namespace: auth
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
   interval: 1h
   path: ./kubernetes/apps/auth/authentik/database
   postBuild:
@@ -67,7 +76,7 @@ metadata:
   name: authentik
 spec:
   dependsOn:
-    - name: authentik-database
+    - name: authentik-postgres
     - name: omada-controller-identity
       namespace: network
     - name: radar-principal

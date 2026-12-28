@@ -28,7 +28,7 @@ spec:
     authentik:
       log_level: info
       postgresql:
-        host: postgres16-rw.database.svc.cluster.local
+        host: authentik-postgres-rw
         name: authentik
         user: authentik
         port: 5432
