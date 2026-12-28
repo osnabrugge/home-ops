@@ -71,7 +71,7 @@ spec:
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
-    - name: dispatcharr-postgres
+    - name: dispatcharr-database
   interval: 1h
   path: ./kubernetes/apps/default/dispatcharr/app
   postBuild:

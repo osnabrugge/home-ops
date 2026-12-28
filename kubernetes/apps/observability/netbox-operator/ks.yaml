@@ -9,7 +9,7 @@ spec:
   # wait: false because the operator will error until NetBox is running.
   # Once NetBox reconciles, the operator will become healthy automatically.
   dependsOn:
-    - name: netbox-postgres
+    - name: netbox-database
     - name: dragonfly-cluster
       namespace: database
     - name: azurekv

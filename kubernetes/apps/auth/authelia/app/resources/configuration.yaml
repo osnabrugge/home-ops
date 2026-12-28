@@ -40,7 +40,7 @@ session:
 # Persistent storage (PostgreSQL via CloudNative-PG)
 storage:
   postgres:
-    host: authelia-postgres-rw
+    host: shared-postgres-rw.database.svc.cluster.local
     port: 5432
     database: authelia
     schema: public

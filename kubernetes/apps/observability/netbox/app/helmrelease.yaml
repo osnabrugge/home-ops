@@ -114,7 +114,7 @@ spec:
     postgresql:
       enabled: false
     externalDatabase:
-      host: netbox-postgres-rw
+      host: shared-postgres-rw.database.svc.cluster.local
       port: 5432
       database: netbox
       username: netbox

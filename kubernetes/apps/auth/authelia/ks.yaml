@@ -68,7 +68,7 @@ spec:
   dependsOn:
     - name: lldap
       namespace: auth
-    - name: authelia-postgres
+    - name: authelia-database
     - name: dragonfly-cluster
       namespace: database
     - name: azurekv

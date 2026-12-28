@@ -67,7 +67,7 @@ metadata:
 spec:
   dependsOn:
     - name: netbox
-    - name: netbox-diode-postgres
+    - name: netbox-diode-database
   interval: 1h
   path: ./kubernetes/apps/observability/netbox-diode/app
   prune: true

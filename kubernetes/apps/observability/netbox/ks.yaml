@@ -69,7 +69,7 @@ spec:
     - ../../../../components/kopiur/backup
     - ../../../../components/zeroscaler
   dependsOn:
-    - name: netbox-postgres
+    - name: netbox-database
     - name: dragonfly-cluster
       namespace: database
     - name: netbox-operator
