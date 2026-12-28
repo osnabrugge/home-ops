@@ -15,7 +15,7 @@ spec:
       name: netbox-db-user
       namespace: database
   interval: 1h
-  path: ./kubernetes/apps/observability/netbox/database/credentials
+  path: ./kubernetes/apps/observability/netbox/database
   prune: true
   sourceRef:
     kind: ExternalArtifact

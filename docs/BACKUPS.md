@@ -114,7 +114,9 @@ New consumers must depend on `cloudnative-pg-catalog` and
 `cloudnative-pg-plugin` in that namespace.
 The `postgresql-minimal` catalog is for new consumers; the existing clusters
 keep their pinned images. The shared `postgres16` cluster still uses the
-`cloudnative-pg-secret` credential for its configured superuser.
+`cloudnative-pg-secret` credential for its configured superuser and owns its
+ExternalSecret. NetBox remains the existing `initdb` owner; its password
+stays beside NetBox.
 
 The default recipe recovers `<APP>-postgres` from its Barman archive. It does
 not silently fall back to an empty database. Add `cnpg/initdb` only for an
