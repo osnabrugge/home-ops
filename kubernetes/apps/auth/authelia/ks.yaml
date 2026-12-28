@@ -45,6 +45,15 @@ spec:
       namespace: database
     - name: azurekv
       namespace: external-secrets
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: authelia-postgres
+      namespace: auth
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
   interval: 1h
   path: ./kubernetes/apps/auth/authelia/database
   postBuild:
@@ -68,7 +77,7 @@ spec:
   dependsOn:
     - name: lldap
       namespace: auth
-    - name: authelia-database
+    - name: authelia-postgres
     - name: dragonfly-cluster
       namespace: database
     - name: azurekv

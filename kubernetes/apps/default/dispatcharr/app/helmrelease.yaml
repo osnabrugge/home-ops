@@ -30,7 +30,7 @@ spec:
               DISPATCHARR_ENV: modular
               DISPATCHARR_LOG_LEVEL: info
               DISPATCHARR_PORT: &port 9191
-              POSTGRES_HOST: postgres16-rw.database.svc.cluster.local
+              POSTGRES_HOST: dispatcharr-postgres-rw
               POSTGRES_PORT: "5432"
               POSTGRES_DB: dispatcharr
               POSTGRES_USER: dispatcharr

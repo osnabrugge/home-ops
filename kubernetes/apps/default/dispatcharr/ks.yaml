@@ -45,6 +45,15 @@ spec:
       namespace: database
     - name: azurekv
       namespace: external-secrets
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: dispatcharr-postgres
+      namespace: default
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
   interval: 1h
   path: ./kubernetes/apps/default/dispatcharr/database
   postBuild:
@@ -71,7 +80,7 @@ spec:
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
-    - name: dispatcharr-database
+    - name: dispatcharr-postgres
   interval: 1h
   path: ./kubernetes/apps/default/dispatcharr/app
   postBuild:
