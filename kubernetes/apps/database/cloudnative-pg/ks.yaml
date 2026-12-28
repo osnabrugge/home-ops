@@ -9,8 +9,8 @@ spec:
     - name: openebs
       namespace: openebs-system
   healthChecks:
-    - apiVersion: apps/v1
-      kind: Deployment
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
       name: cloudnative-pg
       namespace: database
   interval: 1h

@@ -3,14 +3,17 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: ClusterImageCatalog
 metadata:
-  name: postgresql
+  name: postgresql-minimal
 spec:
   images:
     - major: 18
-      image: ghcr.io/cloudnative-pg/postgresql:18.7-standard-bookworm
+      image: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
     - major: 19
-      image: ghcr.io/cloudnative-pg/postgresql:19.0-standard-bookworm
+      image: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
       extensions:
+        - name: pgvector
+          image:
+            reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-19-trixie
         - name: vchord
           image:
             reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19

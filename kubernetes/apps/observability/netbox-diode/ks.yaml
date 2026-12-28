@@ -19,7 +19,7 @@ spec:
       namespace: database
   interval: 1h
   path: ./kubernetes/apps/observability/netbox-diode/database/credentials
-  prune: true
+  prune: false
   sourceRef:
     kind: ExternalArtifact
     name: netbox-diode

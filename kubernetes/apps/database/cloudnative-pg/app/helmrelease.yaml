@@ -8,35 +8,16 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      interval: 15m
+      url: oci://ghcr.io/cloudnative-pg/charts/cloudnative-pg
       ref:
         tag: 0.30.0
-      url: oci://ghcr.io/cloudnative-pg/charts/cloudnative-pg
   interval: 1h
   values:
-    crds:
-      create: true
-    replicaCount: 2
     monitoring:
       podMonitorEnabled: true
-      grafanaDashboard:
-        create: true
-    config:
-      clusterWide: true
-    containerSecurityContext:
-      allowPrivilegeEscalation: false
-      readOnlyRootFilesystem: true
-      runAsUser: 10001
-      runAsGroup: 10001
-      seccompProfile:
-        type: RuntimeDefault
-      capabilities:
-        drop:
-          - ALL
-    podSecurityContext:
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
+    podDisruptionBudget:
+      enabled: true
+    replicaCount: 2
     resources:
       requests:
         cpu: 10m

@@ -10,7 +10,7 @@ spec:
       namespace: external-secrets
   interval: 1h
   path: ./kubernetes/apps/kritika-system/kritika/credentials
-  prune: true
+  prune: false
   sourceRef:
     kind: ExternalArtifact
     name: kritika
