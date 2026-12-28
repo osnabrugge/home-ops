@@ -25,8 +25,6 @@ spec:
               tag: 0.35.1@sha256:0885574e929b77e7b7d2f5ab9715b0b731dc84757411a9543aeb6acef35673f5
             env: &svcEnv
               TZ: America/Toronto
-              # Modular mode: use the cluster's shared PostgreSQL (CNPG postgres16)
-              # and shared Redis (Dragonfly) instead of bundling them in-container.
               DISPATCHARR_ENV: modular
               DISPATCHARR_LOG_LEVEL: info
               DISPATCHARR_PORT: &port 9191

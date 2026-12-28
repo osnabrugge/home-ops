@@ -6,7 +6,7 @@ metadata:
   name: spoolman
 spec:
   cluster:
-    name: ${CNPG_CLUSTER:=postgres16}
+    name: spoolman-postgres
   name: spoolman
   login: true
   password:

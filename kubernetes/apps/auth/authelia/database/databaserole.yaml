@@ -6,7 +6,7 @@ metadata:
   name: authelia
 spec:
   cluster:
-    name: ${CNPG_CLUSTER:=postgres16}
+    name: authelia-postgres
   name: authelia
   login: true
   password:

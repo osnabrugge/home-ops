@@ -122,10 +122,9 @@ then verify the original CR/dashboard UIDs, folder and content before removing
 the guard. Deleting and recreating a dashboard CR can invoke its finalizer and
 remove the shared dashboard.
 
-The existing shared database has its own `database/postgres16` app folder.
-Its historical cluster and Kustomization names stay unchanged to preserve
-consumers, storage, credentials and recovery destinations; this is not a
-PostgreSQL upgrade.
+Apps that use the shared CNPG component run their own PostgreSQL clusters.
+The former shared `database/postgres16` cluster is retained, hibernated, for
+recovery. See [database backups](docs/BACKUPS.md#cnpg-component-prerequisites).
 
 ## GitOps and bootstrap
 

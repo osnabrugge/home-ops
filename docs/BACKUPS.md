@@ -102,26 +102,24 @@ nonempty snapshot and an isolated restore before calling this backup usable.
 
 ## CNPG component prerequisites
 
-The reusable `components/cnpg` recipe is for explicitly provisioned app-owned
-clusters. For consumers of the existing `postgres16` cluster, keep the
-Database, DatabaseRole and ExternalSecret beside the application in `database/`.
-Flux applies them in the existing cluster namespace. Use `password.mode: secret`
-with the current credential and retain the role on deletion; moving a role
-out of `Cluster.spec.managed.roles` does not require rotating its password.
+Reuse `components/cnpg` for app-owned clusters. Keep the Database, DatabaseRole
+and ExternalSecret beside `app/` in `database/`, and apply them in the app
+namespace. A DatabaseRole uses `password.mode: secret` with the app credential
+and retains the SQL role if its Kubernetes declaration is removed.
 The operator, image catalog and Barman plugin remain together under
 `kubernetes/apps/database/cloudnative-pg`, in the existing `database` namespace.
 New consumers must depend on `cloudnative-pg-catalog` and
 `cloudnative-pg-plugin` in that namespace.
-The `postgresql-minimal` catalog is for new consumers; the existing clusters
-keep their pinned images. The shared `postgres16` cluster still uses the
-`cloudnative-pg-secret` credential for its configured superuser and owns its
-ExternalSecret. NetBox remains the existing `initdb` owner; its password
-stays beside NetBox.
+Use the catalog entry for the existing PostgreSQL major during a migration.
+The Barman missing-metric rule applies to the component's `*-postgres` scrape
+jobs. LiteLLM and Kritika still use Kopiur instead.
 
 The default recipe recovers `<APP>-postgres` from its Barman archive. It does
 not silently fall back to an empty database. Add `cnpg/initdb` only for an
 intentional first boot; this removes the recovery configuration and the
 empty-archive-check bypass. Remove that overlay once a usable base backup exists.
+For imported clusters, retain `CNPG_BOOTSTRAP_DATABASE: app` so CNPG's bootstrap
+account remains separate from the app's managed DatabaseRole.
 
 Before deploying any consumer:
 
@@ -139,6 +137,14 @@ Before deploying any consumer:
 - Keep existing database names, PVCs, credentials and archive destinations until
   a separately verified migration is ready. Merely adding the catalog and plugin
   does not upgrade existing databases or migrate their backup format.
+
+The original `database/postgres16` is hibernated after its final backup.
+CNPG removes its Pods but retains the Cluster, all three PVCs and the archive.
+Its schedule is suspended and its former app databases remain write-fenced.
+Rehydrate only for recovery or inspection: remove the hibernation annotation
+and its Flux health expression together to restore normal readiness checks.
+Do not direct app traffic back to that copy; it does not include writes
+committed after cutover.
 
 ## Repository credential ownership
 

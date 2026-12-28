@@ -7,7 +7,6 @@ metadata:
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
-  # Pilot state is isolated; never migrate or rename the existing postgres16.
   instances: 1
   # Allow maintenance eviction; this singleton is unavailable until it returns.
   enablePDB: false

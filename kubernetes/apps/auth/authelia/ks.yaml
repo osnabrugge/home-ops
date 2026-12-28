@@ -7,7 +7,6 @@ metadata:
 spec:
   components:
     - ../../../../components/cnpg
-    - ../../../../components/cnpg/initdb
   dependsOn:
     - name: cloudnative-pg-catalog
       namespace: database
@@ -30,7 +29,6 @@ spec:
     substitute:
       APP: authelia
       CNPG_BOOTSTRAP_DATABASE: app
-      CNPG_CLUSTER: authelia-postgres
       CNPG_MAJOR: "17"
   prune: true
   sourceRef:

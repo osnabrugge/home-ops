@@ -7,7 +7,6 @@ metadata:
 spec:
   components:
     - ../../../../components/cnpg
-    - ../../../../components/cnpg/initdb
   dependsOn:
     - name: cloudnative-pg-catalog
       namespace: database
@@ -31,7 +30,6 @@ spec:
       APP: authentik
       CNPG_BOOTSTRAP_DATABASE: app
       CNPG_CAPACITY: 10Gi
-      CNPG_CLUSTER: authentik-postgres
       CNPG_MAJOR: "17"
   prune: true
   sourceRef:

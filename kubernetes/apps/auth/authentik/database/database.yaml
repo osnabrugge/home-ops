@@ -6,6 +6,6 @@ metadata:
   name: authentik
 spec:
   cluster:
-    name: ${CNPG_CLUSTER:=postgres16}
+    name: authentik-postgres
   name: authentik
   owner: authentik
