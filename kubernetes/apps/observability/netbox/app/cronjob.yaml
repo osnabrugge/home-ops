@@ -30,7 +30,7 @@ spec:
           containers:
             - name: import
               # Keep the tag so Renovate can track weekly rebuilds.
-              image: ghcr.io/marcinpsk/device-type-library-import:1.13.0@sha256:6d012216f1c52f7c58a32a139e2af513aa37224ac2413f289ef0b3c37cc02138
+              image: ghcr.io/marcinpsk/device-type-library-import:1.13.0@sha256:604116c5253d13551afe9d262aa600ee5a8eccad16693eb8d60a3463a41aefce
               # --update applies upstream changes to existing types. Component
               # removal and conflict resolution are deliberately omitted: both
               # delete objects in NetBox and must never run unattended.
