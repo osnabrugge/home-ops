@@ -1808,6 +1808,9 @@ scans images across namespaces, with two concurrent jobs and no cluster-wide
 registry credential access. Reports arrive as each scan completes; a missing
 report does not mean an image is clean. Findings are advisory, not an admission
 policy.
+The chart's `500M` default killed scans of the Kritika runner image. Scan
+containers request `512Mi` and are capped at `1Gi`; keep the two-job bound in
+place when changing scan resources.
 
 Grant application access in that application's `AuthentikApplication`
 `spec.access.rules`, referencing an existing user or a dedicated non-superuser
