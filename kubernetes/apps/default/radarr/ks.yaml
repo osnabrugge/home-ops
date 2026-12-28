@@ -37,6 +37,7 @@ spec:
     - ../../../../components/kopiur/backup
     - ../../../../components/zeroscaler
   dependsOn:
+    - name: radarr-identity
     - name: rook-ceph-cluster
       namespace: rook-ceph
   interval: 1h

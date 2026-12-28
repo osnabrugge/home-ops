@@ -52,7 +52,7 @@ routes; the smaller set of explicit route files is not an estate inventory.
 This is a staged migration, not a claim that every route or appliance now uses
 Authentik.
 
-- **Current Authentik consumers:** Grafana, Autobrr and PrintStash/PDM native OIDC,
+- **Current Authentik consumers:** Grafana, Autobrr, Radarr and PrintStash/PDM native OIDC,
   the five infrastructure UI proxies above, existing Bifrost/Kritika/Radar/Unpackerr
   proxies, and Omada SAML. The existing Unpackerr binding now explicitly includes the
   infrastructure owner; no directory-group membership was added.
@@ -62,10 +62,14 @@ Authentik.
   acceptance remains distinct. Do not adopt or recreate an existing manual
   provider without reviewing its identity and current owner.
 - **Media application routes:** agregarr, autobrr, bazarr, dispatcharr, frigate,
-  lidarr, prowlarr, qbittorrent, qui, radarr, seerr, sonarr, tautulli and thelounge
+  lidarr, prowlarr, qbittorrent, qui, seerr, sonarr, tautulli and thelounge
   remain unchanged pending app-specific user/role and API, webhook, stream and
   WebSocket contracts. Do not assume one product's "External" mode or a blanket
   `/api` exception is safe for the others.
+  Radarr uses the default Authentik Blueprint flows, strict sign-in and logout
+  callbacks, and one authorized username subject. Its internal route and
+  existing API key remain unchanged. Revert the Radarr auth-method change to
+  roll back; there is no need to change its claim, credentials or provider.
 - **Printer/camera clients:** Fluidd, Mainsail, Moonraker, camera routes, pgcode,
   PrintGuard and Spoolman retain their current client paths. A browser redirect
   cannot substitute for slicer/device API credentials or physical client
