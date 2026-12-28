@@ -8,4 +8,3 @@ resources:
   - ./database.yaml
   - ./databaserole.yaml
   - ./externalsecret.yaml
-  - ./service.yaml

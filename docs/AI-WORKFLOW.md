@@ -913,6 +913,9 @@ layers; adding GHCR alone does not permit Docker Hub images such as Diode.
 Internal calls use headless services after an observed same-node service-VIP
 return-path denial; required anti-server affinity keeps the runner gateway hop
 cross-node without pinning every runner to one worker.
+CNPG owns Kritika's headless `kritika-db-primary` Service and selects the
+current writable primary. Keep both database credentials pointed at that
+Service rather than at the default ClusterIP.
 Native serve/model-gateway DNS uses `ndots: 1` so public GitHub addresses are not
 learned under cluster search-suffix names. These are pilot-local settings, not
 authorization to change cluster-wide Cilium or firewall configuration.
