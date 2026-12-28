@@ -1,0 +1,45 @@
+---
+# yaml-language-server: $schema=../../../auth/authentik-operator/schemas/authentikapplication_v1alpha1.json
+apiVersion: authentik.starry.blue/v1alpha1
+kind: AuthentikApplication
+metadata:
+  name: radarr
+spec:
+  slug: radarr
+  name: Radarr
+  group: Media
+  deletionPolicy: Retain
+  adopt: Never
+  provider:
+    flows:
+      authentication:
+        slug: default-authentication-flow
+      authorization:
+        slug: default-provider-authorization-implicit-consent
+      invalidation:
+        slug: default-provider-invalidation-flow
+    oauth2:
+      clientType: Confidential
+      credentials:
+        clientID: radarr
+        secretRef:
+          name: radarr-oidc
+      redirectURIs:
+        - url: https://radarr.homeops.ca/signin-oidc
+          type: Authorization
+        - url: https://radarr.homeops.ca/signout-callback-oidc
+          type: PostLogout
+      grantTypes: [AuthorizationCode]
+      scopes:
+        - scopeName: openid
+        - scopeName: profile
+        - scopeName: email
+      signingKey:
+        name: authentik Self-signed Certificate
+      issuerMode: PerProvider
+      subjectMode: UserUsername
+  access:
+    mode: Any
+    rules:
+      - user:
+          username: sean
