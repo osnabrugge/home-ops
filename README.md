@@ -122,9 +122,10 @@ then verify the original CR/dashboard UIDs, folder and content before removing
 the guard. Deleting and recreating a dashboard CR can invoke its finalizer and
 remove the shared dashboard.
 
-Apps that use the shared CNPG component run their own PostgreSQL clusters.
-The former shared `database/postgres16` cluster is retained, hibernated, for
-recovery. See [database backups](docs/BACKUPS.md#cnpg-component-prerequisites).
+Authelia, Authentik, Dispatcharr, NetBox, NetBox Diode and Spoolman use the shared
+PostgreSQL cluster. Each app owns its database, role and credential manifests.
+A dedicated cluster is an exception, not a consequence of manifest ownership.
+See [database backups](docs/BACKUPS.md#cnpg-component-prerequisites).
 
 ## GitOps and bootstrap
 

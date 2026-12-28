@@ -20,7 +20,7 @@ spec:
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
-      current: status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
+      current: has(status.conditions) && status.conditions.exists(c, c.type == 'cnpg.io/hibernation' && c.status == 'True')
   interval: 1h
   path: ./kubernetes/components/cnpg-instance
   postBuild:

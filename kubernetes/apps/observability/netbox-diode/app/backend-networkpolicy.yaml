@@ -28,9 +28,6 @@ spec:
             k8s:io.kubernetes.pod.namespace: database
             app.kubernetes.io/name: dragonfly
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: observability
-            cnpg.io/cluster: netbox-diode-postgres
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: database
             cnpg.io/cluster: shared-postgres
         - matchLabels:

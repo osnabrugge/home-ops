@@ -106,10 +106,13 @@ nonempty snapshot and an isolated restore before calling this backup usable.
 
 ## CNPG component prerequisites
 
-Reuse `components/cnpg` for app-owned clusters. Keep the Database, DatabaseRole
-and ExternalSecret beside `app/` in `database/`, and apply them in the app
-namespace. A DatabaseRole uses `password.mode: secret` with the app credential
-and retains the SQL role if its Kubernetes declaration is removed.
+`database/shared-postgres` uses `components/cnpg` for one two-instance
+PostgreSQL 17 cluster. Keep each consumer's Database, DatabaseRole and
+ExternalSecret beside `app/` in `database/`; Flux applies them in the database
+namespace. A DatabaseRole uses `password.mode: secret` with the existing app
+credential and retains the SQL role if its declaration is removed. The
+`shared-` resource names distinguish the new declarations from the retained
+ones; they do not change the SQL names.
 The operator, image catalog and Barman plugin remain together under
 `kubernetes/apps/database/cloudnative-pg`, in the existing `database` namespace.
 New consumers must depend on `cloudnative-pg-catalog` and
@@ -142,13 +145,13 @@ Before deploying any consumer:
   a separately verified migration is ready. Merely adding the catalog and plugin
   does not upgrade existing databases or migrate their backup format.
 
-The original `database/postgres16` is hibernated after its final backup.
-CNPG removes its Pods but retains the Cluster, all three PVCs and the archive.
-Its schedule is suspended and its former app databases remain write-fenced.
-Rehydrate only for recovery or inspection: remove the hibernation annotation
-and its Flux health expression together to restore normal readiness checks.
-Do not direct app traffic back to that copy; it does not include writes
-committed after cutover.
+The former `database/postgres16` and the six per-app sources are hibernated.
+Their backup schedules are suspended and their databases remain write-fenced.
+CNPG removes their Pods but retains their Cluster objects, PVCs and archives.
+Radar may report their retained Services as having no endpoints; that is
+expected while hibernated. Rehydrate only for recovery or inspection. Never
+redirect clients to those copies: they do not include writes committed after
+cutover.
 
 ## Repository credential ownership
 
