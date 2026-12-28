@@ -103,7 +103,11 @@ nonempty snapshot and an isolated restore before calling this backup usable.
 ## CNPG component prerequisites
 
 The reusable `components/cnpg` recipe is for explicitly provisioned app-owned
-clusters. Existing databases and the `cnpg/database` component are unchanged.
+clusters. For consumers of the existing `postgres16` cluster, keep the
+Database, DatabaseRole and ExternalSecret beside the application in `database/`.
+Flux applies them in the existing cluster namespace. Use `password.mode: secret`
+with the current credential and retain the role on deletion; moving a role
+out of `Cluster.spec.managed.roles` does not require rotating its password.
 The operator, image catalog and Barman plugin remain together under
 `kubernetes/apps/database/cloudnative-pg`, in the existing `database` namespace.
 New consumers must depend on `cloudnative-pg-catalog` and

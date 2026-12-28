@@ -10,26 +10,12 @@ spec:
       namespace: external-secrets
     - name: cloudnative-pg-cluster
       namespace: database
-  healthChecks:
-    - apiVersion: postgresql.cnpg.io/v1
-      kind: Database
-      name: diode
-      namespace: database
-    - apiVersion: postgresql.cnpg.io/v1
-      kind: Database
-      name: hydra
-      namespace: database
-    - apiVersion: external-secrets.io/v1
-      kind: ExternalSecret
-      name: diode-db-user
-      namespace: database
-    - apiVersion: external-secrets.io/v1
-      kind: ExternalSecret
-      name: hydra-db-user
-      namespace: database
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Database
+      current: status.applied == true
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: DatabaseRole
       current: status.applied == true
   interval: 1h
   path: ./kubernetes/apps/observability/netbox-diode/database
@@ -38,6 +24,7 @@ spec:
     kind: ExternalArtifact
     name: netbox-diode
   targetNamespace: database
+  wait: true
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1
