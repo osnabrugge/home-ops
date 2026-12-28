@@ -3,9 +3,9 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
-  name: dispatcharr
+  name: shared-dispatcharr
 spec:
   cluster:
-    name: dispatcharr-postgres
+    name: shared-postgres
   name: dispatcharr
   owner: dispatcharr

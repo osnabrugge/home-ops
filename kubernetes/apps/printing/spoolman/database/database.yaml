@@ -3,9 +3,9 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
-  name: spoolman
+  name: shared-spoolman
 spec:
   cluster:
-    name: spoolman-postgres
+    name: shared-postgres
   name: spoolman
   owner: spoolman

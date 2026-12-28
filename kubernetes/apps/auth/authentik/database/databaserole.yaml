@@ -3,10 +3,10 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: authentik
+  name: shared-authentik
 spec:
   cluster:
-    name: authentik-postgres
+    name: shared-postgres
   name: authentik
   login: true
   password:

@@ -3,10 +3,10 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: netbox
+  name: shared-netbox
 spec:
   cluster:
-    name: netbox-postgres
+    name: shared-postgres
   name: netbox
   login: true
   password:

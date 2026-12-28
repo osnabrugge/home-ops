@@ -5,8 +5,6 @@ kind: Kustomization
 metadata:
   name: authentik-postgres
 spec:
-  components:
-    - ../../../../components/cnpg
   dependsOn:
     - name: cloudnative-pg-catalog
       namespace: database
@@ -24,7 +22,7 @@ spec:
       kind: Cluster
       current: status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
   interval: 1h
-  path: ./kubernetes/apps/auth/authentik/database
+  path: ./kubernetes/components/cnpg-instance
   postBuild:
     substitute:
       APP: authentik
@@ -36,6 +34,31 @@ spec:
     kind: ExternalArtifact
     name: authentik
   targetNamespace: auth
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: authentik-database
+spec:
+  dependsOn:
+    - name: shared-postgres
+      namespace: database
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: has(status.applied) && status.applied
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: DatabaseRole
+      current: has(status.applied) && status.applied
+  interval: 1h
+  path: ./kubernetes/apps/auth/authentik/database
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: authentik
+  targetNamespace: database
+  wait: true
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1

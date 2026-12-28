@@ -3,9 +3,9 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
-  name: authelia
+  name: shared-authelia
 spec:
   cluster:
-    name: authelia-postgres
+    name: shared-postgres
   name: authelia
   owner: authelia

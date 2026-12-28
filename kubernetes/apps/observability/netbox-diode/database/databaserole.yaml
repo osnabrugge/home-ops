@@ -3,10 +3,10 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: diode
+  name: shared-diode
 spec:
   cluster:
-    name: netbox-diode-postgres
+    name: shared-postgres
   name: diode
   login: true
   password:
@@ -18,10 +18,10 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: hydra
+  name: shared-hydra
 spec:
   cluster:
-    name: netbox-diode-postgres
+    name: shared-postgres
   name: hydra
   login: true
   password:

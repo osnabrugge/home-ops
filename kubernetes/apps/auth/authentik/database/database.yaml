@@ -3,9 +3,9 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
-  name: authentik
+  name: shared-authentik
 spec:
   cluster:
-    name: authentik-postgres
+    name: shared-postgres
   name: authentik
   owner: authentik

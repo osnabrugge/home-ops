@@ -31,6 +31,9 @@ spec:
             k8s:io.kubernetes.pod.namespace: observability
             cnpg.io/cluster: netbox-diode-postgres
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: database
+            cnpg.io/cluster: shared-postgres
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
             app.kubernetes.io/name: netbox
         - matchLabels:

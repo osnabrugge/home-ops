@@ -3,10 +3,10 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: spoolman
+  name: shared-spoolman
 spec:
   cluster:
-    name: spoolman-postgres
+    name: shared-postgres
   name: spoolman
   login: true
   password:

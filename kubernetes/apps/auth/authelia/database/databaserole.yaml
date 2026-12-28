@@ -3,10 +3,10 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: authelia
+  name: shared-authelia
 spec:
   cluster:
-    name: authelia-postgres
+    name: shared-postgres
   name: authelia
   login: true
   password:

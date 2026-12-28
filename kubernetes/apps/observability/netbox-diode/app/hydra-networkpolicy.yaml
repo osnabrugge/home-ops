@@ -27,6 +27,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
             cnpg.io/cluster: netbox-diode-postgres
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: database
+            cnpg.io/cluster: shared-postgres
       toPorts:
         - ports:
             - port: "32768"
@@ -67,6 +70,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
             cnpg.io/cluster: netbox-diode-postgres
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: database
+            cnpg.io/cluster: shared-postgres
       toPorts:
         - ports:
             - port: "5432"

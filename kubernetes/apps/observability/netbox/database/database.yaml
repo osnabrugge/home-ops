@@ -3,9 +3,9 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
-  name: netbox
+  name: shared-netbox
 spec:
   cluster:
-    name: netbox-postgres
+    name: shared-postgres
   name: netbox
   owner: netbox
