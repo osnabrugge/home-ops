@@ -97,17 +97,6 @@ spec:
           parentRefs:
             - name: envoy-internal
               namespace: network
-      alertmanagerSpec:
-        alertmanagerConfiguration:
-          name: alertmanager
-        externalUrl: https://alertmanager.homeops.ca
-        storage:
-          volumeClaimTemplate:
-            spec:
-              storageClassName: ceph-block
-              resources:
-                requests:
-                  storage: 1Gi
     kubeEtcd:
       service:
         selector:
@@ -127,34 +116,6 @@ spec:
           parentRefs:
             - name: envoy-internal
               namespace: network
-      prometheusSpec:
-        externalUrl: https://prometheus.homeops.ca
-        alertingEndpoints:
-          - name: vmalertmanager-victoria-metrics
-            namespace: observability
-            port: http
-        podMonitorSelectorNilUsesHelmValues: false
-        probeSelectorNilUsesHelmValues: false
-        ruleSelectorNilUsesHelmValues: false
-        scrapeConfigSelectorNilUsesHelmValues: false
-        serviceMonitorSelectorNilUsesHelmValues: false
-        retention: 30d
-        retentionSize: 50GB
-        resources:
-          requests:
-            cpu: 100m
-            # working set grew to ~3Gi (more series post kopiur migration + 30d
-            # retention); request matches steady state, limit gives OOM headroom.
-            memory: 3Gi
-          limits:
-            memory: 4Gi
-        storageSpec:
-          volumeClaimTemplate:
-            spec:
-              storageClassName: ceph-block
-              resources:
-                requests:
-                  storage: 75Gi
     # Keep dashboard templates while the native stack owns the same exporter objects.
     nodeExporter:
       enabled: false

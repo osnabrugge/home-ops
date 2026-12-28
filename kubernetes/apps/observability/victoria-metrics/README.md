@@ -2,13 +2,14 @@
 
 The native stack chart manages the VictoriaMetrics operator, VMSingle, VMAgent,
 VMAlert, VMAlertmanager and VLSingle. Application-owned resources live in
-[app/](./app/); the shared Authentik proxy component is referenced from
-[identity/](./identity/).
+[app/](./app/). The Alertmanager and Prometheus UIs use the shared Authentik
+proxy component from [identity/](./identity/) and
+[prometheus-identity/](./prometheus-identity/).
 
 The [legacy release](../kube-prometheus-stack/app/helmrelease.yaml) still supplies
-compatible rules, dashboards, and control-plane scrape configuration. Its unused
-Services and self-monitors are disabled; the existing routes still go through
-Authentik.
+compatible rules, dashboards, control-plane scrapes, and the two existing
+HTTPRoutes to Authentik. It does not run Prometheus or Alertmanager workloads
+or own their proxy identities.
 
 The app also owns the existing Alertmanager ExternalSecret, Grafana dashboards,
 external-host ScrapeConfigs and Flux custom-resource metrics ConfigMap. Keep their
@@ -29,8 +30,8 @@ target Secret.
   `prometheus` label on notifications without adding it to recording rules.
   The chart supplies the Alertmanager target; do not declare it a second time.
 - Preserve effective Alertmanager routing, inhibition, receiver settings and
-  active silences. Do not select converted legacy VMAlertmanagerConfigs in
-  addition to the declared configuration.
+  active silences. The native release supplies routing directly; the retired
+  AlertmanagerConfig is not needed.
 - Keep the original Prometheus history volume until historical queries have been
   verified against the replacement. Do not use a datasource URL change as a
   substitute for a history migration.
