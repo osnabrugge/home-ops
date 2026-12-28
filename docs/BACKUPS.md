@@ -84,6 +84,10 @@ The mover runs as uid/gid 1000 by default and must be able to read the source da
   UID. The mover drops `CAP_DAC_OVERRIDE`, so even root then gets permission denied on
   `/var/cache/kopia`. Fix by re-owning the cache, or delete it — it is regenerable.
 
+LiteLLM's database backups use a 5Gi per-run cache so the mover can schedule
+on any eligible node. The original persistent cache and the database PVC
+are retained.
+
 ## Restore (manual)
 
 The `backup` and `statefulset` components include a `Restore` populator for fresh
