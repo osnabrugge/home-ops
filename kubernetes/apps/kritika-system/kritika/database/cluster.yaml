@@ -25,6 +25,13 @@ spec:
     services:
       # This singleton has no replica-only reader; retain the primary service.
       disabledDefaultServices: [ro]
+      additional:
+        - selectorType: rw
+          serviceTemplate:
+            metadata:
+              name: kritika-db-primary
+            spec:
+              clusterIP: None
   postgresql:
     extensions:
       - name: vchord
