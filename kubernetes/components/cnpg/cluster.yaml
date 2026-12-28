@@ -33,7 +33,7 @@ spec:
   bootstrap:
     recovery:
       source: ${APP}-postgres-backup
-      database: ${APP}
+      database: ${CNPG_BOOTSTRAP_DATABASE:=${APP}}
   # pg_upgrade restarts the timeline at 1, so each major archives to its own folder.
   externalClusters:
     - name: ${APP}-postgres-backup

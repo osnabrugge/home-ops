@@ -16,6 +16,6 @@ patches:
         path: /spec/bootstrap
         value:
           initdb:
-            database: ${APP}
+            database: ${CNPG_BOOTSTRAP_DATABASE:=${APP}}
       - op: remove
         path: /spec/externalClusters

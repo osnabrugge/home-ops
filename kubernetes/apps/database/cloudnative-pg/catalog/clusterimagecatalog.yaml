@@ -6,6 +6,8 @@ metadata:
   name: postgresql-minimal
 spec:
   images:
+    - major: 17
+      image: ghcr.io/cloudnative-pg/postgresql:17.5-18@sha256:48e95b99654e1ee7e1348bee972b57af3763bdb88115e35757108730f70c6890
     - major: 18
       image: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
     - major: 19
