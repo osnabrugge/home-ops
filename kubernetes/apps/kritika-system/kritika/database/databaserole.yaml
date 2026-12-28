@@ -9,6 +9,7 @@ spec:
     name: kritika-db
   name: kritika_app
   login: true
-  passwordSecret:
-    name: kritika-db-app
+  password:
+    mode: secret
+    secret: kritika-db-app
   databaseRoleReclaimPolicy: retain

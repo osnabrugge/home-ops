@@ -4,23 +4,13 @@ kind: Kustomization
 metadata:
   name: cloudnative-pg-cluster
 spec:
-  # Bootstrap and managed roles need these app-owned passwords before initialization.
+  # The existing initdb owner credential is needed before cluster creation.
   dependsOn:
     - name: cloudnative-pg
     - name: azurekv
       namespace: external-secrets
-    - name: authelia-database-credentials
-      namespace: auth
-    - name: authentik-database-credentials
-      namespace: auth
-    - name: dispatcharr-database-credentials
-      namespace: default
     - name: netbox-database-credentials
       namespace: observability
-    - name: netbox-diode-database-credentials
-      namespace: observability
-    - name: spoolman-database-credentials
-      namespace: printing
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster

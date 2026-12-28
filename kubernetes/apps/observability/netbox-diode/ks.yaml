@@ -3,35 +3,11 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: netbox-diode-database-credentials
+  name: netbox-diode-database
 spec:
   dependsOn:
     - name: azurekv
       namespace: external-secrets
-  healthChecks:
-    - apiVersion: external-secrets.io/v1
-      kind: ExternalSecret
-      name: diode-db-user
-      namespace: database
-    - apiVersion: external-secrets.io/v1
-      kind: ExternalSecret
-      name: hydra-db-user
-      namespace: database
-  interval: 1h
-  path: ./kubernetes/apps/observability/netbox-diode/database/credentials
-  prune: false
-  sourceRef:
-    kind: ExternalArtifact
-    name: netbox-diode
-  targetNamespace: database
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: netbox-diode-database
-spec:
-  dependsOn:
     - name: cloudnative-pg-cluster
       namespace: database
   healthChecks:
@@ -42,6 +18,14 @@ spec:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Database
       name: hydra
+      namespace: database
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: diode-db-user
+      namespace: database
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: hydra-db-user
       namespace: database
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1

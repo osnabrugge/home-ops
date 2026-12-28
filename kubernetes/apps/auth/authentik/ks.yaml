@@ -3,31 +3,11 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: authentik-database-credentials
+  name: authentik-database
 spec:
   dependsOn:
     - name: azurekv
       namespace: external-secrets
-  healthChecks:
-    - apiVersion: external-secrets.io/v1
-      kind: ExternalSecret
-      name: authentik-db-user
-      namespace: database
-  interval: 1h
-  path: ./kubernetes/apps/auth/authentik/database/credentials
-  prune: false
-  sourceRef:
-    kind: ExternalArtifact
-    name: authentik
-  targetNamespace: database
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: authentik-database
-spec:
-  dependsOn:
     - name: cloudnative-pg-cluster
       namespace: database
   healthChecks:
@@ -35,15 +15,16 @@ spec:
       kind: Database
       name: authentik
       namespace: database
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: authentik-db-user
+      namespace: database
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Database
       current: status.applied == true
   interval: 1h
   path: ./kubernetes/apps/auth/authentik/database
-  postBuild:
-    substitute:
-      CNPG_DATABASE: authentik
   prune: true
   sourceRef:
     kind: ExternalArtifact

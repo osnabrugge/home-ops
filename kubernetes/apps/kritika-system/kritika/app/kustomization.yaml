@@ -5,6 +5,7 @@ kind: Kustomization
 namespace: kritika-system
 resources:
   - ./helmrelease.yaml
+  - ./externalsecret.yaml
   - ./policy-deployment.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./httproute.yaml

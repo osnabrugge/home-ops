@@ -3,30 +3,13 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: kritika-credentials
-spec:
-  dependsOn:
-    - name: azurekv
-      namespace: external-secrets
-  interval: 1h
-  path: ./kubernetes/apps/kritika-system/kritika/credentials
-  prune: false
-  sourceRef:
-    kind: ExternalArtifact
-    name: kritika
-  targetNamespace: kritika-system
-  wait: true
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
   name: kritika-db
 spec:
   components:
     - ../../../../components/kopiur/postgresql
   dependsOn:
-    - name: kritika-credentials
+    - name: azurekv
+      namespace: external-secrets
     - name: cloudnative-pg
       namespace: database
   healthChecks:
@@ -40,6 +23,14 @@ spec:
       namespace: kritika-system
     - apiVersion: postgresql.cnpg.io/v1
       kind: DatabaseRole
+      name: kritika-db-app
+      namespace: kritika-system
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: kritika-db-owner
+      namespace: kritika-system
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
       name: kritika-db-app
       namespace: kritika-system
   healthCheckExprs:
@@ -113,7 +104,6 @@ metadata:
   name: kritika
 spec:
   dependsOn:
-    - name: kritika-credentials
     - name: kritika-db
     - name: kritika-identity
     - name: ollama-models
