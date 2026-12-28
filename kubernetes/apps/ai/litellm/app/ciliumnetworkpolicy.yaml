@@ -20,6 +20,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: toolhive
             toolhive-name: kubesearch-mcp
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: toolhive
+            toolhive-name: prometheus-mcp
       toPorts:
         - ports:
             - port: "32768"
@@ -67,6 +70,9 @@ spec:
     - toServices:
         - k8sService:
             serviceName: mcp-kubesearch-mcp-proxy
+            namespace: toolhive
+        - k8sService:
+            serviceName: mcp-prometheus-mcp-proxy
             namespace: toolhive
       toPorts:
         - ports:

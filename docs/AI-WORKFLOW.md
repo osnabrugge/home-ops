@@ -71,6 +71,11 @@ this is protected dashboard access, not Enterprise OIDC or identity auto-linking
 Only the exact `/litellm/.well-known/litellm-ui-config` discovery path is
 anonymous on that front door. The dashboard fetches it without cookies and
 rejects redirects; the UI and management API still require authentication.
+MCP clients connect to `https://litellm.homeops.ca/mcp` with their own MCP-only
+virtual key. LiteLLM routes to ToolHive's Kubesearch and Prometheus servers;
+ToolHive still owns their runtime. Grant explicit servers on each key and use
+tool allowlists for read-only access. Full access is limited to the named
+servers, not the LiteLLM admin or inference APIs.
 Kritika has a separate review/index dashboard. ToolHive's MCP management facilities do not mean a
 cluster browser console has been deployed. Human login and machine API keys
 are separate concerns; see [the authentication strategy](AUTH-ARCHITECTURE.md).

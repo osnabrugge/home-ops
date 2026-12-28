@@ -12,6 +12,7 @@ general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
   database_url: os.environ/DATABASE_URL
   store_model_in_db: false
+  require_key_mcp_access_defined: true
 litellm_settings:
   drop_params: false
   num_retries: 0
@@ -21,4 +22,7 @@ litellm_settings:
 mcp_servers:
   kubesearch:
     url: http://mcp-kubesearch-mcp-proxy.toolhive.svc.cluster.local:8080/mcp
+    transport: http
+  prometheus:
+    url: http://mcp-prometheus-mcp-proxy.toolhive.svc.cluster.local:8080/mcp
     transport: http
