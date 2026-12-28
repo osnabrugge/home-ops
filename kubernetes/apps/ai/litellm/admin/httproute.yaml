@@ -11,6 +11,15 @@ spec:
     - name: envoy-internal
       namespace: network
   rules:
+    # Dashboard discovery deliberately omits cookies and rejects redirects.
+    - matches:
+        - method: GET
+          path:
+            type: Exact
+            value: /litellm/.well-known/litellm-ui-config
+      backendRefs:
+        - name: litellm-admin-direct
+          port: 4000
     - backendRefs:
         - name: authentik-server
           namespace: auth
