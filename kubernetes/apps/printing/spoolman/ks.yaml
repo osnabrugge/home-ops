@@ -71,7 +71,7 @@ spec:
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
-    - name: spoolman-postgres
+    - name: spoolman-database
   interval: 1h
   path: ./kubernetes/apps/printing/spoolman/app
   postBuild:
