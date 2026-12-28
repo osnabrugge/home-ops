@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: shared-postgres
+spec:
+  components:
+    - ../../../../components/cnpg/initdb
+  dependsOn:
+    - name: cloudnative-pg-catalog
+    - name: cloudnative-pg-plugin
+    - name: azurekv
+      namespace: external-secrets
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: shared-postgres
+      namespace: database
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: has(status.conditions) && status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
+  interval: 1h
+  path: ./kubernetes/apps/database/shared-postgres/app
+  postBuild:
+    substitute:
+      APP: shared
+      CNPG_BOOTSTRAP_DATABASE: app
+      CNPG_CAPACITY: 10Gi
+      CNPG_MAJOR: "17"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: shared-postgres
+  targetNamespace: database

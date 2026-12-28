@@ -12,5 +12,6 @@ resources:
   - ./namespace.yaml
   - ./cloudnative-pg/ks.yaml
   - ./postgres16/ks.yaml
+  - ./shared-postgres/ks.yaml
   - ./dragonfly/ks.yaml
   - ./omada-db/ks.yaml
