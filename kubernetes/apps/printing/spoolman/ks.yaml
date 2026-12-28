@@ -45,6 +45,15 @@ spec:
       namespace: database
     - name: azurekv
       namespace: external-secrets
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: spoolman-postgres
+      namespace: printing
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
   interval: 1h
   path: ./kubernetes/apps/printing/spoolman/database
   postBuild:
@@ -71,7 +80,7 @@ spec:
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
-    - name: spoolman-database
+    - name: spoolman-postgres
   interval: 1h
   path: ./kubernetes/apps/printing/spoolman/app
   postBuild:

@@ -30,7 +30,7 @@ spec:
               SPOOLMAN_DIR_DATA: /data
               SPOOLMAN_METRICS_ENABLED: true
               SPOOLMAN_DB_TYPE: postgres
-              SPOOLMAN_DB_HOST: postgres16-rw.database.svc.cluster.local
+              SPOOLMAN_DB_HOST: spoolman-postgres-rw
               SPOOLMAN_DB_PORT: "5432"
               SPOOLMAN_DB_NAME: spoolman
               SPOOLMAN_DB_USERNAME: spoolman
