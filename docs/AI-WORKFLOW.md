@@ -68,6 +68,9 @@ existing owner/administrator binding. Its identity and route reconcile
 independently; an identity-provider outage does not gate the working inference
 gateway. The native LiteLLM administrator login still applies after Authentik:
 this is protected dashboard access, not Enterprise OIDC or identity auto-linking.
+Only the exact `/litellm/.well-known/litellm-ui-config` discovery path is
+anonymous on that front door. The dashboard fetches it without cookies and
+rejects redirects; the UI and management API still require authentication.
 Kritika has a separate review/index dashboard. ToolHive's MCP management facilities do not mean a
 cluster browser console has been deployed. Human login and machine API keys
 are separate concerns; see [the authentication strategy](AUTH-ARCHITECTURE.md).
