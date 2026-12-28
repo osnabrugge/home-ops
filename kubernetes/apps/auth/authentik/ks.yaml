@@ -67,7 +67,7 @@ metadata:
   name: authentik
 spec:
   dependsOn:
-    - name: authentik-postgres
+    - name: authentik-database
     - name: omada-controller-identity
       namespace: network
     - name: radar-principal

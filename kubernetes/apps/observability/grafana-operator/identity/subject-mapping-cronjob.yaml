@@ -90,7 +90,7 @@ spec:
                       name: authentik-secret
                       key: AUTHENTIK_POSTGRESQL__PASSWORD
                 - name: AUTHENTIK_POSTGRESQL__HOST
-                  value: authentik-postgres-rw.auth.svc.cluster.local
+                  value: shared-postgres-rw.database.svc.cluster.local
                 - name: AUTHENTIK_POSTGRESQL__NAME
                   value: authentik
                 - name: AUTHENTIK_POSTGRESQL__USER
