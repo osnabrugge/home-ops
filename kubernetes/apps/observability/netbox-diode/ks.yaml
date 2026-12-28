@@ -45,6 +45,15 @@ spec:
       namespace: database
     - name: azurekv
       namespace: external-secrets
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: netbox-diode-postgres
+      namespace: observability
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
   interval: 1h
   path: ./kubernetes/apps/observability/netbox-diode/database
   postBuild:
@@ -67,7 +76,7 @@ metadata:
 spec:
   dependsOn:
     - name: netbox
-    - name: netbox-diode-database
+    - name: netbox-diode-postgres
   interval: 1h
   path: ./kubernetes/apps/observability/netbox-diode/app
   prune: true

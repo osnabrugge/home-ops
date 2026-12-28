@@ -361,7 +361,7 @@ spec:
                   secretKeyRef:
                     name: netbox-diode-secret
                     key: DIODE_TO_NETBOX_CLIENT_SECRET
-              POSTGRES_HOST: postgres16-rw.database.svc.cluster.local
+              POSTGRES_HOST: netbox-diode-postgres-rw
               POSTGRES_PORT: "5432"
               POSTGRES_DB_NAME: diode
               POSTGRES_USER:

@@ -25,8 +25,8 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: database
-            cnpg.io/cluster: postgres16
+            k8s:io.kubernetes.pod.namespace: observability
+            cnpg.io/cluster: netbox-diode-postgres
       toPorts:
         - ports:
             - port: "32768"
@@ -65,8 +65,8 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: database
-            cnpg.io/cluster: postgres16
+            k8s:io.kubernetes.pod.namespace: observability
+            cnpg.io/cluster: netbox-diode-postgres
       toPorts:
         - ports:
             - port: "5432"
