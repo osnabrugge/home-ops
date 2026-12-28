@@ -148,7 +148,8 @@ Before deploying any consumer:
 The former `database/postgres16` and the six per-app sources are hibernated.
 Their backup schedules are suspended and their databases remain write-fenced.
 CNPG removes their Pods but retains their Cluster objects, PVCs and archives.
-Radar may report their retained Services as having no endpoints; that is
+The six per-app recovery copies are retained outside Flux management. Radar
+may report their retained Services as having no endpoints; that is
 expected while hibernated. Rehydrate only for recovery or inspection. Never
 redirect clients to those copies: they do not include writes committed after
 cutover.

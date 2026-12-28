@@ -3,41 +3,6 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: authelia-postgres
-spec:
-  dependsOn:
-    - name: cloudnative-pg-catalog
-      namespace: database
-    - name: cloudnative-pg-plugin
-      namespace: database
-    - name: azurekv
-      namespace: external-secrets
-  healthChecks:
-    - apiVersion: postgresql.cnpg.io/v1
-      kind: Cluster
-      name: authelia-postgres
-      namespace: auth
-  healthCheckExprs:
-    - apiVersion: postgresql.cnpg.io/v1
-      kind: Cluster
-      current: has(status.conditions) && status.conditions.exists(c, c.type == 'cnpg.io/hibernation' && c.status == 'True')
-  interval: 1h
-  path: ./kubernetes/components/cnpg-instance
-  postBuild:
-    substitute:
-      APP: authelia
-      CNPG_BOOTSTRAP_DATABASE: app
-      CNPG_MAJOR: "17"
-  prune: false
-  sourceRef:
-    kind: ExternalArtifact
-    name: authelia
-  targetNamespace: auth
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
   name: authelia-database
 spec:
   dependsOn:
