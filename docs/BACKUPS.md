@@ -150,11 +150,14 @@ Before deploying any consumer:
 The former `database/postgres16` and the six per-app sources are hibernated.
 Their backup schedules are suspended and their databases remain write-fenced.
 CNPG removes their Pods but retains their Cluster objects, PVCs and archives.
-The six per-app recovery copies are retained outside Flux management. Radar
-may report their retained Services as having no endpoints; that is
-expected while hibernated. Rehydrate only for recovery or inspection. Never
-redirect clients to those copies: they do not include writes committed after
-cutover.
+The six per-app recovery copies are retained outside Flux management.
+For these retired clusters only, pause CNPG reconciliation after hibernation
+so the unused `-r`, `-ro`, and `-rw` Services can be removed without being
+recreated. To rehydrate for recovery or inspection, remove both the
+`cnpg.io/reconciliationLoop` and `cnpg.io/hibernation` annotations. For
+`postgres16`, also remove the hibernation-specific Flux health expression.
+CNPG recreates the Services when reconciliation resumes. Never redirect
+clients to these copies: they do not include writes committed after cutover.
 
 ## Repository credential ownership
 

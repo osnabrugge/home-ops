@@ -6,6 +6,7 @@ metadata:
   name: postgres16
   annotations:
     cnpg.io/hibernation: "on"
+    cnpg.io/reconciliationLoop: disabled
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   instances: 3
