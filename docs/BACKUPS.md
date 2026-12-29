@@ -125,6 +125,8 @@ The default recipe recovers `<APP>-postgres` from its Barman archive. It does
 not silently fall back to an empty database. Add `cnpg/initdb` only for an
 intentional first boot; this removes the recovery configuration and the
 empty-archive-check bypass. Remove that overlay once a usable base backup exists.
+The overlay uses a native `VMRule` so Flux prunes the bootstrap alert with it;
+the VictoriaMetrics `VMRule` CRD must be installed before using the overlay.
 For imported clusters, retain `CNPG_BOOTSTRAP_DATABASE: app` so CNPG's bootstrap
 account remains separate from the app's managed DatabaseRole.
 
