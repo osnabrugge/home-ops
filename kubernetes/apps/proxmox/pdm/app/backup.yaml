@@ -10,7 +10,7 @@ spec:
   mover:
     cache:
       capacity: 1Gi
-      mode: Persistent
+      mode: Ephemeral
       storageClassName: openebs-hostpath
     securityContext:
       runAsUser: 1000
