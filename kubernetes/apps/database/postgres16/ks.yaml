@@ -19,7 +19,7 @@ spec:
       current: has(status.conditions) && status.conditions.exists(c, c.type == 'cnpg.io/hibernation' && c.status == 'True')
   interval: 1h
   path: ./kubernetes/apps/database/postgres16/app
-  prune: true
+  prune: false
   sourceRef:
     kind: ExternalArtifact
     name: postgres16
