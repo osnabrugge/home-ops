@@ -10,6 +10,7 @@ components:
 
 resources:
   - ./namespace.yaml
+  - ./cloudnative-pg/ks.yaml
   - ./shared-postgres/ks.yaml
   - ./dragonfly/ks.yaml
   - ./omada-db/ks.yaml

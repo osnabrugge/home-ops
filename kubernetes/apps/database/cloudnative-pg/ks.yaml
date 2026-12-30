@@ -14,8 +14,8 @@ spec:
       name: cloudnative-pg
       namespace: database
   interval: 1h
-  path: ./kubernetes/apps/cnpg-system/cloudnative-pg/app
-  prune: false
+  path: ./kubernetes/apps/database/cloudnative-pg/app
+  prune: true
   sourceRef:
     kind: ExternalArtifact
     name: cloudnative-pg
@@ -30,8 +30,8 @@ spec:
   dependsOn:
     - name: cloudnative-pg
   interval: 1h
-  path: ./kubernetes/apps/cnpg-system/cloudnative-pg/catalog
-  prune: false
+  path: ./kubernetes/apps/database/cloudnative-pg/catalog
+  prune: true
   sourceRef:
     kind: ExternalArtifact
     name: cloudnative-pg
@@ -51,8 +51,8 @@ spec:
       name: plugin-barman-cloud
       namespace: database
   interval: 1h
-  path: ./kubernetes/apps/cnpg-system/cloudnative-pg/plugin
-  prune: false
+  path: ./kubernetes/apps/database/cloudnative-pg/plugin
+  prune: true
   sourceRef:
     kind: ExternalArtifact
     name: cloudnative-pg

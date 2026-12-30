@@ -11,7 +11,7 @@ spec:
     - name: azurekv
       namespace: external-secrets
     - name: cloudnative-pg
-      namespace: cnpg-system
+      namespace: database
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster

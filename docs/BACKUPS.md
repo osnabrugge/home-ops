@@ -113,11 +113,10 @@ namespace. A DatabaseRole uses `password.mode: secret` with the existing app
 credential and retains the SQL role if its declaration is removed. The
 `shared-` resource names distinguish the new declarations from the retained
 ones; they do not change the SQL names.
-The operator, image catalog and Barman plugin are delivered from
-`kubernetes/apps/cnpg-system/cloudnative-pg`, as upstream does. Their Flux
-Kustomizations live in `cnpg-system`; the existing Helm releases still target
-`database` to preserve their webhook, plugin and release identities. Consumers
-depend on `cloudnative-pg-catalog` and `cloudnative-pg-plugin` in `cnpg-system`.
+The operator, image catalog and Barman plugin live together under
+`kubernetes/apps/database/cloudnative-pg`. Their Flux Kustomizations and
+Helm releases are in `database`. Consumers depend on `cloudnative-pg-catalog`
+and `cloudnative-pg-plugin` there.
 Use the catalog entry for the existing PostgreSQL major during a migration.
 The Barman missing-metric rule applies to the component's `*-postgres` scrape
 jobs. LiteLLM and Kritika still use Kopiur instead.
