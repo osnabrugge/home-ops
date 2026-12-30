@@ -1438,6 +1438,7 @@ before merging a deployment update. The v0.16.0 to v0.18.0 upgrade applies the
 v0.17.0 and v0.18.0 migrations, including DBOS 3.9.0. Verify a consistent
 database/files/configuration backup and stop all old API and worker processes
 before deploying; rollback requires restoring the backup, not just the old image.
+PrintStash uses retry-only Helm upgrades to prevent an automatic image rollback.
 The API command uses the native `app.db.migrate` module while preserving the
 existing root-owned data and receipts; invoking the stock entrypoint would
 change its runtime identity. No PVC replacement or ownership rewrite is part

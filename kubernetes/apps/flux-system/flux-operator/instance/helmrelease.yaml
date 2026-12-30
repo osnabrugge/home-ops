@@ -67,6 +67,7 @@ spec:
                             target:
                               group: helm.toolkit.fluxcd.io
                               kind: HelmRelease
+                              labelSelector: homeops.ca/helm-remediation!=custom
                         retryInterval: 2m
                     target:
                       group: kustomize.toolkit.fluxcd.io

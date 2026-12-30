@@ -43,7 +43,7 @@ spec:
   path: ./kubernetes/apps/printing/printstash/app
   postBuild:
     substitute:
-      PRINTSTASH_API_RELEASE: 0.16.0-homeops.1@sha256:9804d447ae424387772a01997959ba76aabeb5631263068c16f6a231045a752b
+      PRINTSTASH_API_RELEASE: 0.18.0-homeops.1@sha256:dd57371421f0ebb8b0355fe4e2683610ac2b30f16702ae1d6d688cf82829d56d
   prune: true
   sourceRef:
     kind: ExternalArtifact

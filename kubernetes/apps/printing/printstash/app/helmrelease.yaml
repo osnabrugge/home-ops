@@ -4,6 +4,8 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: &app printstash
+  labels:
+    homeops.ca/helm-remediation: custom
 spec:
   chart:
     kind: OCIRepository
@@ -13,6 +15,15 @@ spec:
         tag: 5.5.2
       url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
+  install:
+    crds: CreateReplace
+  rollback:
+    cleanupOnFail: true
+  upgrade:
+    cleanupOnFail: true
+    crds: CreateReplace
+    strategy:
+      name: RetryOnFailure
   values:
     controllers:
       printstash:
