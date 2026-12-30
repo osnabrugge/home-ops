@@ -5,7 +5,7 @@ kind: MCPServer
 metadata:
   name: omada-controller-mcp
 spec:
-  image: ghcr.io/migueltvms/tplink-omada-mcp:v1.1.1@sha256:776ad8b87800362c189d7561be9a350c598c9121f493c605651997ab6bacc8b6
+  image: ghcr.io/migueltvms/tplink-omada-mcp:v1.2.0@sha256:40d7abeea5c1de77c8a46354d9ec2d3dbb4f85aa0f53631debf106109ed56ed4
   transport: streamable-http
   mcpPort: 3000
   proxyPort: 8080
