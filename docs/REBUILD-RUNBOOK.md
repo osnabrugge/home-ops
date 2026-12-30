@@ -1419,24 +1419,25 @@ it does not prove the paired browser's upload/finalize workflow. The native
 backup directory is on that same PVC, not independent disaster recovery.
 Changing to Garage/S3 is a separate migration and is not required for capture.
 
-The API extends its pinned upstream release with the
-[reusable capture fixes](https://github.com/osnabrugge/containers/tree/main/apps/printstash-api).
+The API uses the
+[tested reusable recipe](https://github.com/osnabrugge/containers/tree/main/apps/printstash-api).
 Kubernetes `fsGroup` can give private quarantine and native-import scratch
-directories mode `2700`. The patch accepts the inherited setgid bit while still
-requiring owner-only access and preserving inode, marker, lock and
-atomic-quarantine checks. Upstream v0.16.0 already keeps slot-backed captures
-out of URL resolution until explicit finalization, including stale queued
-resolver jobs; do not reapply that retired patch.
+directories mode `2700`. The v0.16.0 image has a local patch for that case.
+Upstream v0.18.0 restricts the mode to `0700` and refuses the operation if
+it cannot do so, so its recipe no longer carries that patch.
 
-Upgrade the API and frontend together. If no compatible patched API image can
-be verified, keep the last matched pair instead of merging a frontend-only
-Renovate update. The image factory pins the reusable recipe's Git commit
-independently of this repository's image pin: pushing the recipe is not
-publication, and publishing an image does not change a PR's manifest. Verify
-the new registry tag and digest before updating both images.
-Version 0.16.0 migrates the application database and DBOS engine. Stop all old
-API/worker processes and verify a consistent database/files backup before
-deployment; rollback requires restoring that backup, not just the old image.
+Renovate first tracks the upstream API base in `osnabrugge/containers`.
+The [image factory](https://github.com/osnabrugge/container-images/actions/workflows/printstash-api.yaml)
+tests the merged recipe and checks for its matching frontend before publishing.
+Home-ops Renovate tracks only the published API tag and digest; Flux derives
+the frontend tag from the same pin. Keep the last matched pair if the build
+fails or the new API is not published. Never merge a frontend-only update.
+
+Check the [upstream upgrade guide](https://github.com/xiao-villamor/PrintStash/blob/v0.18.0/UPGRADE.md)
+before merging a deployment update. The v0.16.0 to v0.18.0 upgrade applies the
+v0.17.0 and v0.18.0 migrations, including DBOS 3.9.0. Verify a consistent
+database/files/configuration backup and stop all old API and worker processes
+before deploying; rollback requires restoring the backup, not just the old image.
 The API command uses the native `app.db.migrate` module while preserving the
 existing root-owned data and receipts; invoking the stock entrypoint would
 change its runtime identity. No PVC replacement or ownership rewrite is part

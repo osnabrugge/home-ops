@@ -31,6 +31,17 @@
       versioningTemplate: "semver",
       autoReplaceStringTemplate: "MIRU_RELEASE: {{#if newDigest}}{{#if newValue}}{{newValue}}{{else}}{{currentValue}}{{/if}}@{{newDigest}}{{else}}{{currentValue}}@{{currentDigest}}{{/if}}",
     },
+    {
+      description: "Update the paired PrintStash release from the published API image",
+      customType: "regex",
+      managerFilePatterns: ["kubernetes/apps/printing/printstash/ks.yaml"],
+      matchStrings: [
+        "PRINTSTASH_API_RELEASE: (?<currentValue>\\d+\\.\\d+\\.\\d+-homeops\\.\\d+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      depNameTemplate: "ghcr.io/osnabrugge/printstash-api",
+      datasourceTemplate: "docker",
+      versioningTemplate: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-homeops\\.(?<build>\\d+)$",
+    },
   ],
   packageRules: [
     {
@@ -175,14 +186,19 @@
       minimumGroupSize: 3,
     },
     {
-      description: "Printstash Group",
-      groupName: "printstash",
+      description: "Never update the PrintStash frontend independently",
       matchDatasources: ["docker"],
-      matchPackageNames: ["/printstash-api/", "/printstash-frontend/"],
-      group: {
-        commitMessageTopic: "{{{groupName}}} group",
-      },
-      minimumGroupSize: 2,
+      matchPackageNames: ["ghcr.io/xiao-villamor/printstash-frontend"],
+      matchFileNames: ["kubernetes/apps/printing/printstash/app/helmrelease.yaml"],
+      enabled: false,
+    },
+    {
+      description: "Review PrintStash deployment upgrades and migrations",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/osnabrugge/printstash-api"],
+      matchFileNames: ["kubernetes/apps/printing/printstash/ks.yaml"],
+      pinDigests: true,
+      automerge: false,
     },
     {
       description: "Rook-Ceph Group",

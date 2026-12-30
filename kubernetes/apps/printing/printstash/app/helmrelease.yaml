@@ -22,7 +22,7 @@ spec:
           frontend:
             image:
               repository: ghcr.io/xiao-villamor/printstash-frontend
-              tag: "v0.16.0"
+              tag: "v${PRINTSTASH_API_RELEASE%%-*}"
             env:
               TZ: America/Toronto
               NGINX_CLIENT_MAX_BODY_SIZE: 512m
@@ -62,7 +62,7 @@ spec:
           api:
             image:
               repository: ghcr.io/osnabrugge/printstash-api
-              tag: "0.16.0-homeops.1@sha256:9804d447ae424387772a01997959ba76aabeb5631263068c16f6a231045a752b"
+              tag: "${PRINTSTASH_API_RELEASE}"
             command:
               - /bin/sh
               - -ec

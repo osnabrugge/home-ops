@@ -41,6 +41,9 @@ spec:
       namespace: rook-ceph
   interval: 1h
   path: ./kubernetes/apps/printing/printstash/app
+  postBuild:
+    substitute:
+      PRINTSTASH_API_RELEASE: 0.16.0-homeops.1@sha256:9804d447ae424387772a01997959ba76aabeb5631263068c16f6a231045a752b
   prune: true
   sourceRef:
     kind: ExternalArtifact
