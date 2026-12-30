@@ -1428,10 +1428,12 @@ atomic-quarantine checks. Upstream v0.16.0 already keeps slot-backed captures
 out of URL resolution until explicit finalization, including stale queued
 resolver jobs; do not reapply that retired patch.
 
-Upgrade the API and frontend together. The image factory pins the reusable
-recipe's Git commit independently of this repository's image pin: pushing the
-recipe is not publication, and publishing an image does not change a PR's
-manifest. Verify the new registry tag and digest before updating both images.
+Upgrade the API and frontend together. If no compatible patched API image can
+be verified, keep the last matched pair instead of merging a frontend-only
+Renovate update. The image factory pins the reusable recipe's Git commit
+independently of this repository's image pin: pushing the recipe is not
+publication, and publishing an image does not change a PR's manifest. Verify
+the new registry tag and digest before updating both images.
 Version 0.16.0 migrates the application database and DBOS engine. Stop all old
 API/worker processes and verify a consistent database/files backup before
 deployment; rollback requires restoring that backup, not just the old image.
