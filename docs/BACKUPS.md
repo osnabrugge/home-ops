@@ -113,13 +113,17 @@ namespace. A DatabaseRole uses `password.mode: secret` with the existing app
 credential and retains the SQL role if its declaration is removed. The
 `shared-` resource names distinguish the new declarations from the retained
 ones; they do not change the SQL names.
-The operator, image catalog and Barman plugin remain together under
-`kubernetes/apps/database/cloudnative-pg`, in the existing `database` namespace.
-New consumers must depend on `cloudnative-pg-catalog` and
-`cloudnative-pg-plugin` in that namespace.
+The operator, image catalog and Barman plugin are delivered from
+`kubernetes/apps/cnpg-system/cloudnative-pg`, as upstream does. Their Flux
+Kustomizations live in `cnpg-system`; the existing Helm releases still target
+`database` to preserve their webhook, plugin and release identities. Consumers
+depend on `cloudnative-pg-catalog` and `cloudnative-pg-plugin` in `cnpg-system`.
 Use the catalog entry for the existing PostgreSQL major during a migration.
 The Barman missing-metric rule applies to the component's `*-postgres` scrape
 jobs. LiteLLM and Kritika still use Kopiur instead.
+Kritika uses the shared Cluster manifest with an in-place compatibility patch
+for its PostgreSQL 18/VectorChord image, singleton storage, headless Service
+and existing backup method. It does not adopt upstream's PostgreSQL 19 bootstrap.
 
 The default recipe recovers `<APP>-postgres` from its Barman archive. It does
 not silently fall back to an empty database. Add `cnpg/initdb` only for an
@@ -150,14 +154,13 @@ Before deploying any consumer:
 The former `database/postgres16` and the six per-app sources are hibernated.
 Their backup schedules are suspended and their databases remain write-fenced.
 CNPG removes their Pods but retains their Cluster objects, PVCs and archives.
-The six per-app recovery copies are retained outside Flux management.
+All seven recovery copies are retained outside Flux management.
 For these retired clusters only, pause CNPG reconciliation after hibernation
 so the unused `-r`, `-ro`, and `-rw` Services can be removed without being
 recreated. To rehydrate for recovery or inspection, remove both the
-`cnpg.io/reconciliationLoop` and `cnpg.io/hibernation` annotations. For
-`postgres16`, also remove the hibernation-specific Flux health expression.
-CNPG recreates the Services when reconciliation resumes. Never redirect
-clients to these copies: they do not include writes committed after cutover.
+`cnpg.io/reconciliationLoop` and `cnpg.io/hibernation` annotations.
+CNPG recreates the Services when reconciliation resumes. Never redirect clients
+to these copies: they do not include writes committed after cutover.
 
 ## Repository credential ownership
 

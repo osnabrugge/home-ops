@@ -2,9 +2,84 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: kritika-system
 resources:
-  - ./cluster.yaml
+  - ../../../../components/cnpg/cluster.yaml
   - ./database.yaml
   - ./databaserole.yaml
   - ./externalsecret.yaml
+patches:
+  - target:
+      group: postgresql.cnpg.io
+      kind: Cluster
+    options:
+      allowNameChange: true
+    # Keep the existing singleton, PostgreSQL 18 extension image and Kopiur backup.
+    patch: |-
+      apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      metadata:
+        name: kritika-db
+        annotations:
+          kustomize.toolkit.fluxcd.io/prune: disabled
+      spec:
+        instances: 1
+        enablePDB: false
+        imageCatalogRef: null
+        imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-bookworm@sha256:3ae1bbf4c8773c831772b1bb0417d85b2fdb47d8cd7776fbc14db664b14341f7
+        enableSuperuserAccess: false
+        primaryUpdateMethod: null
+        affinity: null
+        monitoring:
+          enablePodMonitor: true
+          podMonitorMetricRelabelings:
+            - action: replace
+              sourceLabels: [cluster]
+              targetLabel: cnpg_cluster
+            - action: labeldrop
+              regex: cluster
+        managed:
+          services:
+            disabledDefaultServices: [ro]
+            additional:
+              - selectorType: rw
+                serviceTemplate:
+                  metadata:
+                    name: kritika-db-primary
+                  spec:
+                    clusterIP: None
+        postgresql:
+          synchronous: null
+          extensions:
+            - name: vchord
+              image:
+                reference: ghcr.io/tensorchord/vchord-scratch:pg18-v1.1.1@sha256:bdea43bed2a414e21bbf71767bf6f0739747ac480b267b51772dc214ac28dcb3
+              dynamic_library_path:
+                - /usr/lib/postgresql/18/lib/
+              extension_control_path:
+                - /usr/share/postgresql/18/
+          shared_preload_libraries: [vchord]
+          parameters:
+            max_connections: "50"
+            shared_buffers: 128MB
+            max_wal_size: 1GB
+        resources:
+          requests:
+            memory: 256Mi
+          limits:
+            cpu: "1"
+            memory: 1Gi
+        bootstrap:
+          recovery: null
+          initdb:
+            database: kritika
+            owner: kritika
+            secret:
+              name: kritika-db-owner
+        externalClusters: null
+        plugins: null
+  - target:
+      group: postgresql.cnpg.io
+      kind: Cluster
+    patch: |-
+      - op: remove
+        path: /metadata/annotations/cnpg.io~1skipEmptyWalArchiveCheck

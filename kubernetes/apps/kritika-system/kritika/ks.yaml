@@ -3,7 +3,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: kritika-db
+  name: kritika-database
 spec:
   components:
     - ../../../../components/kopiur/postgresql
@@ -11,7 +11,7 @@ spec:
     - name: azurekv
       namespace: external-secrets
     - name: cloudnative-pg
-      namespace: database
+      namespace: cnpg-system
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
@@ -52,7 +52,7 @@ spec:
       CNPG_DATABASE: kritika
       # Preserve the retained legacy database within the pilot's storage quota.
       KOPIUR_CAPACITY: 2Gi
-  prune: false
+  prune: true
   sourceRef:
     kind: ExternalArtifact
     name: kritika
@@ -104,7 +104,7 @@ metadata:
   name: kritika
 spec:
   dependsOn:
-    - name: kritika-db
+    - name: kritika-database
     - name: kritika-identity
     - name: ollama-models
       namespace: ai

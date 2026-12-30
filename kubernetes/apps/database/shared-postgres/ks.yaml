@@ -7,7 +7,9 @@ metadata:
 spec:
   dependsOn:
     - name: cloudnative-pg-catalog
+      namespace: cnpg-system
     - name: cloudnative-pg-plugin
+      namespace: cnpg-system
     - name: azurekv
       namespace: external-secrets
   healthChecks:
