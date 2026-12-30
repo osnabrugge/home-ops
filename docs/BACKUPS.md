@@ -150,16 +150,17 @@ Before deploying any consumer:
   a separately verified migration is ready. Merely adding the catalog and plugin
   does not upgrade existing databases or migrate their backup format.
 
-The former `database/postgres16` and the six per-app sources are hibernated.
-Their backup schedules are suspended and their databases remain write-fenced.
-CNPG removes their Pods but retains their Cluster objects, PVCs and archives.
-All seven recovery copies are retained outside Flux management.
-For these retired clusters only, pause CNPG reconciliation after hibernation
-so the unused `-r`, `-ro`, and `-rw` Services can be removed without being
-recreated. To rehydrate for recovery or inspection, remove both the
-`cnpg.io/reconciliationLoop` and `cnpg.io/hibernation` annotations.
-CNPG recreates the Services when reconciliation resumes. Never redirect clients
-to these copies: they do not include writes committed after cutover.
+The former `database/postgres16` and the six per-app sources were retired
+with orphan deletion. Their Cluster and ScheduledBackup objects are gone;
+the original PVCs, backup records and archives are retained.
+
+For recovery or inspection, use the archived Cluster definition with its
+original name and namespace. Verify the bound claims still have the original
+CNPG labels and node serial annotations before removing the
+`cnpg.io/reconciliationLoop` and `cnpg.io/hibernation` annotations. CNPG
+adopts the matching orphan claims and recreates the Services. Keep backups
+suspended during inspection. Never redirect clients to these copies: they
+do not include writes committed after cutover.
 
 ## Repository credential ownership
 
