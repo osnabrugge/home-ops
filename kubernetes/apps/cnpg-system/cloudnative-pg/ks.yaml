@@ -15,7 +15,7 @@ spec:
       namespace: database
   interval: 1h
   path: ./kubernetes/apps/cnpg-system/cloudnative-pg/app
-  prune: true
+  prune: false
   sourceRef:
     kind: ExternalArtifact
     name: cloudnative-pg
@@ -31,7 +31,7 @@ spec:
     - name: cloudnative-pg
   interval: 1h
   path: ./kubernetes/apps/cnpg-system/cloudnative-pg/catalog
-  prune: true
+  prune: false
   sourceRef:
     kind: ExternalArtifact
     name: cloudnative-pg
@@ -52,7 +52,7 @@ spec:
       namespace: database
   interval: 1h
   path: ./kubernetes/apps/cnpg-system/cloudnative-pg/plugin
-  prune: true
+  prune: false
   sourceRef:
     kind: ExternalArtifact
     name: cloudnative-pg
