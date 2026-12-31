@@ -18,6 +18,7 @@ resources:
   - ./cleanrr/ks.yaml
   - ./dispatcharr/ks.yaml
   - ./frigate/ks.yaml
+  - ./garage-ui/ks.yaml
   - ./home-assistant/ks.yaml
   - ./lidarr/ks.yaml
   - ./matter-server/ks.yaml
