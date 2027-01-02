@@ -6,7 +6,7 @@ metadata:
   name: printer-mcp
 spec:
   # Built from the upstream npm package by osnabrugge/container-images (apps/printer-mcp).
-  image: ghcr.io/osnabrugge/printer-mcp:1.2.119@sha256:8d92515a94dc4a4e024069b68da233bb45c98b0378c2e2b97ffe437f4778e205
+  image: ghcr.io/osnabrugge/printer-mcp:1.2.120@sha256:453ed3eee49f5e982472e5fdc958b9269c2cda555699497c3f1af8eae3d01263
   transport: stdio
   proxyMode: streamable-http
   proxyPort: 8080
